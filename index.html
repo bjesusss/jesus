@@ -2971,7 +2971,7 @@ window.fitStudy=function(){try{window.__HCF&&window.__HCF.touch('study',1)}catch
  }
  function open(){spdSync&&spdSync();const x=typeof current==='function'?current():null;if(!x)return;draw();overlay.hidden=false}
  window.openImageStudy=open;
- const step=n=>{const t=typeof list!=='undefined'?list:[];if(!t.length)return;pos=(pos+n+t.length)%t.length;if(typeof render==='function')render();draw()};
+ const step=n=>{const t=typeof list!=='undefined'?list:[];if(!t.length)return;pos=(pos+n+t.length)%t.length;if(typeof render==='function')render();else draw()};
  // 전체 재생 / 반복 재생: 이 화면에 보이는 내용(표제어 → 뜻 → 동의어와 핵심 한 줄)을 읽어 줍니다
 // 설정: 그림 화면에서 읽을 항목 선택
  const HCP_DEF={word:1,mean:1,syn:1,key:1,desc:0,coll:1,ex:1},HCP_LBL={word:'표제어 영어',mean:'한국어 뜻',syn:'동의어 영어',key:'동의어 핵심 한 줄',desc:'동의어 설명 문장',coll:'콜로케이션',ex:'예문'};
@@ -3076,14 +3076,24 @@ window.fitStudy=function(){try{window.__HCF&&window.__HCF.touch('study',1)}catch
  }
  const nav=n=>{stopP();step(n);speakNow()};
  $('imageStudyNext').onclick=()=>nav(1);$('imageStudyPrev').onclick=()=>nav(-1);
- /* 그림 화면: 손가락으로 왼쪽으로 밀면 다음 단어, 오른쪽으로 밀면 이전 단어 */
- (function(){const bd=$('hcBody');if(!bd)return;let x0=0,y0=0,lx=0,on=false,h=false;
-  const rs=()=>{bd.style.transform='';bd.style.opacity=''};
-  const fin=()=>{const dx=lx-x0,go=h&&Math.abs(dx)>50;on=false;h=false;rs();if(go)nav(dx<0?1:-1)};
-  bd.addEventListener('touchstart',e=>{if(e.touches.length!==1){on=false;return}const t=e.touches[0];x0=lx=t.clientX;y0=t.clientY;on=true;h=false},{passive:true});
-  bd.addEventListener('touchmove',e=>{if(!on)return;const t=e.touches[0],dx=t.clientX-x0,dy=t.clientY-y0;lx=t.clientX;if(!h){if(Math.abs(dx)>10&&Math.abs(dx)>Math.abs(dy)*1.2)h=true;else if(Math.abs(dy)>14){on=false;return}else return}if(e.cancelable)e.preventDefault();bd.style.transform='translateX('+Math.round(dx*.7)+'px)';bd.style.opacity=String(1-Math.min(.45,Math.abs(dx)/500))},{passive:false});
-  bd.addEventListener('touchend',e=>{if(!on)return;const t=e.changedTouches[0];if(t)lx=t.clientX;fin()},{passive:true});
-  bd.addEventListener('touchcancel',()=>{if(on)fin()},{passive:true});
+ /* 그림 화면 좌우 넘기기 (v36 새로 작성): 손가락을 따라 움직이고, 놓으면 부드럽게 다음/이전 단어로 */
+ (function(){const bd=$('hcBody');if(!bd)return;
+  let sx=0,sy=0,lx=0,st=0,md=0,raf=0,busy=false;
+  const W=()=>bd.clientWidth||360,setX=x=>{bd.style.transform=x?'translate3d('+x+'px,0,0)':''};
+  const anim=(a,b,ms)=>new Promise(r=>{let done=false;const fin=()=>{if(done)return;done=true;setX(b);r()};try{const k=bd.animate([{transform:'translate3d('+a+'px,0,0)'},{transform:'translate3d('+b+'px,0,0)'}],{duration:ms,easing:'cubic-bezier(.2,.7,.3,1)'});setX(b);k.onfinish=fin;k.oncancel=fin;setTimeout(fin,ms+80)}catch(_){fin()}});
+  bd.addEventListener('touchstart',e=>{if(busy||e.touches.length!==1){md=-1;return}const t=e.touches[0];sx=lx=t.clientX;sy=t.clientY;st=Date.now();md=0},{passive:true});
+  bd.addEventListener('touchmove',e=>{if(md<0)return;const t=e.touches[0];lx=t.clientX;const dx=lx-sx,dy=t.clientY-sy;
+   if(md===0){if(Math.abs(dx)<8&&Math.abs(dy)<8)return;if(Math.abs(dx)>Math.abs(dy)*1.15){md=1;bd.style.willChange='transform'}else{md=-1;return}}
+   if(e.cancelable)e.preventDefault();e.stopPropagation();
+   if(!raf)raf=requestAnimationFrame(()=>{raf=0;if(md===1)setX(lx-sx)})},{passive:false});
+  const end=async()=>{if(md!==1){md=0;return}md=0;if(raf){cancelAnimationFrame(raf);raf=0}
+   const dx=lx-sx,w=W(),v=Math.abs(dx)/Math.max(1,Date.now()-st),go=Math.abs(dx)>w*.22||(v>.45&&Math.abs(dx)>30);
+   busy=true;try{
+    if(!go){await anim(dx,0,160)}
+    else{const dir=dx<0?1:-1;await anim(dx,-dir*w,130);try{nav(dir)}catch(_){}await anim(dir*w*.5,0,180)}
+   }finally{setX(0);bd.style.willChange='';busy=false}};
+  bd.addEventListener('touchend',e=>{if(md===1)e.stopPropagation();end()},{passive:true});
+  bd.addEventListener('touchcancel',()=>{end()},{passive:true});
  })();
  $('imageStudyClose').addEventListener('click',stopP);
  if(typeof render==='function'){const _r=render;render=function(){const r=_r.apply(this,arguments);if(!overlay.hidden)draw();return r}}
@@ -8569,8 +8579,9 @@ html[data-theme="dark"] body .jw-seg button:not(#x){color:#efe9df}
 #imageStudy .hc-label{gap:6px;flex-wrap:nowrap}
 #imageStudy #hcBody{touch-action:pan-y}
 #imageStudy #hcBody img{-webkit-user-drag:none;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
-html:root{--jwt-h:50px}
-html body #jwTop:not(#x):not(#y){padding-top:calc(env(safe-area-inset-top,0px) + 6px)!important}
+html:root{--jwt-h:60px}
+html body #jwTop:not(#x):not(#y){padding-top:calc(env(safe-area-inset-top,0px) + 16px)!important}
+#imageStudy .hc-panel{overflow:hidden}
 #imageStudy.hc-hidecoll .hc-coll span:not(#x){display:none}
 #imageStudy.hc-hideex .hc-coll em:not(#x){display:none}
 #imageStudy.hc-hidecoll.hc-hideex .hc-coll:not(#x):not(#y){display:none}
