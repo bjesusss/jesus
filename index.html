@@ -2974,7 +2974,8 @@ window.fitStudy=function(){try{window.__HCF&&window.__HCF.touch('study',1)}catch
  const step=n=>{const t=typeof list!=='undefined'?list:[];if(!t.length)return;pos=(pos+n+t.length)%t.length;if(typeof render==='function')render();else draw()};
  // 전체 재생 / 반복 재생: 이 화면에 보이는 내용(표제어 → 뜻 → 동의어와 핵심 한 줄)을 읽어 줍니다
 // 설정: 그림 화면에서 읽을 항목 선택
- const HCP_DEF={word:1,mean:1,syn:1,key:1,desc:0,coll:1,ex:1},HCP_LBL={word:'표제어 영어',mean:'한국어 뜻',syn:'동의어 영어',key:'동의어 핵심 한 줄',desc:'동의어 설명 문장',coll:'콜로케이션',ex:'예문'};
+ try{if(!localStorage.getItem('ielts.hcp.mig41')){localStorage.removeItem('ielts.hcp.coll');localStorage.removeItem('ielts.hcp.ex');localStorage.setItem('ielts.hcp.mig41','1')}}catch(_){}
+ const HCP_DEF={word:1,mean:1,syn:1,key:1,desc:0,coll:0,ex:0},HCP_LBL={word:'표제어 영어',mean:'한국어 뜻',syn:'동의어 영어',key:'동의어 핵심 한 줄',desc:'동의어 설명 문장',coll:'콜로케이션',ex:'예문'};
  let HCX=null;const collOf=(x,w)=>{const k=String(w||'').trim().toLowerCase();const m=(x&&x.synonyms||[]).find(z=>String(z[1]||'').trim().toLowerCase()===k);if(m&&m[3])return[m[3],String(m[4]||'').replace(/\s*•\s*$/,'')];if(!HCX){HCX={};try{const D=typeof DATA!=='undefined'?DATA:[],nk=t=>String(t||'').trim().toLowerCase();D.forEach(w=>(w.synonyms||[]).forEach(z=>{const q=nk(z[1]);if(q&&z[3]&&!HCX[q])HCX[q]=[z[3],String(z[4]||'').replace(/\s*•\s*$/,'')]}));D.forEach(w=>{const q=nk(w.word);if(!q||HCX[q])return;const co=String((w.collocations||[''])[0]||'').split(' : ')[0].trim();if(co)HCX[q]=[co,String(w.example||'').replace(/\{([^}]*)\}\([A-Z]\)/g,'$1')]})}catch(_){}}return HCX[k]||null};
  const rdSync=()=>{setTimeout(()=>{try{window.__hcFitPic&&window.__hcFitPic()}catch(_){}},30);overlay.querySelectorAll('[data-rd]').forEach(b=>b.classList.toggle('on',HCP[b.dataset.rd]()));document.querySelectorAll('#hcpGroup input[data-hcp]').forEach(i=>{i.checked=HCP[i.dataset.hcp]()})};
  overlay.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-rd]');if(!b)return;e.preventDefault();e.stopPropagation();const k=b.dataset.rd;lsSet('ielts.hcp.'+k,HCP[k]()?'0':'1');rdSync();typeof toast==='function'&&toast(HCP_LBL[k]+(HCP[k]()?' 보이기 · 읽기':' 숨기기 · 안 읽기'))},true);
@@ -2987,7 +2988,7 @@ window.fitStudy=function(){try{window.__HCF&&window.__HCF.touch('study',1)}catch
   const g=document.createElement('div');g.className='group';g.id='hcpGroup';
   g.innerHTML='<h3>그림으로 기억하기 · 재생 항목</h3><div class="checks">'+Object.keys(HCP_DEF).map(k=>`<label><input type="checkbox" data-hcp="${k}"${HCP[k]()?' checked':''}> ${HCP_LBL[k]}</label>`).join('')+'</div><p class="hint">그림 화면의 전체 재생·반복 재생에서 읽을 내용만 고릅니다. 학습 화면의 재생 항목과는 따로 저장돼요.</p>';
   const voice=[...panel.querySelectorAll('.group h3')].find(h=>h.textContent.trim()==='음성');
-  if(voice)voice.parentElement.before(g);else panel.appendChild(g);
+  const ph=panel.querySelector('.panelhead');const top=()=>{if(ph){if(ph.nextElementSibling!==g)ph.after(g)}else if(panel.firstElementChild!==g)panel.prepend(g)};top();new MutationObserver(top).observe(panel,{childList:true});
   g.addEventListener('change',e=>{const k=e.target.dataset&&e.target.dataset.hcp;if(k)lsSet('ielts.hcp.'+k,e.target.checked?'1':'0')});
  })();
  const spdBtn=$('hcSpd');
@@ -3030,7 +3031,7 @@ window.fitStudy=function(){try{window.__HCF&&window.__HCF.touch('study',1)}catch
      if(my!==tok)return;if(r==='fail'&&Date.now()-spdAt<6000&&(sf=(typeof sf==='number'?sf:0)+1)<=3){restart=true;await sleep(300)}
      if(restart)await sleep(70);
     }while(restart&&my===tok);
-    if(r==='fail'){typeof toast==='function'&&toast(VX.failMsg());stopP();return}
+    if(r==='fail'){if((window.__hcFails=(window.__hcFails||0)+1)>=3){window.__hcFails=0;typeof toast==='function'&&toast(VX.failMsg());stopP();return}await sleep(200);continue}window.__hcFails=0;
     await sleep(Math.max(180,Math.round(item.gap*(+gapSel.value||.3))));
     if(my!==tok)return;
    }
