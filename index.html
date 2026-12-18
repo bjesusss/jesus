@@ -8605,6 +8605,15 @@ html[data-theme="dark"] #imageStudy .hcRd{background:#262320;border-color:#3a352
 html[data-theme="dark"] #imageStudy .hcRd.on{background:#22362f;color:#86d0b5;border-color:#3d8a70}
 html[data-theme="dark"] #imageStudy .hc-coll span.hc-now,html[data-theme="dark"] #imageStudy .hc-coll em.hc-now{background:#5a4a1d}
 </style>
+<script id="jw-v84-fit">
+/* 그림으로 기억하기: 보기를 접은 상태 기준으로 그림+글자가 한 화면에 들어가도록 그림 크기 자동 조절 */
+(function(){var bd=document.getElementById('hcBody');if(!bd)return;var st=document.createElement('style');st.textContent='#hcBody.jw-measure .hc-coll{display:none!important}';document.head.appendChild(st);var busy=0,raf=0;
+function fit(){raf=0;var w=bd.querySelector('.hc-imgw');if(!w||!bd.clientHeight)return;busy=1;try{var ar=parseFloat(getComputedStyle(w).getPropertyValue('--ar'))||1;w.style.removeProperty('width');bd.classList.add('jw-measure');var over=bd.scrollHeight-bd.clientHeight;var cur=w.offsetHeight;bd.classList.remove('jw-measure');var maxW=bd.clientWidth*0.95,h=cur-over-4;h=Math.max(110,Math.min(h,maxW/ar));w.style.setProperty('width',Math.round(h*ar)+'px','important');}catch(e){}busy=0}
+function req(){if(!raf)raf=requestAnimationFrame(fit)}
+new MutationObserver(function(){if(!busy)req()}).observe(bd,{childList:true});
+bd.addEventListener('load',function(e){if(e.target&&e.target.tagName==='IMG')req()},true);
+addEventListener('resize',req);req();window.__jwFit=req;})();
+</script>
 <script id="jw-v83-swipe">
 (function(){var x0=0,y0=0,on=false,h=false,el=null;
 function card(t){return t&&t.closest?t.closest("main.app .card"):null}
