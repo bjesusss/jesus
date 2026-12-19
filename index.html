@@ -2987,10 +2987,10 @@ window.fitStudy=function(){try{window.__HCF&&window.__HCF.touch('study',1)}catch
  (function buildSettings(){
   const panel=document.querySelector('#sheet .panel');if(!panel||document.getElementById('hcpGroup'))return;
   const g=document.createElement('div');g.className='group';g.id='hcpGroup';
-  g.innerHTML='<h3>그림으로 기억하기 · 재생 항목</h3><div class="checks">'+Object.keys(HCP_DEF).map(k=>`<label><input type="checkbox" data-hcp="${k}"${HCP[k]()?' checked':''}> ${HCP_LBL[k]}</label>`).join('')+'</div><p class="hint">그림 화면의 전체 재생·반복 재생에서 읽을 내용만 고릅니다. 학습 화면의 재생 항목과는 따로 저장돼요.</p>';
+  g.innerHTML='<h3>그림으로 기억하기 · 재생 항목</h3><div class="checks">'+Object.keys(HCP_DEF).map(k=>`<label><input type="checkbox" data-hcp="${k}"${HCP[k]()?' checked':''}> ${HCP_LBL[k]}</label>`).join('')+'</div><button type="button" class="hcpApply">✓ 적용하기</button><p class="hint">그림 화면의 전체 재생·반복 재생에서 읽을 내용만 고릅니다. 학습 화면의 재생 항목과는 따로 저장돼요.</p>';
   const voice=[...panel.querySelectorAll('.group h3')].find(h=>h.textContent.trim()==='음성');
   const ph=panel.querySelector('.panelhead');const top=()=>{if(ph){if(ph.nextElementSibling!==g)ph.after(g)}else if(panel.firstElementChild!==g)panel.prepend(g)};top();new MutationObserver(top).observe(panel,{childList:true});
-  g.addEventListener('change',e=>{const k=e.target.dataset&&e.target.dataset.hcp;if(k)lsSet('ielts.hcp.'+k,e.target.checked?'1':'0')});
+  const saveAll=()=>g.querySelectorAll('input[data-hcp]').forEach(i=>lsSet('ielts.hcp.'+i.dataset.hcp,i.checked?'1':'0'));const applyNow=t=>{saveAll();try{window.__hcApply&&window.__hcApply()}catch(_){}if(t&&typeof toast==='function')toast('재생 항목이 적용됐어요')};g.addEventListener('change',e=>{if(e.target.dataset&&e.target.dataset.hcp)applyNow(false)},true);g.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('.hcpApply')){e.preventDefault();e.stopPropagation();applyNow(true)}});
  })();
  const spdBtn=$('hcSpd');
  const spdSync=()=>{const v=(typeof STSPD!=='undefined'?STSPD.v:1);spdBtn.textContent=(+v).toFixed(1)+'x'};
@@ -3051,7 +3051,7 @@ window.fitStudy=function(){try{window.__HCF&&window.__HCF.touch('study',1)}catch
   else if(w.classList.contains('hc-syn')){const i=[...w.parentNode.children].indexOf(w)+1;sel='.hc-syn:nth-child('+i+')'}
   run(mode==='loop'?'loop':'day',sel);
  });
- $('imageStudyPlay').onclick=()=>run('day');
+ $('imageStudyPlay').onclick=()=>run('day');window.__hcApply=()=>{if(mode)run(mode,'.hc-word')};
  $('imageStudyLoop').onclick=()=>run('loop');
  /* 다음/이전: 넘어간 단어의 표제어(와 뜻)를 바로 읽어 준다 — 사용자의 탭 안에서 바로 시작해야 소리가 난다 */
  function speakNow(){
@@ -8584,6 +8584,8 @@ html[data-theme="dark"] body .jw-seg button:not(#x){color:#efe9df}
 html:root{--jwt-h:60px}
 html body #jwTop:not(#x):not(#y){padding-top:calc(env(safe-area-inset-top,0px) + 16px)!important}
 #imageStudy .hc-panel{overflow:hidden}
+#hcpGroup .hcpApply{display:block;width:100%;margin:12px 0 6px;padding:13px;border:0;border-radius:12px;background:#2c765e;color:#fff;font:700 16px/1.1 -apple-system,sans-serif;touch-action:manipulation}
+#hcpGroup .hcpApply:active{opacity:.8}
 #imageStudy .hc-hwc{margin:2px 14px 10px;padding:8px 12px;border-left:3px solid #9fbdb0;border-radius:10px;background:#f1f5f2}
 #imageStudy .hc-hwc span{display:block;font-weight:600;margin-top:4px}
 #imageStudy .hc-hwc em{display:block;font-style:normal;font-size:.86em;color:#6b7a73}
