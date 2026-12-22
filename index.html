@@ -9533,6 +9533,67 @@ html[data-theme="dark"] #scanOv .sc-v span{background:#2b2b2e}
   finally{autoBusy=false;if(LIB.cur===d.id)renderAll()}}
  $('scWd').onclick=function(){var d=doc();if(!d){tst('먼저 사진을 찍어 주세요');return}if(!signedIn()){login();return}d.words={};d.wsel=false;d.idm=false;save();renderWords();autoRun(d)};
  setTimeout(function(){var d=doc();if(!ov.hidden&&d&&needAuto(d)&&signedIn())autoRun(d)},4000);
+ /* ===== v54: 문단 한 줄 요약 훈련 (IELTS 여백 메모) ===== */
+ var SM={mode:'ana',lang:lsg('jw.scan.smlang','ko')==='en'?'en':'ko',open:{},txt:{},all:false,sv:0};
+ var LET='ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+ function paras(d){return String(d&&d.text||'').split(/\n\s*\n/).map(function(p){return p.replace(/\s+/g,' ').trim()}).filter(function(p){return /[A-Za-z]{3}/.test(p)})}
+ function pkey(p){var h=0;for(var i=0;i<p.length;i++){h=(h*31+p.charCodeAt(i))|0}return 'p'+(h>>>0).toString(36)+'_'+p.length}
+ (function(){var pane=ov.querySelector('.sc-pane[data-p="ana"]');if(!pane)return;var seg=document.createElement('div');seg.className='sm-seg';seg.innerHTML='<button type="button" data-sm="mode" data-v="ana" class="on">🔍 문장별 분석</button><button type="button" data-sm="mode" data-v="sum">📝 문단 한 줄 요약</button>';pane.insertBefore(seg,pane.firstChild);var box=document.createElement('div');box.id='scSumBox';box.hidden=true;pane.appendChild(box)})();
+ function sumHTML(s){return '<div class="sm-ans"><div class="sm-ko">📝 '+esc(s.ko||'')+'</div><div class="sm-en">✍️ '+esc(s.en||'')+'</div>'+(s.kw&&s.kw.length?'<div class="sm-kw">'+s.kw.map(function(x){return '<span>'+esc(x)+'</span>'}).join('')+'</div>':'')+(s.flow?'<div class="sm-flow">🧭 '+esc(s.flow)+'</div>':'')+(s.h?'<div class="sm-hd">🏷 Heading: '+esc(s.h)+'</div>':'')+'</div>'}
+ function gradeHTML(g){return '<div class="sm-g"><b class="'+(g.score>=80?'g':g.score>=60?'y':'r')+'">'+(g.score|0)+'점</b>'+(g.ok?'<div>👍 '+esc(g.ok)+'</div>':'')+(g.miss?'<div>❗ 빠진 핵심: '+esc(g.miss)+'</div>':'')+(g.extra?'<div>✂️ 빼도 되는 세부: '+esc(g.extra)+'</div>':'')+(g.better?'<div>✅ 더 좋은 요약: '+esc(g.better)+'</div>':'')+'</div>'}
+ function renderSum(){var box=$('scSumBox');if(!box)return;var d=doc(),P=paras(d);if(!d||!P.length){box.innerHTML='<div class="sc-empty">먼저 본문·읽기 탭에서 사진을 찍어 주세요.</div>';return}
+  d.sum=d.sum||{};d.my=d.my||{};
+  var h='<div class="sm-top"><button type="button" class="sc-btn pri" data-sm="all">'+(SM.all?'🙈 모범 요약 숨기기':'📝 문단별 요약 한 번에 보기')+'</button><select class="sc-sel" data-sm="lang"><option value="ko">한국어로 요약 연습</option><option value="en">영어로 요약 연습</option></select></div>'
+   +'<div class="sc-msg">시험장에서처럼 문단마다 옆에 적을 한 줄(키워드 중심)을 먼저 직접 써 보세요. ✓ 채점을 누르면 빠진 핵심과 빼도 되는 세부를 알려 줘요. 💡나 📝를 누르면 모범 요약(한국어·영어 여백 메모·키워드·논리 흐름·Heading)이 나와요.</div>';
+  P.forEach(function(p,k){var key=pkey(p),s=d.sum[key],show=SM.all||SM.open[key],my=d.my[key]||{},full=SM.txt[key];
+   h+='<div class="sm-card" data-key="'+key+'"><div class="sm-h"><b>문단 '+LET[k%26]+'</b><button type="button" class="sc-mini" data-sm="txt">'+(full?'본문 접기':'본문 전체 보기')+'</button></div>'
+    +'<div class="sm-p">'+esc(full?p:(p.slice(0,150)+(p.length>150?'…':'')))+'</div>'
+    +'<textarea class="sm-in" data-key="'+key+'" rows="2" placeholder="'+(SM.lang==='en'?'One-line note in English (6~12 words)':'이 문단을 한 줄로 요약해 보세요 (키워드 중심)')+'">'+esc(my.t||'')+'</textarea>'
+    +'<div class="sm-b"><button type="button" class="sc-btn" data-sm="grade">✓ 내 요약 채점</button><button type="button" class="sc-btn" data-sm="one">'+(show?'모범 요약 접기':'💡 모범 요약')+'</button></div>'
+    +(my.g?gradeHTML(my.g):'')
+    +(show?(s?sumHTML(s):'<div class="sc-msg">모범 요약을 만드는 중…</div>'):'')+'</div>'});
+  box.innerHTML=h;var sl=box.querySelector('[data-sm="lang"]');if(sl)sl.value=SM.lang}
+ var smBusy=false;
+ async function makeSum(d){if(!d||smBusy)return;var P=paras(d);d.sum=d.sum||{};var todo=P.filter(function(p){return !d.sum[pkey(p)]});if(!todo.length)return;smBusy=true;
+  try{for(var b=0;b<todo.length;b+=6){var part=todo.slice(b,b+6);
+   var Q='너는 IELTS Reading 선생님이다. 아래 각 문단을 IELTS 시험장에서 문단 옆 여백에 적는 메모처럼 요약해라. 원문에 없는 내용은 절대 넣지 마라. 세부 숫자·예시는 빼고 문단의 중심 생각(Main Idea)만 담아라. 논리 흐름은 실제 문단 내용에 맞게 쓰고 정해진 틀을 억지로 쓰지 마라. JSON만 출력해라.\n형식: {"p":[{"i":1,"ko":"한국어 한 줄 요약(30자 안팎)","en":"English margin note, 6~12 words","kw":["원문에 나온 핵심 키워드 2~4개"],"flow":"문단 논리 흐름 (예: 문제 제기 → 원인 → 연구 결과 → 결론)","h":"Matching Headings 식 영어 제목"}]}\n문단:\n'+part.map(function(p,k){return (k+1)+'. '+p}).join('\n\n');
+   var j=await ask(Q),arr=(j&&(j.p||j.paragraphs))||[];
+   part.forEach(function(p,k){var a=arr.filter(function(x){return +x.i===k+1})[0]||arr[k];if(a&&(a.ko||a.en))d.sum[pkey(p)]={ko:a.ko||'',en:a.en||'',kw:Array.isArray(a.kw)?a.kw:[],flow:a.flow||'',h:a.h||''}});
+   save();if(SM.mode==='sum'&&LIB.cur===d.id)renderSum()}}
+  catch(e){tst('요약을 만들지 못했어요: '+emsg(e))}
+  finally{smBusy=false;if(SM.mode==='sum'&&LIB.cur===d.id)renderSum()}}
+ async function gradeSum(d,key){var p=paras(d).filter(function(x){return pkey(x)===key})[0];d.my=d.my||{};var my=(d.my[key]&&d.my[key].t)||'';if(!p)return;if(!my.trim()){tst('먼저 한 줄 요약을 써 주세요');return}
+  if(!signedIn()){login();return}tst('채점하는 중…');
+  var Q='너는 친절한 IELTS Reading 선생님이다. 학생이 아래 문단을 한 줄로 요약했다. 영어 초급자도 알아듣게 쉬운 한국어 존댓말로 평가해라. 원문에 근거해서만 말해라. JSON만 출력해라.\n형식: {"score":0부터 100 사이 숫자,"ok":"잘 잡은 점 한 문장","miss":"빠진 핵심 내용 (없으면 빈 문자열)","extra":"요약에 넣을 필요 없는 세부 내용 (없으면 빈 문자열)","better":"'+(SM.lang==='en'?'더 정확한 영어 한 줄 요약':'더 정확한 한국어 한 줄 요약')+'"}\n문단: """'+p+'"""\n학생 요약: """'+my+'"""';
+  try{var g=await ask(Q);d.my[key]=d.my[key]||{};d.my[key].g={score:Math.max(0,Math.min(100,+g.score||0)),ok:g.ok||'',miss:g.miss||'',extra:g.extra||'',better:g.better||''};save();renderSum()}catch(e){tst('채점하지 못했어요: '+emsg(e))}}
+ function setSm(v){SM.mode=v;var pane=ov.querySelector('.sc-pane[data-p="ana"]');if(!pane)return;pane.querySelectorAll('.sm-seg button').forEach(function(x){x.classList.toggle('on',x.dataset.v===v)});
+  var row=$('scAna').closest('.sc-row');if(row)row.hidden=v==='sum';$('scAnaMsg').hidden=v==='sum';$('scAnaList').hidden=v==='sum';$('scSumBox').hidden=v!=='sum';
+  if(v==='sum'){renderSum();var d=doc();if(d&&signedIn())makeSum(d)}else renderAna()}
+ ov.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-sm]');if(!b||b.tagName==='SELECT'||b.tagName==='TEXTAREA')return;var a=b.dataset.sm,d=doc();
+  if(a==='mode'){setSm(b.dataset.v);return}
+  if(!d)return;var c=b.closest('.sm-card'),key=c&&c.dataset.key;
+  if(a==='all'){SM.all=!SM.all;renderSum();if(SM.all){if(!signedIn()){login();return}makeSum(d)}return}
+  if(a==='one'&&key){SM.open[key]=!SM.open[key];renderSum();if(SM.open[key]&&!(d.sum&&d.sum[key])){if(!signedIn()){login();return}makeSum(d)}return}
+  if(a==='txt'&&key){SM.txt[key]=!SM.txt[key];renderSum();return}
+  if(a==='grade'&&key){gradeSum(d,key)}});
+ ov.addEventListener('input',function(e){var t=e.target;if(!t.classList||!t.classList.contains('sm-in'))return;var d=doc();if(!d)return;d.my=d.my||{};d.my[t.dataset.key]=d.my[t.dataset.key]||{};d.my[t.dataset.key].t=t.value;clearTimeout(SM.sv);SM.sv=setTimeout(save,600)});
+ ov.addEventListener('change',function(e){var t=e.target;if(t.dataset&&t.dataset.sm==='lang'){SM.lang=t.value==='en'?'en':'ko';lss('jw.scan.smlang',SM.lang);renderSum()}});
+ ov.querySelector('.sc-tabs').addEventListener('click',function(e){var b=e.target.closest('button');if(b&&b.dataset.t==='ana'&&SM.mode==='sum')setTimeout(renderSum,0)});
+ (function(){var st=document.createElement('style');st.id='jw-scan54-css';st.textContent=''
+  +'#scanOv .sm-seg{display:flex;gap:6px;margin:2px 0 10px}#scanOv .sm-seg button{flex:1;appearance:none;border:1px solid var(--line,#dccfbd);background:var(--card,#fff);color:inherit;border-radius:12px;padding:11px 6px;font:800 14px/1.2 -apple-system,sans-serif}'
+  +'#scanOv .sm-seg button.on{background:#2e7a5f;border-color:#2e7a5f;color:#fff}'
+  +'#scanOv .sm-top{display:flex;gap:8px;align-items:center;margin-bottom:8px;flex-wrap:wrap}#scanOv .sm-top .sc-btn{flex:1 1 60%}#scanOv .sm-top .sc-sel{flex:1 1 30%;min-height:44px}'
+  +'#scanOv .sm-card{background:var(--card,#fff);border:1px solid var(--line,#dccfbd);border-radius:16px;padding:14px;margin:0 0 12px}'
+  +'#scanOv .sm-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}#scanOv .sm-h b{font-size:16px;color:#2e7a5f}'
+  +'#scanOv .sm-p{font:400 15px/1.55 Georgia,serif;color:var(--muted,#645b4f);margin-bottom:8px}'
+  +'#scanOv .sm-in{width:100%;box-sizing:border-box;border:1px solid var(--line,#dccfbd);border-radius:12px;padding:10px;font-size:15px;line-height:1.45;background:transparent;color:inherit;resize:vertical}#scanOv textarea.sm-in{min-height:62px!important;height:62px}'
+  +'#scanOv .sm-b{display:flex;gap:8px;margin-top:8px}#scanOv .sm-b .sc-btn{flex:1}'
+  +'#scanOv .sm-ans{margin-top:10px;padding:12px;border-radius:12px;background:#eef6f2;line-height:1.5}#scanOv .sm-ko{font-weight:800;font-size:16px}#scanOv .sm-en{margin-top:4px;font:italic 15px/1.45 Georgia,serif}'
+  +'#scanOv .sm-kw{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}#scanOv .sm-kw span{background:#fff;border:1px solid #9fcdb0;color:#2c765e;border-radius:999px;padding:3px 9px;font-size:13px;font-weight:700}'
+  +'#scanOv .sm-flow,#scanOv .sm-hd{margin-top:7px;font-size:14px}'
+  +'#scanOv .sm-g{margin-top:10px;padding:12px;border-radius:12px;background:#fdf6e7;line-height:1.5;font-size:14.5px}#scanOv .sm-g>b{font-size:22px;display:block;margin-bottom:4px}#scanOv .sm-g b.g{color:#2c765e}#scanOv .sm-g b.y{color:#a5750f}#scanOv .sm-g b.r{color:#c0392b}'
+  +'html[data-theme="dark"] #scanOv .sm-ans{background:#1f2b26}html[data-theme="dark"] #scanOv .sm-g{background:#2b2618}html[data-theme="dark"] #scanOv .sm-kw span{background:#17171a}';
+  document.head.appendChild(st)})();
  (function(){var st=document.createElement('style');st.id='jw-scan52-css';st.textContent=''
   +'html body #scanOv.vc-mode .sc-body{overflow:auto!important;display:block!important;padding:0 14px 28px!important;-webkit-overflow-scrolling:touch}'
   +'html body #scanOv.vc-mode .sc-pane[data-p="vc"]{display:block!important}'
