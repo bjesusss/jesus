@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f6f5f0">
+<title>원스토리 성경이야기</title>
+<style>
+:root{--bg:#f6f5f0;--card:#fff;--ink:#1d1d1b;--mut:#6d6a63;--line:#ece9e1;--g:#2a7a55;--hl:#fff1c9}
+html[data-theme="dark"]{--bg:#141416;--card:#1e1e21;--ink:#ecebe7;--mut:#a29f98;--line:#2c2c30;--g:#6cc39a;--hl:#3a3420}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;-webkit-text-size-adjust:100%}
+button,select{font:inherit;color:inherit}
+.top{position:sticky;top:0;z-index:5;background:var(--bg);padding:calc(env(safe-area-inset-top,0px) + 8px) 14px 8px;border-bottom:1px solid var(--line)}
+.row{display:flex;align-items:center;gap:8px}
+.top b{flex:1;font-size:17px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ib{appearance:none;border:0;background:var(--card);border:1px solid var(--line);border-radius:12px;min-width:40px;height:40px;padding:0 10px;font-size:15px;font-weight:700;text-decoration:none;color:var(--ink);display:inline-flex;align-items:center;justify-content:center}
+select.ch{width:100%;margin-top:8px;height:42px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:0 10px;font-size:15px}
+main{padding:14px 18px 180px;max-width:720px;margin:0 auto}
+h2{font-size:22px;line-height:1.35;margin:10px 0 16px;color:var(--g)}
+p.pa{font-size:var(--fs,18px);line-height:1.85;margin:0 0 14px;padding:4px 8px;border-radius:10px;word-break:keep-all;cursor:pointer;transition:background .2s}
+p.pa.on{background:var(--hl)}
+.nav{display:flex;gap:10px;margin:26px 0}
+.nav button{flex:1;appearance:none;border:1px solid var(--line);background:var(--card);border-radius:14px;height:48px;font-weight:700}
+.player{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--card);border-top:1px solid var(--line);padding:10px 14px calc(env(safe-area-inset-bottom,0px) + 10px);box-shadow:0 -6px 20px rgba(0,0,0,.06)}
+.pl{display:flex;align-items:center;gap:10px;justify-content:center}
+.pl button{appearance:none;border:0;background:none;width:48px;height:48px;border-radius:50%;font-size:22px}
+.pl .play{width:64px;height:64px;background:var(--g);color:#fff;font-size:26px;box-shadow:0 6px 14px rgba(42,122,85,.3)}
+.opt{display:flex;gap:8px;margin-top:8px;align-items:center}
+.opt select{flex:1;min-width:0;height:38px;border-radius:10px;border:1px solid var(--line);background:var(--bg);padding:0 8px;font-size:13.5px}
+.opt .sp{flex:0 0 auto;height:38px;border-radius:10px;border:1px solid var(--line);background:var(--bg);padding:0 10px;font-weight:800;font-size:14px}
+.st{font-size:12px;color:var(--mut);text-align:center;margin-top:6px;min-height:16px}
+.tip{background:#fff4dc;color:#7a5200;border-radius:12px;padding:10px 12px;font-size:13px;line-height:1.5;margin:0 0 14px}
+html[data-theme="dark"] .tip{background:#3a3420;color:#f1d79a}
+.load{padding:60px 0;text-align:center;color:var(--mut)}
+</style>
+</head>
+<body>
+<div class="top">
+  <div class="row"><a class="ib" id="back" href="./">‹ 앱</a><b id="bt">원스토리 성경이야기</b><button class="ib" id="fsz" aria-label="글자 크기">가</button><a class="ib" id="pdf" href="#" target="_blank" rel="noopener">PDF</a></div>
+  <select class="ch" id="ch" aria-label="장 선택"></select>
+</div>
+<main id="m"><div class="load">책을 불러오는 중…</div></main>
+<div class="player">
+  <div class="pl"><button id="prev" aria-label="이전 문단">⏮</button><button class="play" id="play" aria-label="듣기">▶</button><button id="next" aria-label="다음 문단">⏭</button></div>
+  <div class="opt"><select id="voice" aria-label="목소리"></select><button class="sp" id="spd">1.0x</button></div>
+  <div class="st" id="st"></div>
+</div>
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)};
+try{if(localStorage.getItem('ielts-study-theme')==='dark')document.documentElement.setAttribute('data-theme','dark')}catch(e){}
+var q=new URLSearchParams(location.search),B=Math.max(1,Math.min(5,parseInt(q.get('b')||'1',10)||1));
+var K='jw.os.'+B,P={c:0,p:0};try{P=JSON.parse(localStorage.getItem(K)||'null')||P}catch(e){}
+var G={};try{G=JSON.parse(localStorage.getItem('jw.os.g')||'{}')}catch(e){}
+G.rate=G.rate||1;G.fs=G.fs||18;
+function saveG(){try{localStorage.setItem('jw.os.g',JSON.stringify(G))}catch(e){}}
+function saveP(){try{localStorage.setItem(K,JSON.stringify(P))}catch(e){}}
+document.documentElement.style.setProperty('--fs',G.fs+'px');
+$('pdf').href='./onestory'+B+'.pdf';
+var D=null,playing=false,queue=[],qi=0,utt=null,synth=window.speechSynthesis;
+var MALE=/minsu|민수|jian|지안|injoon|인준|hyunsu|현수|bongjin|봉진|gookmin|국민|seungbeom|승범|jihun|지훈|taemin|male|남성|남자/i;
+var FEMALE=/yuna|유나|sora|소라|sun-?hi|선희|heami|혜미|seoyeon|서연|jimin|지민|yujin|female|여성|여자/i;
+var VO=[];
+function loadVoices(){if(!synth)return;var all=synth.getVoices().filter(function(v){return /^ko/i.test(v.lang)});
+ if(!all.length){$('voice').innerHTML='<option>기기 한국어 목소리</option>';return}
+ all.sort(function(a,b){var sa=MALE.test(a.name)?0:FEMALE.test(a.name)?2:1,sb=MALE.test(b.name)?0:FEMALE.test(b.name)?2:1;if(sa!==sb)return sa-sb;var na=/natural|enhanced|premium|고품질|neural/i.test(a.name)?0:1,nb=/natural|enhanced|premium|고품질|neural/i.test(b.name)?0:1;return na-nb});
+ VO=all;var pick=G.voice&&all.some(function(v){return v.name===G.voice})?G.voice:all[0].name;G.voice=pick;
+ $('voice').innerHTML=all.map(function(v){var tag=MALE.test(v.name)?' · 남성':FEMALE.test(v.name)?' · 여성':'';return '<option value="'+v.name.replace(/"/g,'&quot;')+'">'+v.name+tag+'</option>'}).join('');
+ $('voice').value=pick;tipVoice()}
+function tipVoice(){var t=$('vtip');var hasMale=VO.some(function(v){return MALE.test(v.name)});if(!t)return;t.hidden=hasMale}
+if(synth){loadVoices();synth.onvoiceschanged=loadVoices;setTimeout(loadVoices,800)}
+$('voice').onchange=function(){G.voice=this.value;saveG();if(playing){stopSpeak();speakFrom(P.p)}};
+var RATES=[0.8,0.9,1,1.1,1.25,1.5];function rl(r){return (r%1?r:r.toFixed(1))+'x'}$('spd').textContent=rl(G.rate);
+$('spd').onclick=function(){var i=RATES.indexOf(G.rate);G.rate=RATES[(i+1)%RATES.length];this.textContent=rl(G.rate);saveG();if(playing){stopSpeak();speakFrom(P.p)}};
+$('fsz').onclick=function(){var s=[16,18,20,22,24],i=s.indexOf(G.fs);G.fs=s[(i+1)%s.length];document.documentElement.style.setProperty('--fs',G.fs+'px');saveG()};
+function esc(s){return String(s).replace(/[&<>]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;'}[c]})}
+function render(){var c=D.c[P.c];if(!c)return;
+ var h='<div class="tip" id="vtip" hidden>남자 목소리가 목록에 없으면: 아이폰 <b>설정 → 손쉬운 사용 → 읽기 및 말하기 → 음성 → 한국어</b>에서 남성 음성을 내려받은 뒤 이 화면을 새로 열어 주세요.</div>';
+ h+='<h2>'+esc(c.h)+'</h2>'+c.p.map(function(p,i){return '<p class="pa" data-i="'+i+'">'+esc(p)+'</p>'}).join('');
+ h+='<div class="nav"><button id="pc"'+(P.c?'':' disabled')+'>‹ 이전 장</button><button id="nc"'+(P.c<D.c.length-1?'':' disabled')+'>다음 장 ›</button></div>';
+ $('m').innerHTML=h;$('ch').value=P.c;tipVoice();
+ $('pc').onclick=function(){goCh(P.c-1)};$('nc').onclick=function(){goCh(P.c+1)};mark(false)}
+function mark(scroll){var ps=document.querySelectorAll('p.pa');ps.forEach(function(e){e.classList.remove('on')});var e=ps[P.p];if(e){e.classList.add('on');if(scroll){var r=e.getBoundingClientRect();if(r.top<120||r.bottom>innerHeight-190)e.scrollIntoView({block:'center',behavior:'smooth'})}}}
+function goCh(n,keep){if(n<0||n>=D.c.length)return;var was=playing;stopSpeak();P.c=n;P.p=0;saveP();render();scrollTo(0,0);if(was||keep)speakFrom(0)}
+function chunks(t){var out=[],s=t.match(/[^.?!。…]+[.?!。…]+["”’」)]*\s*|[^.?!。…]+$/g)||[t];var cur='';s.forEach(function(x){if((cur+x).length>160&&cur){out.push(cur.trim());cur=x}else cur+=x});if(cur.trim())out.push(cur.trim());return out}
+function voiceObj(){return VO.filter(function(v){return v.name===G.voice})[0]||VO[0]||null}
+function speakFrom(i){if(!synth){st('이 기기는 음성 읽기를 지원하지 않아요');return}var c=D.c[P.c];if(i>=c.p.length){if(P.c<D.c.length-1){P.c++;P.p=0;saveP();render();scrollTo(0,0);speakFrom(0)}else{playing=false;ui();st('책을 끝까지 들었어요')}return}
+ P.p=i;saveP();mark(true);playing=true;ui();queue=chunks(c.p[i]);qi=0;sayNext()}
+function sayNext(){if(!playing)return;if(qi>=queue.length){speakFrom(P.p+1);return}
+ var u=new SpeechSynthesisUtterance(queue[qi]);u.lang='ko-KR';var v=voiceObj();if(v){try{u.voice=v}catch(e){}}u.rate=G.rate;u.pitch=v&&MALE.test(v.name)?1:0.85;
+ u.onend=function(){if(utt!==u)return;qi++;sayNext()};u.onerror=function(e){if(utt!==u)return;if(e.error==='interrupted'||e.error==='canceled')return;qi++;sayNext()};
+ utt=u;synth.speak(u);st((v?v.name:'기기 목소리')+' · '+D.c[P.c].h)}
+function stopSpeak(){playing=false;utt=null;try{synth&&synth.cancel()}catch(e){}ui()}
+function ui(){$('play').textContent=playing?'⏸':'▶';$('play').setAttribute('aria-label',playing?'멈춤':'듣기')}
+function st(t){$('st').textContent=t||''}
+$('play').onclick=function(){if(playing){stopSpeak();st('멈췄어요 · 다시 누르면 이어서 들어요')}else speakFrom(P.p)};
+$('next').onclick=function(){var was=playing;stopSpeak();if(P.p<D.c[P.c].p.length-1){P.p++;saveP();mark(true);if(was)speakFrom(P.p)}else goCh(P.c+1,was)};
+$('prev').onclick=function(){var was=playing;stopSpeak();if(P.p>0){P.p--;saveP();mark(true);if(was)speakFrom(P.p)}else if(P.c>0){P.c--;P.p=Math.max(0,D.c[P.c].p.length-1);saveP();render();mark(true);if(was)speakFrom(P.p)}};
+$('m').addEventListener('click',function(e){var p=e.target.closest('p.pa');if(!p)return;stopSpeak();speakFrom(+p.dataset.i)});
+$('ch').onchange=function(){goCh(+this.value,playing)};
+document.addEventListener('visibilitychange',function(){if(document.hidden)saveP()});
+fetch('./onestory'+B+'.json',{cache:'no-cache'}).then(function(r){return r.json()}).then(function(d){D=d;document.title='제'+B+'권 '+d.t+' · 원스토리';$('bt').textContent='제'+B+'권 '+d.t;
+ $('ch').innerHTML=d.c.map(function(c,i){return '<option value="'+i+'">'+esc(c.h)+'</option>'}).join('');
+ if(P.c>=d.c.length)P={c:0,p:0};render();setTimeout(function(){mark(true)},50);st('▶를 누르면 읽어 줘요 · 문단을 누르면 거기서부터 읽어요')}).catch(function(){$('m').innerHTML='<div class="load">책을 불러오지 못했어요. 인터넷 연결을 확인해 주세요.</div>'});
+})();
+</script>
+</body>
+</html>
