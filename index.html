@@ -1248,6 +1248,7 @@ sup.mk{font-size:.58em;font-weight:800;margin-left:1px;opacity:.75;vertical-alig
       <button class="ios-app-tile tile-iel tile-langeek" id="jwTileLangeek" type="button"><span class="ios-tile-icon">Aa</span><strong>LanGeek IELTS</strong><small>IELTS Academic 단어장</small><b>열기　›</b></button>
       <button class="ios-app-tile tile-iel tile-bible" id="jwTileBible" type="button"><span class="ios-tile-icon">✝</span><strong>성경 읽기</strong><small>오늘의 ESV 말씀</small><b>열기　›</b></button>
       <button class="ios-app-tile tile-review" id="iosOpenReview" type="button" hidden aria-hidden="true" tabindex="-1"><span class="ios-tile-icon">✓</span><strong>복습·테스트</strong><small>단어 확인과 실력 점검</small><b>시작하기　›</b></button>
+      <button class="ios-app-tile tile-scan" id="jwTileScan" type="button"><span class="ios-tile-icon">⌕</span><strong>사진 본문 분석</strong><small>사진 속 영어 읽기 · 구문 · 단어 분석</small><b>시작하기　›</b></button>
       <button class="ios-app-tile tile-settings" id="iosOpenSettings" type="button"><span class="ios-tile-icon">⚙</span><strong>앱 설정</strong><small>화면·음성·버튼 구성</small><b>설정 열기　›</b></button>
     </section>
     <p class="ios-home-footnote">학습 화면에서는 좌우로 밀어 이전·다음 단어로 이동할 수 있습니다.</p>
@@ -8640,3 +8641,313 @@ document.addEventListener("touchcancel",function(){on=false;rs()},{passive:true}
 document.addEventListener("click",function(e){if(window.__jwSwiped&&Date.now()-window.__jwSwiped<450&&card(e.target)){e.stopPropagation();e.preventDefault()}},true);
 })();
 </script>
+<style id="jw-scan-css">
+html body .ios-app-grid #jwTileScan:not(#x):not(#y){grid-column:1/-1!important;order:9}
+#jwTileScan .ios-tile-icon{background:#eaf1f7!important;color:#4f7a9a!important;font-size:22px!important}
+html[data-theme="dark"] #jwTileScan .ios-tile-icon{background:#26303a!important;color:#9cc3e0!important}
+#scanOv{position:fixed;left:0;right:0;bottom:0;top:0;z-index:10055;background:var(--bg1,#f7f2e8);color:var(--ink,#1b1916);display:flex;flex-direction:column;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",sans-serif}
+#scanOv[hidden]{display:none!important}
+#scanOv .sc-head{display:flex;align-items:center;gap:8px;padding:10px 14px 8px;flex:none}
+#scanOv .sc-head h2{flex:1;margin:0;font-size:18px;font-weight:800;letter-spacing:-.02em}
+#scanOv .sc-x{appearance:none;border:1px solid var(--line,#dccfbd);background:var(--card,#fff);color:inherit;width:40px;height:40px;border-radius:50%;font-size:18px;line-height:1}
+#scanOv .sc-tabs{display:flex;gap:6px;padding:0 14px 8px;flex:none}
+#scanOv .sc-tabs button{flex:1;appearance:none;border:1px solid var(--line,#dccfbd);background:var(--card,#fff);color:inherit;border-radius:12px;padding:10px 4px;font-size:15px;font-weight:700}
+#scanOv .sc-tabs button.on{background:#2c765e;border-color:#2c765e;color:#fff}
+#scanOv .sc-body{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;padding:4px 14px 40px}
+#scanOv .sc-pane[hidden]{display:none!important}
+#scanOv .sc-row{display:flex;gap:8px;margin:6px 0 10px}
+#scanOv .sc-btn{flex:1;appearance:none;border:1px solid var(--line,#dccfbd);background:var(--card,#fff);color:inherit;border-radius:12px;padding:12px 6px;font-size:15px;font-weight:700;touch-action:manipulation}
+#scanOv .sc-btn.pri{background:#2c765e;border-color:#2c765e;color:#fff}
+#scanOv .sc-btn.on{background:#c8574b;border-color:#c8574b;color:#fff}
+#scanOv .sc-btn:disabled{opacity:.5}
+#scanOv .sc-prog{height:6px;border-radius:3px;background:#0001;overflow:hidden;margin:4px 0 8px}
+#scanOv .sc-prog i{display:block;height:100%;width:0;background:#2c765e;transition:width .2s}
+#scanOv .sc-msg{font-size:13px;color:var(--muted,#645b4f);margin:4px 0 8px;min-height:1em;line-height:1.5}
+#scanOv .sc-thumb{display:block;max-width:100%;max-height:180px;margin:4px auto 10px;border-radius:12px;border:1px solid var(--line,#dccfbd)}
+#scanOv details{margin:4px 0 10px}
+#scanOv summary{font-size:14px;font-weight:700;color:var(--muted,#645b4f);padding:6px 0}
+#scanOv textarea{width:100%;min-height:150px;box-sizing:border-box;border:1px solid var(--line,#dccfbd);border-radius:12px;padding:10px;font:16px/1.5 Georgia,serif;background:var(--card,#fff);color:inherit}
+#scanOv .sc-empty{text-align:center;color:var(--muted,#645b4f);font-size:14px;line-height:1.7;padding:30px 10px}
+#scanOv .sc-sen{background:var(--card,#fff);border:1px solid var(--line,#dccfbd);border-radius:14px;padding:11px 12px;margin:0 0 10px}
+#scanOv .sc-sen.now{border-color:#2c765e;box-shadow:0 0 0 2px #2c765e33}
+#scanOv .sc-en{font:17px/1.5 Georgia,"Iowan Old Style",serif;cursor:pointer}
+#scanOv .sc-en b{font:700 12px/1 -apple-system,sans-serif;color:#2c765e;margin-right:6px;vertical-align:2px}
+#scanOv .sc-ko{font-size:14px;line-height:1.55;color:var(--muted,#645b4f);margin-top:6px}
+#scanOv .sc-chunks{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+#scanOv .sc-ch{border-radius:10px;padding:5px 8px 6px;background:#f2f2f2;border-top:3px solid #999;max-width:100%}
+#scanOv .sc-ch u{display:block;text-decoration:none;font:800 10.5px/1.2 -apple-system,sans-serif;letter-spacing:.01em;margin-bottom:3px}
+#scanOv .sc-ch span{display:block;font:15.5px/1.35 Georgia,serif}
+#scanOv .sc-ch em{display:block;font-style:normal;font-size:12px;line-height:1.35;color:#6b6b6b;margin-top:2px}
+#scanOv .r-S{background:#e9f0fb;border-top-color:#3d74c9}#scanOv .r-S u{color:#3d74c9}
+#scanOv .r-V{background:#fbecea;border-top-color:#c8574b}#scanOv .r-V u{color:#c8574b}
+#scanOv .r-O,#scanOv .r-IO{background:#e8f4ec;border-top-color:#2f8a57}#scanOv .r-O u,#scanOv .r-IO u{color:#2f8a57}
+#scanOv .r-C,#scanOv .r-OC{background:#f1ebf8;border-top-color:#8456b8}#scanOv .r-C u,#scanOv .r-OC u{color:#8456b8}
+#scanOv .r-M{background:#f1f1ee;border-top-color:#8d8a7e}#scanOv .r-M u{color:#7a776c}
+#scanOv .r-CONJ{background:#fbf1e2;border-top-color:#c48527}#scanOv .r-CONJ u{color:#b0751c}
+#scanOv .sc-slash{margin-top:9px;font:15px/1.6 Georgia,serif;color:#2c4a3e}
+#scanOv .sc-slash i{color:#c8574b;font-style:normal;font-weight:700;padding:0 3px}
+#scanOv .sc-g{margin:8px 0 0;padding-left:18px;font-size:13.5px;line-height:1.55}
+#scanOv .sc-g li{margin:2px 0}
+#scanOv .sc-err{color:#b0473c;font-size:13px;margin-top:6px}
+#scanOv .sc-w{display:flex;gap:10px;align-items:flex-start;background:var(--card,#fff);border:1px solid var(--line,#dccfbd);border-radius:12px;padding:9px 11px;margin:0 0 8px}
+#scanOv .sc-w .sp{appearance:none;border:0;background:#2c765e14;color:#2c765e;width:34px;height:34px;border-radius:50%;font-size:14px;flex:none}
+#scanOv .sc-w .wt{flex:1;min-width:0}
+#scanOv .sc-w .ww{font:700 17px/1.3 Georgia,serif}
+#scanOv .sc-w .ww small{font:500 12.5px/1 -apple-system,sans-serif;color:var(--muted,#645b4f);margin-left:6px}
+#scanOv .sc-w .wk{font-size:14px;line-height:1.5;margin-top:2px}
+#scanOv .sc-w .wx{font-size:12.5px;line-height:1.5;color:var(--muted,#645b4f);margin-top:2px}
+#scanOv .sc-w .wb{display:inline-block;font:700 11px/1 -apple-system,sans-serif;color:#fff;background:#4f7a9a;border-radius:6px;padding:3px 6px;margin-top:4px}
+#scanOv .sc-chk{display:flex;align-items:center;gap:8px;font-size:14px;margin:0 0 10px}
+#scanOv .sc-spd{appearance:none;border:1px solid #2c765e;background:#2c765e14;color:#2c765e;border-radius:10px;padding:8px 14px;font:800 15px/1 -apple-system,sans-serif;min-width:64px}
+html[data-theme="dark"] #scanOv .sc-spd{color:#86d0b5;border-color:#86d0b5}
+#scanOv .sc-chk select{flex:1;min-width:0;padding:8px;border-radius:10px;border:1px solid var(--line,#dccfbd);background:var(--card,#fff);color:inherit;font-size:14px}
+#scanOv .sc-jd{margin-top:9px;border-top:1px dashed var(--line,#dccfbd);padding-top:7px}
+#scanOv .sc-jd h4{margin:0 0 4px;font:800 11.5px/1.2 -apple-system,sans-serif;color:#2c765e;letter-spacing:.02em}
+#scanOv .sc-jl{display:grid;grid-template-columns:1fr 1fr;gap:2px 10px;padding:4px 0;border-bottom:1px solid #0000000a;cursor:pointer}
+#scanOv .sc-jl:last-child{border-bottom:0}
+#scanOv .sc-jl span{font:15px/1.4 Georgia,serif}
+#scanOv .sc-jl em{font-style:normal;font-size:14px;line-height:1.4;color:#2c4a3e}
+#scanOv .sc-jl.now{background:#fff0bd;border-radius:6px}
+html[data-theme="dark"] #scanOv .sc-jl em{color:#bfe0d2}
+html[data-theme="dark"] #scanOv .sc-jl.now{background:#5a4a1d}
+html[data-theme="dark"] #scanOv{background:#151517;color:#ece7de}
+html[data-theme="dark"] #scanOv .sc-sen,html[data-theme="dark"] #scanOv .sc-w,html[data-theme="dark"] #scanOv .sc-btn:not(.pri):not(.on),html[data-theme="dark"] #scanOv .sc-tabs button:not(.on),html[data-theme="dark"] #scanOv textarea,html[data-theme="dark"] #scanOv .sc-x{background:#222225;border-color:#3a3a3e;color:#ece7de}
+html[data-theme="dark"] #scanOv .sc-ch{filter:brightness(.82) saturate(1.1)}
+html[data-theme="dark"] #scanOv .sc-ch span{color:#111}
+html[data-theme="dark"] #scanOv .sc-slash{color:#bfe0d2}
+</style>
+<div id="scanOv" hidden>
+ <div class="sc-head"><h2>사진으로 본문 분석</h2><button type="button" class="sc-x" id="scX" aria-label="닫기">✕</button></div>
+ <div class="sc-tabs"><button type="button" data-t="txt" class="on">본문·읽기</button><button type="button" data-t="ana">구문 분석</button><button type="button" data-t="wd">단어 분석</button></div>
+ <div class="sc-body">
+  <div class="sc-pane" data-p="txt">
+   <input type="file" id="scFile" accept="image/*" hidden>
+   <div class="sc-row"><button type="button" class="sc-btn pri" id="scPick">📷 사진 찍기·고르기</button><button type="button" class="sc-btn" id="scRead">▶ 전체 읽기</button></div>
+   <div class="sc-prog" id="scProgW" hidden><i id="scProg"></i></div>
+   <div class="sc-msg" id="scMsg">영어 본문이 있는 페이지를 찍으면 글자를 읽어 와요. 한 문장을 누르면 그 문장만 읽어 줍니다. 구문 분석을 하면 문장 아래에 직독직해가 한 줄씩 나와요.</div>
+   <img class="sc-thumb" id="scThumb" alt="" hidden>
+   <div class="sc-chk">읽기 속도 <button type="button" class="sc-spd" id="scSpd">1.0x</button><small style="color:var(--muted,#645b4f)">누를 때마다 0.8→1→1.2→1.5→2→2.5→3배</small></div>
+   <label class="sc-chk">읽기 방식 <select id="scKo"><option value="0">영어만</option><option value="1">영어 → 문장 해석</option><option value="2">직독직해 (덩어리마다 영어 → 뜻)</option></select></label>
+   <details id="scEdit"><summary>✎ 인식된 글자 고치기</summary><textarea id="scText" placeholder="여기에 영어 본문을 붙여 넣거나 고칠 수 있어요."></textarea><div class="sc-row"><button type="button" class="sc-btn" id="scApply">고친 글자 적용</button></div></details>
+   <div id="scSens"></div>
+  </div>
+  <div class="sc-pane" data-p="ana" hidden>
+   <div class="sc-row"><button type="button" class="sc-btn pri" id="scAna">🔍 구문 분석 시작</button></div>
+   <div class="sc-msg" id="scAnaMsg">문장마다 주어·동사·목적어 같은 덩어리로 나누고, 직독직해·끊어읽기·해석·핵심 문법을 보여 줘요.</div>
+   <div id="scAnaList"></div>
+  </div>
+  <div class="sc-pane" data-p="wd" hidden>
+   <div class="sc-row"><button type="button" class="sc-btn pri" id="scWd">📘 단어 분석 시작</button></div>
+   <div class="sc-msg" id="scWdMsg">본문의 주요 단어를 뽑아 품사·발음·문맥 뜻을 정리해요. 내 단어장에 있는 단어는 Day가 함께 표시돼요.</div>
+   <div id="scWdList"></div>
+  </div>
+ </div>
+</div>
+<script id="jw-scan-js">
+(function(){
+ var $=function(i){return document.getElementById(i)};
+ var ov=$('scanOv');if(!ov)return;
+ var KEY='jw.scan.v1';
+ var st={text:'',ana:{},words:{}};
+ try{var o=JSON.parse(localStorage.getItem(KEY)||'null');if(o&&typeof o.text==='string')st={text:o.text,ana:o.ana||{},words:o.words||{}}}catch(_){}
+ function save(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(_){try{st.ana={};st.words={};localStorage.setItem(KEY,JSON.stringify(st))}catch(__){}}}
+ function esc(t){return String(t==null?'':t).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+ function tst(m){try{typeof toast==='function'&&toast(m)}catch(_){}}
+
+ /* ---------- 글자 정리 · 문장 나누기 ---------- */
+ function cleanText(t){
+  t=String(t||'').replace(/\r/g,'').replace(/[‘’]/g,"'").replace(/[“”]/g,'"').replace(/\u00AD/g,'');
+  t=t.replace(/([A-Za-z])-\n\s*([a-z])/g,'$1$2');
+  var paras=t.split(/\n\s*\n/).map(function(p){return p.replace(/\s*\n\s*/g,' ').replace(/[ \t]+/g,' ').trim()}).filter(Boolean);
+  return paras.join('\n\n');
+ }
+ var ABBR=/\b(Mr|Mrs|Ms|Dr|Prof|Sr|Jr|St|vs|etc|e\.g|i\.e|U\.S|U\.K|No|Fig|approx|Inc|Ltd|Co)\.$/i;
+ function splitSent(t){
+  var out=[];String(t||'').split(/\n\s*\n/).forEach(function(p){
+   p=p.trim();if(!p)return;var buf='';var parts=p.replace(/([.!?]["')\]]?)\s+(?=["'(\[]?[A-Z0-9])/g,'$1\u0001').split('\u0001');
+   parts.forEach(function(x){buf=buf?buf+' '+x:x;if(!ABBR.test(buf)){out.push(buf.trim());buf=''}});
+   if(buf.trim())out.push(buf.trim())});
+  return out.filter(function(s){return /[A-Za-z]/.test(s)});
+ }
+ function sens(){return splitSent(st.text)}
+
+ /* ---------- 화면 ---------- */
+ var tab='txt';
+ function setTab(t){tab=t;ov.querySelectorAll('.sc-tabs button').forEach(function(b){b.classList.toggle('on',b.dataset.t===t)});ov.querySelectorAll('.sc-pane').forEach(function(p){p.hidden=p.dataset.p!==t});if(t==='ana')renderAna();if(t==='wd')renderWords()}
+ ov.querySelector('.sc-tabs').addEventListener('click',function(e){var b=e.target.closest('button');if(b)setTab(b.dataset.t)});
+ function renderSens(){
+  var S=sens(),h='';
+  if(!S.length)h='<div class="sc-empty">아직 본문이 없어요.<br>위의 <b>📷 사진 찍기·고르기</b>를 누르거나,<br>“인식된 글자 고치기”에 본문을 붙여 넣으세요.</div>';
+  else S.forEach(function(s,i){var a=st.ana[s];h+='<div class="sc-sen" data-i="'+i+'"><div class="sc-en"><b>'+(i+1)+'</b>'+esc(s)+'</div>'+(a&&a.ko?'<div class="sc-ko">'+esc(a.ko)+'</div>':'')+jdHTML(a,i)+'</div>'});
+  $('scSens').innerHTML=h;$('scText').value=st.text;
+ }
+ function jdHTML(a,i){var c=a&&Array.isArray(a.c)?a.c.filter(function(x){return x&&x.t}):[];if(!c.length)return'';return '<div class="sc-jd"><h4>직독직해</h4>'+c.map(function(x,j){return '<div class="sc-jl" data-i="'+i+'" data-j="'+j+'"><span>'+esc(x.t)+'</span><em>'+esc(x.k||'')+'</em></div>'}).join('')+'</div>'}
+ var RL={S:'주어',V:'동사',O:'목적어',IO:'간접목적어',C:'보어',OC:'목적격보어',M:'수식어',CONJ:'접속사'};
+ function roleOf(r){r=String(r||'M').trim();var m=r.match(/^([A-Za-z]+)\s*(?:\((.*)\))?/);var k=m?m[1].toUpperCase():'M';if(!RL[k])k='M';var ex=m&&m[2]?m[2]:'';return{k:k,label:RL[k]+(ex?' · '+ex:'')}}
+ function anaHTML(s,i){
+  var a=st.ana[s],h='<div class="sc-sen" data-i="'+i+'"><div class="sc-en"><b>'+(i+1)+'</b>'+esc(s)+'</div>';
+  if(a&&a.err){h+='<div class="sc-err">'+esc(a.err)+'</div>'}
+  else if(a){
+   if(a.ko)h+='<div class="sc-ko">'+esc(a.ko)+'</div>';
+   var c=Array.isArray(a.c)?a.c:[];
+   if(c.length){h+='<div class="sc-chunks">'+c.map(function(x){var r=roleOf(x.r);return '<div class="sc-ch r-'+r.k+'"><u>'+esc(r.label)+'</u><span>'+esc(x.t)+'</span>'+(x.k?'<em>'+esc(x.k)+'</em>':'')+'</div>'}).join('')+'</div>';
+    h+='<div class="sc-slash">'+c.map(function(x){return esc(x.t)}).join('<i>/</i>')+'</div>'+jdHTML(a,i)}
+   var g=Array.isArray(a.g)?a.g:[];if(g.length)h+='<ul class="sc-g">'+g.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul>';
+  }
+  return h+'</div>';
+ }
+ function renderAna(){var S=sens();if(!S.length){$('scAnaList').innerHTML='<div class="sc-empty">먼저 본문·읽기 탭에서 사진을 찍어 주세요.</div>';return}$('scAnaList').innerHTML=S.map(anaHTML).join('');var done=S.filter(function(s){return st.ana[s]&&!st.ana[s].err}).length;$('scAna').textContent=done>=S.length?'🔍 다시 분석':(done?'🔍 나머지 분석 ('+done+'/'+S.length+')':'🔍 구문 분석 시작')}
+
+ /* ---------- 단어 ---------- */
+ var STOP=('a an the and or but nor so yet for of to in on at by with from into onto upon over under about above below after before during since until than then that this these those there here which who whom whose what when where why how is am are was were be been being do does did done have has had having will would shall should can could may might must not no yes it its it\'s they them their theirs we us our ours you your yours he him his she her hers i me my mine also very more most much many some any all each every both either neither other another such only just even still too as if because while although though whether one two three first second new old s t re ve ll d m let lets get got go goes went make made take took like own same out up down off again once ever never always often well back way per via upon among within without around through across between against toward towards along').split(' ');
+ var STOPS={};STOP.forEach(function(w){STOPS[w]=1});
+ function tokens(){var seen={},out=[];(st.text.match(/[A-Za-z][A-Za-z'\-]*[A-Za-z]|[A-Za-z]/g)||[]).forEach(function(w){var l=w.toLowerCase().replace(/^'+|'+$/g,'').replace(/'s$/,'');if(l.length<3||STOPS[l]||seen[l])return;seen[l]=1;out.push(l)});return out}
+ var VIDX=null;
+ function vocab(){if(VIDX)return VIDX;VIDX={};try{var D=typeof DATA!=='undefined'?DATA:[];D.forEach(function(d){var k=String(d.word||'').toLowerCase().trim();if(k&&!VIDX[k])VIDX[k]={day:d.day,w:d.word,m:d.meaning,syn:0}});D.forEach(function(d){(d.synonyms||[]).forEach(function(z){var q=String(z[1]||'').toLowerCase().trim();if(q&&!VIDX[q])VIDX[q]={day:d.day,w:z[1]+' ("'+d.word+'"의 동의어)',m:z[2]||'',syn:1}})})}catch(_){}return VIDX}
+ function lemmas(w){var a=[w];if(/ies$/.test(w))a.push(w.slice(0,-3)+'y');if(/ied$/.test(w))a.push(w.slice(0,-3)+'y');if(/es$/.test(w))a.push(w.slice(0,-2));if(/s$/.test(w))a.push(w.slice(0,-1));if(/ed$/.test(w)){a.push(w.slice(0,-2));a.push(w.slice(0,-1));if(/(.)\1ed$/.test(w))a.push(w.slice(0,-3))}if(/ing$/.test(w)){a.push(w.slice(0,-3));a.push(w.slice(0,-3)+'e');if(/(.)\1ing$/.test(w))a.push(w.slice(0,-4))}if(/ly$/.test(w))a.push(w.slice(0,-2));return a}
+ function local(w){var V=vocab(),L=lemmas(w);for(var i=0;i<L.length;i++)if(V[L[i]])return V[L[i]];return null}
+ function renderWords(){
+  var T=tokens();if(!T.length){$('scWdList').innerHTML='<div class="sc-empty">먼저 본문·읽기 탭에서 사진을 찍어 주세요.</div>';return}
+  var mine=T.filter(function(w){return local(w)}),rest=T.filter(function(w){return !local(w)});
+  var h='';function row(w){var a=st.words[w]||{},lv=local(w);return '<div class="sc-w"><button type="button" class="sp" data-say="'+esc(a.l||w)+'" aria-label="발음 듣기">▶</button><div class="wt"><div class="ww">'+esc(w)+(a.l&&a.l!==w?'<small>← '+esc(a.l)+'</small>':'')+(a.p?'<small>'+esc(a.p)+'</small>':'')+(a.i?'<small>'+esc(a.i)+'</small>':'')+'</div>'+(a.k?'<div class="wk">'+esc(a.k)+'</div>':'')+(a.x?'<div class="wx">'+esc(a.x)+'</div>':'')+(lv?'<span class="wb">내 단어장 Day '+lv.day+' · '+esc(lv.w)+'</span><div class="wx">'+esc(lv.m)+'</div>':'')+'</div></div>'}
+  if(mine.length)h+='<div class="sc-msg"><b>내 단어장에 있는 단어 '+mine.length+'개</b></div>'+mine.map(row).join('');
+  h+='<div class="sc-msg"><b>본문 단어 '+rest.length+'개</b></div>'+rest.map(row).join('');
+  $('scWdList').innerHTML=h;
+  var done=T.filter(function(w){return st.words[w]}).length;$('scWd').textContent=done>=T.length?'📘 다시 분석':(done?'📘 나머지 분석 ('+done+'/'+T.length+')':'📘 단어 분석 시작');
+ }
+
+ /* ---------- 읽기 ---------- */
+ var rtok=0,reading=false;
+ function rate(lang){try{return (lang==='ko'?.95:(+rateEl.value||.95))*(typeof STSPD!=='undefined'?STSPD.v:1)}catch(_){return .95}}
+ function say(t,lang){try{return speakSerial(t,lang||'en',rate(lang||'en'))}catch(_){return Promise.resolve('fail')}}
+ function stopRead(){rtok++;reading=false;ov.querySelectorAll('.sc-jl.now').forEach(function(e){e.classList.remove('now')});try{VX.cancel()}catch(_){}$('scRead').textContent='▶ 전체 읽기';$('scRead').classList.remove('on');ov.querySelectorAll('.sc-sen.now').forEach(function(e){e.classList.remove('now')})}
+ function mark(i){ov.querySelectorAll('.sc-sen.now').forEach(function(e){e.classList.remove('now')});ov.querySelectorAll('.sc-pane:not([hidden]) .sc-sen[data-i="'+i+'"]').forEach(function(e){e.classList.add('now');try{e.scrollIntoView({block:'nearest',behavior:'smooth'})}catch(_){}})}
+ function markJ(i,j){ov.querySelectorAll('.sc-jl.now').forEach(function(e){e.classList.remove('now')});if(i<0)return;ov.querySelectorAll('.sc-pane:not([hidden]) .sc-jl[data-i="'+i+'"][data-j="'+j+'"]').forEach(function(e){e.classList.add('now')})}
+ async function readFrom(i,only){
+  var S=sens();if(!S.length){tst('먼저 사진을 찍어 주세요');return}
+  stopRead();var my=++rtok;reading=true;if(!only){$('scRead').textContent='■ 정지';$('scRead').classList.add('on')}
+  var fails=0;
+  for(var k=i;k<S.length;k++){if(my!==rtok)return;mark(k);var a0=st.ana[S[k]],c0=a0&&Array.isArray(a0.c)?a0.c.filter(function(x){return x&&x.t}):[],r;
+   if($('scKo').value==='2'&&c0.length){r='ok';for(var q=0;q<c0.length;q++){if(my!==rtok)return;markJ(k,q);var r1=await say(c0[q].t,'en');if(my!==rtok)return;if(r1==='fail')r='fail';if(c0[q].k){await say(c0[q].k,'ko');if(my!==rtok)return}await new Promise(function(z){setTimeout(z,200)})}markJ(-1)}
+   else r=await say(S[k],'en');if(my!==rtok)return;
+   if(r==='fail'){if(++fails>=3){tst(typeof VX!=='undefined'&&VX.failMsg?VX.failMsg():'음성을 재생할 수 없어요');break}}else fails=0;
+   var a=st.ana[S[k]],md=$('scKo').value;if(md==='1'&&a&&a.ko){await new Promise(function(r){setTimeout(r,250)});if(my!==rtok)return;await say(a.ko,'ko');if(my!==rtok)return}
+   if(only)break;await new Promise(function(r){setTimeout(r,350)})}
+  if(my===rtok)stopRead();
+ }
+ $('scRead').onclick=function(){if(reading&&$('scRead').classList.contains('on')){stopRead();return}readFrom(0,false)};
+ ov.addEventListener('click',function(e){var jl=e.target.closest('.sc-jl');if(jl){var s0=sens()[+jl.dataset.i],a1=st.ana[s0],x1=a1&&a1.c&&a1.c.filter(function(x){return x&&x.t})[+jl.dataset.j];if(x1){stopRead();var my1=++rtok;markJ(+jl.dataset.i,+jl.dataset.j);say(x1.t,'en').then(function(){if(my1===rtok&&x1.k)return say(x1.k,'ko')}).then(function(){if(my1===rtok)markJ(-1)})}return}var en=e.target.closest('.sc-en');if(en){var c=en.closest('.sc-sen');readFrom(+c.dataset.i,true);return}var sp=e.target.closest('[data-say]');if(sp){stopRead();say(sp.dataset.say,'en')}});
+ try{var kv=localStorage.getItem('jw.scan.ko');$('scKo').value=(kv==='1'||kv==='2')?kv:'0'}catch(_){}
+ $('scKo').onchange=function(){try{localStorage.setItem('jw.scan.ko',this.value)}catch(_){}};
+
+ /* ---------- 사진 → 글자 (OCR) ---------- */
+ var msg=function(t){$('scMsg').innerHTML=t};
+ function prog(p){if(p==null){$('scProgW').hidden=true;return}$('scProgW').hidden=false;$('scProg').style.width=Math.round(p*100)+'%'}
+ var tessP=null;
+ function loadTess(){if(window.Tesseract)return Promise.resolve();if(tessP)return tessP;tessP=new Promise(function(res,rej){var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';s.onload=function(){window.Tesseract?res():rej(new Error('no Tesseract'))};s.onerror=function(){tessP=null;rej(new Error('load fail'))};document.head.appendChild(s)});return tessP}
+ function prep(file){return new Promise(function(res){var url=URL.createObjectURL(file),img=new Image();img.onload=function(){try{var M=2200,w=img.naturalWidth,h=img.naturalHeight,k=Math.min(1,M/Math.max(w,h));var c=document.createElement('canvas');c.width=Math.round(w*k);c.height=Math.round(h*k);var x=c.getContext('2d');x.drawImage(img,0,0,c.width,c.height);var d=x.getImageData(0,0,c.width,c.height),p=d.data;for(var i=0;i<p.length;i+=4){var g=.299*p[i]+.587*p[i+1]+.114*p[i+2];p[i]=p[i+1]=p[i+2]=g}x.putImageData(d,0,0);c.toBlob(function(b){URL.revokeObjectURL(url);res(b||file)},'image/jpeg',.92)}catch(_){URL.revokeObjectURL(url);res(file)}};img.onerror=function(){URL.revokeObjectURL(url);res(file)};img.src=url})}
+ async function ocr(file){
+  var blob=await prep(file);
+  try{await loadTess();msg('글자를 읽는 중… (처음 한 번은 인식 엔진을 내려받아 조금 오래 걸려요)');
+   var r=await Tesseract.recognize(blob,'eng',{logger:function(m){if(m&&m.status==='recognizing text')prog(m.progress||0)}});
+   var t=r&&r.data&&r.data.text||'';if(t.trim())return t}catch(e){}
+  if(typeof puter!=='undefined'&&puter.ai&&puter.ai.img2txt){msg('다른 인식 엔진으로 다시 읽는 중…');var t2=await puter.ai.img2txt(blob);if(t2&&String(t2).trim())return String(t2)}
+  throw new Error('ocr');
+ }
+ $('scPick').onclick=function(){$('scFile').value='';$('scFile').click()};
+ $('scFile').onchange=async function(){var f=this.files&&this.files[0];if(!f)return;stopRead();
+  try{var u=URL.createObjectURL(f);$('scThumb').src=u;$('scThumb').hidden=false}catch(_){}
+  $('scPick').disabled=true;prog(0);msg('사진을 준비하는 중…');
+  try{var t=cleanText(await ocr(f));if(!/[A-Za-z]{2}/.test(t))throw new Error('empty');st.text=t;st.ana={};st.words={};save();renderSens();
+   msg('글자를 '+sens().length+'문장 읽었어요. 틀린 글자는 “인식된 글자 고치기”에서 고칠 수 있어요.');}
+  catch(e){msg('<span style="color:#b0473c">글자를 읽지 못했어요.</span> 글자가 크고 밝게, 정면에서 찍히도록 다시 찍어 보세요. 인터넷 연결도 확인하세요.')}
+  finally{prog(null);$('scPick').disabled=false}};
+ $('scApply').onclick=function(){stopRead();st.text=cleanText($('scText').value);save();renderSens();$('scEdit').open=false;msg(sens().length+'문장으로 적용했어요.')};
+
+ /* ---------- AI (Puter) ---------- */
+ function txtOf(r){if(r==null)return'';if(typeof r==='string')return r;var c=r.message&&r.message.content;if(typeof c==='string')return c;if(Array.isArray(c))return c.map(function(x){return x&&(x.text||'')}).join('');if(r.text)return String(r.text);try{return String(r)}catch(_){return''}}
+ function parseJSON(t){t=String(t||'').replace(/```(?:json)?/gi,'');var a=t.indexOf('{'),b=t.lastIndexOf('}');if(a<0||b<a)throw new Error('nojson');var j=t.slice(a,b+1);try{return JSON.parse(j)}catch(_){return JSON.parse(j.replace(/,\s*([}\]])/g,'$1').replace(/[\u0000-\u001f]+/g,' '))}}
+ async function ask(prompt){if(typeof puter==='undefined'||!puter.ai||!puter.ai.chat)throw new Error('AI 분석 엔진(Puter)을 불러오지 못했어요. 인터넷 연결을 확인한 뒤 앱을 다시 열어 주세요.');var last;for(var n=0;n<2;n++){try{var r=await puter.ai.chat(prompt);return parseJSON(txtOf(r))}catch(e){last=e}}throw last}
+ function errText(e){var m=e&&(e.message||e.error&&e.error.message||e.toString&&e.toString())||'';if(/Puter/.test(m))return m;return '분석하지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.'+(/auth|login|sign/i.test(m)?' (Puter 로그인 창이 뜨면 로그인해 주세요)':'')}
+ var busyA=false;
+ $('scAna').onclick=async function(){if(busyA)return;var S=sens();if(!S.length){tst('먼저 사진을 찍어 주세요');return}
+  var todo=S.filter(function(s){return !st.ana[s]||st.ana[s].err});if(!todo.length){S.forEach(function(s){delete st.ana[s]});todo=S.slice()}
+  busyA=true;this.disabled=true;var done=0;
+  try{for(var b=0;b<todo.length;b+=4){var part=todo.slice(b,b+4);$('scAnaMsg').textContent='분석 중… '+(done)+'/'+todo.length;
+    var P='너는 한국인 영어 학습자를 가르치는 영어 구문 분석 선생님이다. 아래 영어 문장들을 하나씩 분석해서 JSON만 출력해라. 설명 문장이나 마크다운은 쓰지 마라.\n'+
+     '형식: {"s":[{"i":문장번호,"ko":"자연스러운 한국어 해석","c":[{"t":"원문 덩어리","r":"역할","k":"이 덩어리의 직독직해 뜻"}],"g":["핵심 문법·구문 설명"]}]}\n'+
+     '규칙: r은 S(주어) V(동사) O(목적어) IO(간접목적어) C(보어) OC(목적격보어) M(수식어·부사구·전치사구) CONJ(접속사·연결어) 중 하나다. 명사절·관계절·to부정사구·분사구는 한 덩어리로 두고 역할 뒤 괄호에 종류를 적어라(예: "O(that절)", "M(관계절)", "M(분사구)"). V에는 조동사·부정어까지 포함해라. 덩어리 t를 순서대로 이어 붙이면 원문 문장이 그대로 되어야 한다. k는 영어 어순 그대로 앞에서부터 읽어 내려가는 직독직해 뜻으로, 앞 덩어리에 자연스럽게 이어지게 써라(예: "the plan,"→"그 계획은", "which was approved last year,"→"그것은 작년에 승인되었는데", "would help farmers."→"농부들을 도울 것이다"). g는 이 문장에서 꼭 알아야 할 구문·문법을 한국어로 1~3개, 짧게 써라.\n문장:\n'+
+     part.map(function(s,k){return (k+1)+'. '+s}).join('\n');
+    try{var j=await ask(P),arr=(j&&(j.s||j.sentences))||[];
+     part.forEach(function(s,k){var a=arr.filter(function(x){return +x.i===k+1})[0]||arr[k];st.ana[s]=a&&(a.c||a.ko)?{ko:a.ko||'',c:a.c||[],g:a.g||[]}:{err:'이 문장은 분석 결과가 비어 있어요. 다시 눌러 주세요.'}})}
+    catch(e){var et=errText(e);part.forEach(function(s){st.ana[s]={err:et}});save();renderAna();renderSens();$('scAnaMsg').textContent=et;return}
+    done+=part.length;save();renderAna();renderSens()}
+   $('scAnaMsg').textContent='분석 완료! 문장이나 직독직해 줄을 누르면 읽어 줘요. 색깔: 파랑=주어, 빨강=동사, 초록=목적어, 보라=보어, 회색=수식어, 주황=접속사.'}
+  finally{busyA=false;this.disabled=false;renderAna()}};
+ var busyW=false;
+ $('scWd').onclick=async function(){if(busyW)return;var T=tokens();if(!T.length){tst('먼저 사진을 찍어 주세요');return}
+  var todo=T.filter(function(w){return !st.words[w]});if(!todo.length){st.words={};todo=T.slice()}
+  busyW=true;this.disabled=true;var ctx=st.text.slice(0,1500);
+  try{for(var b=0;b<todo.length;b+=25){var part=todo.slice(b,b+25);$('scWdMsg').textContent='분석 중… '+b+'/'+todo.length;
+    var P='너는 한국인 영어 학습자를 위한 영어 단어 선생님이다. 아래 단어들(본문에 나온 형태)을 본문 문맥에 맞게 분석해서 JSON만 출력해라. 설명 문장이나 마크다운은 쓰지 마라.\n'+
+     '형식: {"w":[{"w":"본문 형태","l":"기본형","p":"품사(명사/동사/형용사/부사/전치사/접속사 등)","i":"미국식 IPA 발음기호","k":"이 본문에서의 한국어 뜻","x":"짧은 메모: 자주 쓰는 콜로케이션이나 비슷한 말(없으면 빈 문자열)"}]}\n'+
+     '본문: """'+ctx+'"""\n단어: '+part.join(', ');
+    try{var j=await ask(P),arr=(j&&(j.w||j.words))||[],by={};arr.forEach(function(x){if(x&&x.w)by[String(x.w).toLowerCase()]=x});
+     part.forEach(function(w,k){var a=by[w]||arr[k];if(a&&(a.k||a.p))st.words[w]={l:a.l||'',p:a.p||'',i:a.i||'',k:a.k||'',x:a.x||''}})}
+    catch(e){$('scWdMsg').textContent=errText(e);save();renderWords();return}
+    save();renderWords()}
+   $('scWdMsg').textContent='분석 완료! ▶를 누르면 발음을 들려줘요.'}
+  finally{busyW=false;this.disabled=false;renderWords()}};
+
+ /* ---------- 열기 · 닫기 ---------- */
+ function place(){var tb=$('jwTop');ov.style.top=(tb&&tb.offsetParent!==null?Math.round(tb.getBoundingClientRect().bottom):0)+'px'}
+ function open(){place();ov.hidden=false;renderSens();setTab(tab);try{spdLabel()}catch(_){}}
+ function close(){stopRead();ov.hidden=true}
+ window.__jwScanOpen=open;
+ $('scX').onclick=close;
+ var tile=$('jwTileScan');if(tile)tile.addEventListener('click',function(e){e.preventDefault();e.stopImmediatePropagation();open()},true);
+ var tb=$('jwTop');if(tb)tb.addEventListener('click',function(e){if(ov.hidden)return;if(e.target.closest&&e.target.closest('#jwSpd,#jwTheme,#hcFs,#hcFsPop'))return;close()},true);
+ function spdLabel(){var s=$('jwSpd'),v=typeof STSPD!=='undefined'?STSPD.v:1;$('scSpd').textContent=(s&&/x$/.test(s.textContent)?s.textContent:(+v).toFixed(1)+'x')}
+ $('scSpd').onclick=function(){var s=$('jwSpd');if(s)s.click();setTimeout(spdLabel,60)};
+ var s0=$('jwSpd');if(s0)try{new MutationObserver(spdLabel).observe(s0,{childList:true,characterData:true,subtree:true})}catch(_){}
+ window.addEventListener('resize',function(){if(!ov.hidden)place()});
+})();
+</script>
+<style id="jw-hcmean-fix">
+html body.st-ko-off #imageStudy:not(.hcp-off-mean) #hcBody .hc-mean:not(#x){display:block!important}
+</style>
+<script id="jw-hcmean-fix-js">
+(function(){
+ var $=function(i){return document.getElementById(i)};
+ var SEL='#imageStudy .hcTri[data-tri="ko"],#hcKo';
+ function on(){try{var v=localStorage.getItem('ielts.hcp.mean');return v==null?true:v==='1'}catch(_){return true}}
+ function paint(){var o=on();document.querySelectorAll(SEL).forEach(function(b){if(b.classList.contains('on')!==o)b.classList.toggle('on',o);if(b.getAttribute('aria-pressed')!==String(o))b.setAttribute('aria-pressed',String(o))})}
+ window.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest(SEL);if(!b)return;e.preventDefault();e.stopImmediatePropagation();
+  var v=!on();try{localStorage.setItem('ielts.hcp.mean',v?'1':'0')}catch(_){}
+  var i=document.querySelector('#hcpGroup input[data-hcp="mean"]');if(i){i.checked=v;i.dispatchEvent(new Event('change',{bubbles:true}))}
+  else{var ov=$('imageStudy');if(ov)ov.classList.toggle('hcp-off-mean',!v)}
+  paint();try{typeof toast==='function'&&toast(v?'표제어 한국어 뜻 보이기 · 읽기':'표제어 한국어 뜻 숨기기 · 안 읽기')}catch(_){}},true);
+ document.addEventListener('change',function(e){if(e.target&&e.target.dataset&&e.target.dataset.hcp==='mean')setTimeout(paint,0)});
+ try{new MutationObserver(function(){paint()}).observe(document.body,{attributes:true,attributeFilter:['class'],subtree:true})}catch(_){}
+ setTimeout(paint,500);setTimeout(paint,2000);
+})();
+</script>
+<style id="jw-bb-links-css">
+html.jw-no-yt #esvYt:not(#x),html.jw-no-hntd #esvHntd:not(#x){display:none!important}
+#esvHntd .bb-hn-ic{display:grid;place-items:center;width:26px;height:26px;border-radius:7px;background:#3a6fb0;color:#fff;font:800 13px/1 -apple-system,sans-serif}
+#jwBbGroup label{display:flex;align-items:center;gap:8px;padding:6px 0;font-size:15px}
+</style>
+<script id="jw-bb-links-js">
+(function(){
+ var $=function(i){return document.getElementById(i)};
+ var URL_H='https://hntd.schana.or.kr';
+ function g(k){try{var v=localStorage.getItem(k);return v==null?true:v==='1'}catch(_){return true}}
+ function apply(){document.documentElement.classList.toggle('jw-no-yt',!g('jw.bb.yt'));document.documentElement.classList.toggle('jw-no-hntd',!g('jw.bb.hntd'))}
+ apply();
+ function addBtn(){var yt=$('esvYt');if(!yt||$('esvHntd'))return !!yt;var b=document.createElement('button');b.type='button';b.id='esvHntd';b.className=yt.className;b.setAttribute('aria-label','하나통독 3D');b.innerHTML='<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><rect x="2" y="3" width="20" height="18" rx="4.5" fill="#3a6fb0"/><path d="M12 7.5c-1.6-1-3.6-1.3-5.5-1v9.8c1.9-.3 3.9 0 5.5 1 1.6-1 3.6-1.3 5.5-1V6.5c-1.9-.3-3.9 0-5.5 1zM12 7.5v9.8" fill="none" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/></svg><small>하나통독</small>';b.onclick=function(){try{window.open(URL_H,'_blank','noopener')}catch(_){location.href=URL_H}var n=$('esvNote');if(n)n.hidden=false};yt.insertAdjacentElement('afterend',b);return true}
+ function addSet(){var panel=document.querySelector('#sheet .panel');if(!panel||$('jwBbGroup'))return !!panel;var d=document.createElement('div');d.className='group';d.id='jwBbGroup';d.innerHTML='<h3>성경 읽기 바로가기</h3><label><input type="checkbox" data-bb="jw.bb.yt"> 21세기 말씀의 삶 (유튜브)</label><label><input type="checkbox" data-bb="jw.bb.hntd"> 하나통독 3D (hntd.schana.or.kr)</label><p class="hint">성경 읽기 화면 위쪽에 보일 바로가기 버튼을 고릅니다.</p>';d.querySelectorAll('input').forEach(function(i){i.checked=g(i.dataset.bb);i.addEventListener('change',function(){try{localStorage.setItem(i.dataset.bb,i.checked?'1':'0')}catch(_){}apply()})});var h=$('hcpGroup');if(h)h.insertAdjacentElement('afterend',d);else panel.appendChild(d);return true}
+ var n=0;(function loop(){var a=addBtn(),b=addSet();if(!(a&&b)&&++n<150)setTimeout(loop,200)})();
+ try{new MutationObserver(function(){if(!$('esvHntd'))addBtn()}).observe(document.body,{childList:true,subtree:true})}catch(_){}
+})();
+</script>
+
