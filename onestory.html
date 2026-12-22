@@ -114,8 +114,8 @@ function openVs(){buildVoices();var h='<div class="gr"></div>',o=function(v,t,su
 $('vb').onclick=openVs;
 $('vs').addEventListener('click',function(e){if(e.target.id==='vs'){$('vs').hidden=true;return}var b=e.target.closest('.it[data-v]');if(b)pickV(b.dataset.v)});
 vLabel();
-var RATES=[0.8,1,1.25,1.5,1.75,2,2.5];function rl(r){return (r%1?r:r.toFixed(1))+'x'}$('spd').textContent=rl(G.rate);
-$('spd').onclick=function(){var i=RATES.indexOf(G.rate);G.rate=RATES[(i+1)%RATES.length];this.textContent=rl(G.rate);saveG();au.playbackRate=G.rate;if(playing&&eng()==='dv'){var k=P.p;halt();setTimeout(function(){speakFrom(k)},150)}};
+var RATES=[0.8,1,1.25,1.5,1.75,2,2.5,3];function rl(r){return (r%1?r:r.toFixed(1))+'x'}$('spd').textContent=rl(G.rate);
+$('spd').onclick=function(){var i=RATES.indexOf(G.rate);G.rate=RATES[(i+1)%RATES.length];this.textContent=rl(G.rate);saveG();if(G.rate>2&&eng()==='dv')st('아이폰 기기 목소리는 2배가 최대예요 · 2.5·3배는 Google 목소리에서 돼요');au.playbackRate=G.rate;if(playing&&eng()==='dv'){var k=P.p;halt();setTimeout(function(){speakFrom(k)},150)}};
 function esc(s){return String(s).replace(/[&<>]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;'}[c]})}
 function prog(){var c=D.c[P.c];$('pg').textContent=(P.c+1)+'/'+D.c.length+'장';$('bar').style.width=Math.round(((P.c+(c.p.length?P.p/c.p.length:0))/D.c.length)*100)+'%'}
 function render(){var c=D.c[P.c];if(!c)return;
@@ -131,13 +131,13 @@ function eng(){if(G.v.indexOf('ct:')===0&&KEY)return 'ct';if(IOS&&synth&&!G.vset
 function speakFrom(i){var c=D.c[P.c];if(i>=c.p.length){if(P.c<D.c.length-1){P.c++;P.p=0;saveP();render();scrollTo(0,0);speakFrom(0)}else{halt();st('책을 끝까지 들었어요')}return}
  P.p=i;saveP();mark(true);playing=true;ui();var e=eng();queue=chunks(c.p[i],e==='gm'?600:e==='gt'?180:160);qi=0;tok++;next(tok)}
 function next(t){if(!playing||t!==tok)return;if(qi>=queue.length){speakFrom(P.p+1);return}var e=eng(),txt=queue[qi];
- if(e==='dv'){var v=G.v.indexOf('dv:')===0?DV[+G.v.slice(3)]:null;var u=new SpeechSynthesisUtterance(txt);u.lang='ko-KR';if(v){try{u.voice=v}catch(x){}}u.rate=G.rate;
+ if(e==='dv'){var v=G.v.indexOf('dv:')===0?DV[+G.v.slice(3)]:null;var u=new SpeechSynthesisUtterance(txt);u.lang='ko-KR';if(v){try{u.voice=v}catch(x){}}u.rate=Math.min(G.rate,2);
   u.onend=function(){if(t!==tok)return;qi++;next(t)};u.onerror=function(ev){if(t!==tok)return;if(ev.error==='interrupted'||ev.error==='canceled')return;halt();st('이 목소리를 재생하지 못했어요 · 다른 목소리를 골라 주세요')};
   window.__u=u;var wt=IOS?0:Math.max(0,350-(Date.now()-lastCancel));var go=function(){if(t!==tok||!playing)return;try{synth.resume()}catch(x){}synth.speak(u)};if(wt)setTimeout(go,wt);else go();st((v?v.name:'기기 목소리')+' · '+D.c[P.c].h);return}
  var src=e==='gm'?gmUrl(txt):e==='ct'?ctUrl(txt):Promise.resolve('https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=ko&ttsspeed=1&q='+encodeURIComponent(txt));
  st(e==='gm'||e==='ct'?'목소리 준비 중…':'Google 원어민 · '+D.c[P.c].h);
  src.then(function(url){if(t!==tok||!playing)return;au.onended=function(){if(t!==tok)return;qi++;next(t)};au.onerror=function(){if(t!==tok)return;fallbackDv(t)};
-  try{au.pause()}catch(x){}au.src=url;try{au.load()}catch(x){}au.playbackRate=G.rate;au.defaultPlaybackRate=G.rate;var pr=au.play();if(pr&&pr.catch)pr.catch(function(err){if(t!==tok)return;if(err&&err.name==='AbortError')return;if(err&&err.name==='NotAllowedError'){st('▶를 한 번 더 눌러 주세요');playing=false;ui();return}fallbackDv(t)});
+  try{au.pause()}catch(x){}au.src=url;try{au.load()}catch(x){}au.defaultPlaybackRate=G.rate;au.playbackRate=G.rate;au.preservesPitch=true;au.webkitPreservesPitch=true;au.onloadedmetadata=au.onplaying=function(){if(au.playbackRate!==G.rate)au.playbackRate=G.rate};var pr=au.play();if(pr&&pr.catch)pr.catch(function(err){if(t!==tok)return;if(err&&err.name==='AbortError')return;if(err&&err.name==='NotAllowedError'){st('▶를 한 번 더 눌러 주세요');playing=false;ui();return}fallbackDv(t)});
   if(e==='gm'||e==='ct'){st(vName(G.v)+' · '+D.c[P.c].h);prefetch()}})
  .catch(function(err){if(t!==tok)return;halt();st('⚠ '+err);showErr(err)})}
 function fallbackDv(t){if(!synth||!DV.length){qi++;next(t);return}var cur=G.v;G.v='dv:0';$('voice').value='dv:0';saveG();vLabel();st('인터넷 목소리를 불러오지 못해 기기 목소리로 이어 읽어요');queue=chunks(D.c[P.c].p[P.p],160);qi=0;next(t)}
