@@ -9485,6 +9485,54 @@ html[data-theme="dark"] #scanOv .sc-v span{background:#2b2b2e}
   if(a==='ext'){try{window.open(VC,'_blank','noopener')}catch(_){location.href=VC}}});
  ov.querySelector('.sc-tabs').addEventListener('click',function(){if(PV.on||PV.auto)pvHalt()});
  $('scX').addEventListener('click',function(){if(PV.on||PV.auto)pvHalt()});
+ /* ===== v53: 따라 읽기 다시 눌러도 인식 · 숙어도 단어장에 ===== */
+ function pvStop(grade){var r=PV.rec;PV.rec=null;clearTimeout(PV.t);if(r){try{r.onresult=r.onend=r.onerror=null;r.abort()}catch(_){try{r.stop()}catch(__){}}}
+  if(!PV.on)return;PV.on=false;
+  if(grade!==false&&!String(PV.heard||'').trim()){grade=false;tst('목소리가 안 들렸어요. 🎙 따라 읽기를 다시 누르고 또박또박 읽어 주세요.')}
+  if(grade!==false){var R=pvScore();PV.res=R;var B=pvBest();if(B[R.s]==null||R.score>B[R.s]){B[R.s]=R.score;save()}
+   if(PV.auto){var my=PV.cyc;setTimeout(function(){if(!PV.auto||my!==PV.cyc||ov.hidden)return;var n=sens().length;if(PV.i<n-1){PV.i++;pvCycle()}else{PV.auto=false;vcLoad();tst('끝까지 연습했어요 👏')}},2300)}}
+  else if(PV.auto){PV.auto=false}
+  vcLoad()}
+ function pvStart(){if(!SRc){tst('이 브라우저는 음성 인식을 지원하지 않아요. Safari로 열어 주세요.');PV.auto=false;vcLoad();return}
+  stopRead();try{VX.cancel()}catch(_){}
+  var old=PV.rec;PV.rec=null;clearTimeout(PV.t);if(old){try{old.onresult=old.onend=old.onerror=null;old.abort()}catch(_){}}
+  PV.on=true;PV.heard='';PV.base='';PV.res=null;PV.t0=Date.now();PV.tries=0;vcLoad();
+  var my=PV.cyc;setTimeout(function(){if(PV.on&&my===PV.cyc)pvOpen()},old?600:300)}
+ function pvOpen(){var r;try{r=new SRc()}catch(e){tst('음성 인식을 시작하지 못했어요');PV.on=false;PV.auto=false;vcLoad();return}
+  r.lang='en-US';r.continuous=false;r.interimResults=true;r.maxAlternatives=1;PV.rec=r;
+  var quiet=function(ms){clearTimeout(PV.t);PV.t=setTimeout(function(){if(PV.rec===r)pvStop()},ms)};
+  r.onresult=function(e){if(PV.rec!==r)return;if(ov.hidden){pvHalt();return}var t='';for(var i=0;i<e.results.length;i++)t+=' '+e.results[i][0].transcript;PV.heard=(PV.base+' '+t).replace(/\s+/g,' ').trim();
+   var lv=ov.querySelector('.pv-live');if(lv)lv.textContent='🎙 듣는 중… '+PV.heard;
+   var R=pvScore();quiet(R.ok.length&&R.ok[R.ok.length-1]?900:4000)};
+  r.onerror=function(e){var c=e&&e.error;if(c==='no-speech'||c==='aborted')return;if(PVERR[c]){tst(PVERR[c]);pvStop()}};
+  r.onend=function(){if(PV.rec!==r)return;PV.rec=null;var R=PV.heard?pvScore():null;
+   if(PV.on&&++PV.tries<4&&Date.now()-PV.t0<25000&&(!R||!(R.ok.length&&R.ok[R.ok.length-1]))){PV.base=PV.heard;setTimeout(function(){if(PV.on&&!PV.rec)pvOpen()},150);return}
+   pvStop()};
+  try{r.start()}catch(e){PV.on=false;PV.rec=null;PV.auto=false;tst('음성 인식을 시작하지 못했어요. 잠시 뒤 다시 눌러 주세요.');vcLoad();return}
+  clearTimeout(PV.t);PV.t=setTimeout(function(){if(PV.rec===r)pvStop()},PV.heard?6000:12000)}
+ function needAuto(d){return d&&(!d.clean||!d.wsel||!d.idm||splitSent(d.text).some(function(s){return !d.ana[s]||d.ana[s].err}))}
+ async function fillIdioms(d){var P='너는 IELTS 단어 선생님이다. 아래 영어 본문에서 IELTS 공부에 중요한 숙어·구동사·관용 표현·자주 쓰는 연어(두 단어 이상)를 본문에 나온 그대로 빠짐없이 골라라. 아주 쉬운 표현(예: a lot of, of course, in the)은 빼라. JSON만 출력해라.\n형식: {"p":[{"w":"본문에 나온 그대로의 표현","l":"사전에 실리는 기본형(예: turn one\'s thoughts to)","p":"숙어/구동사/연어 중 하나","b":"IELTS 밴드(5.5/6.0/6.5/7.0/7.5/8.0+)","k":"이 본문에서의 한국어 뜻","x":"짧은 영어 예문"}]}\n본문: """'+String(d.text).slice(0,6000)+'"""';
+  var j=await ask(P),arr=(j&&(j.p||j.phrases||j.w))||[];d.words=d.words||{};
+  arr.forEach(function(x){if(!x||!x.w)return;var w=String(x.w).toLowerCase().replace(/\s+/g,' ').trim();if(w.split(' ').length<2)return;d.words[w]={l:x.l||'',p:x.p||'숙어',i:'',b:x.b||'',k:x.k||'',x:x.x||'',ph:1}});
+  d.idm=true;save();if(LIB.cur===d.id)renderWords()}
+ function scopeWords(){var sc=$('scScope').value,list=[],info={},src={};var docs=sc==='all'?LIB.docs:(doc()?[doc()]:[]);
+  docs.forEach(function(d){var add=function(w){if(!(w in src)){src[w]=d.title;list.push(w)}if(d.words&&d.words[w]&&!info[w])info[w]=d.words[w]};
+   tokensOf(d.text).filter(function(w){return (d.wsel&&d.words&&d.words[w])||isHead(w)}).forEach(add);
+   Object.keys(d.words||{}).forEach(function(k){if(d.words[k]&&d.words[k].ph)add(k)})});
+  return {list:list,info:info,src:src,all:sc==='all'}}
+ async function autoRun(d){if(!d||autoBusy)return;if(!signedIn()){updAuth();return}autoBusy=true;
+  var stat=function(t,bad){$('scMsg').innerHTML=bad?'<span style="color:#b0473c">'+esc(t)+'</span>':esc(t);$('scAnaMsg').textContent=t;$('scWdMsg').textContent=t};
+  try{
+   if(!d.clean){stat('AI가 본문의 깨진 글자·머리말을 정리하는 중…');try{var j=await ask(CLEANP+String(d.text).slice(0,6000));if(j&&j.text&&/[A-Za-z]{3}/.test(j.text)){d.text=cleanText(j.text);d.ana={};if(j.title&&d.autoT!==false){d.title=j.title;d.autoT=false}}}catch(_){}d.clean=true;save();if(LIB.cur===d.id)renderAll()}
+   if(!d.wsel){stat('IELTS 5.5 이상 단어를 먼저 골라 정리하는 중…');try{await fillWords(d)}catch(e){stat('단어 정리를 잠시 못 했어요: '+emsg(e),true)}}
+   if(!d.idm){stat('숙어·구동사를 골라 단어장에 넣는 중…');try{await fillIdioms(d)}catch(e){stat('숙어 정리를 잠시 못 했어요: '+emsg(e),true)}}
+   var S=splitSent(d.text),todo=S.filter(function(s){return !d.ana[s]||d.ana[s].err});
+   for(var b=0;b<todo.length;b+=6){stat('구문 분석·직독직해 하는 중… '+b+'/'+todo.length+' (단어장은 지금 바로 볼 수 있어요)');await anaPart(d,todo.slice(b,b+6));if(LIB.cur===d.id){renderSens();if(tab==='ana')renderAna()}}
+   stat('정리 끝! 본문·읽기에서 해석과 직독직해, 구문 분석 탭에서 과외식 설명, 단어장에서 IELTS 5.5+ 단어와 숙어를 보세요.')}
+  catch(e){stat('멈췄어요: '+emsg(e)+' — 🔍 다시 분석을 누르면 이어서 해요.',true)}
+  finally{autoBusy=false;if(LIB.cur===d.id)renderAll()}}
+ $('scWd').onclick=function(){var d=doc();if(!d){tst('먼저 사진을 찍어 주세요');return}if(!signedIn()){login();return}d.words={};d.wsel=false;d.idm=false;save();renderWords();autoRun(d)};
+ setTimeout(function(){var d=doc();if(!ov.hidden&&d&&needAuto(d)&&signedIn())autoRun(d)},4000);
  (function(){var st=document.createElement('style');st.id='jw-scan52-css';st.textContent=''
   +'html body #scanOv.vc-mode .sc-body{overflow:auto!important;display:block!important;padding:0 14px 28px!important;-webkit-overflow-scrolling:touch}'
   +'html body #scanOv.vc-mode .sc-pane[data-p="vc"]{display:block!important}'
