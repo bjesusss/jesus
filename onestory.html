@@ -50,7 +50,7 @@ main{padding-bottom:140px}
 <div class="top">
   <div class="row"><a class="ib" id="back" href="./index.html#os">‹ 앱</a><b id="bt">원스토리</b>
     <div class="fsb" aria-label="글자 크기"><button id="fm" aria-label="글자 작게">−</button><span>가<i id="fv">19</i></span><button id="fp" aria-label="글자 크게">+</button></div>
-    <button class="ib" id="full" aria-label="전체화면">⛶</button><a class="ib" id="pdf" href="#" target="_blank" rel="noopener">PDF</a></div>
+    <button class="ib" id="full" aria-label="전체화면">⛶</button><button class="ib" id="pdfv" aria-label="PDF로 보기">PDF</button></div>
   <div class="r2"><select class="ch" id="ch" aria-label="장 선택"></select><button class="ib" id="lh" aria-label="줄 간격">줄</button><button class="ib" id="th" aria-label="밤낮 전환">🌙</button><span class="pg" id="pg"></span></div>
   <div class="bar"><i id="bar"></i></div>
 </div>
@@ -78,7 +78,7 @@ $('fm').onclick=function(){G.fs=Math.max(14,G.fs-1);applyType();saveG()};
 $('fp').onclick=function(){G.fs=Math.min(30,G.fs+1);applyType();saveG()};
 $('th').onclick=function(){G.th=document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark';applyTheme();saveG()};
 $('lh').onclick=function(){var L=[1.55,1.75,1.95],i=L.indexOf(G.lh);G.lh=L[(i+1)%L.length];applyType();saveG()};
-$('pdf').href='./onestory'+B+'.pdf';
+
 var KEY='';try{KEY=localStorage.getItem('jw.gemini.key')||''}catch(e){}
 var D=null,playing=false,queue=[],qi=0,tok=0,synth=window.speechSynthesis,au=$('au'),cache={};
 var GM=[['Charon','남성 · 차분한 낭독'],['Orus','남성 · 단단한'],['Fenrir','남성 · 생기 있는'],['Puck','남성 · 밝은'],['Kore','여성 · 또렷한'],['Aoede','여성 · 부드러운'],['Leda','여성 · 젊은']];
@@ -102,7 +102,7 @@ $('voice').onchange=function(){vFocus=false;var v=this.value;
 function vName(v){if(v==='st:M1')return '남성 목소리';if(v==='st:F1')return '여성 목소리';if(v.indexOf('dv:')===0){var p=v.split(':'),d=DV[+p[1]];return (d?d.name:'기본 한국어 목소리')+(p[2]==='low'?' · 낮게':p[2]==='lower'?' · 아주 낮게':'')}if(v.indexOf('ct:')===0){var cm={'Neural2-C':'남성','Wavenet-C':'남성','Wavenet-D':'남성','Neural2-A':'여성','Neural2-B':'여성'},n=v.slice(9);return 'Google 고품질 '+(cm[n]||'')+' · '+n}var o=[].find.call($('voice').options,function(x){return x.value===v});return o?o.text:'Google 원어민 · 여성'}
 function vLabel(){$('vbn').textContent=vName(G.v)}
 function pickV(v){G.v=v;G.vset=1;saveG();try{$('voice').value=v}catch(e){}vLabel();$('vs').hidden=true;st('목소리: '+vName(v));unlock();startAt(P.p)}
-function openVs(){lastSig='';buildVoices();var h='<div class="gr"></div><h4>자연 음성 · 무료 무제한 (처음 한 번 받기)</h4>'+o('st:M1','남성 목소리','자연스러운 남성 낭독')+o('st:F1','여성 목소리','자연스러운 여성 낭독')+'<h4>이 폰 목소리</h4>',o=function(v,t,sub){return '<button type="button" class="it'+(G.v===v?' on':'')+'" data-v="'+v+'"><span>'+t+(sub?'<br><small>'+sub+'</small>':'')+'</span></button>'};
+function openVs(){lastSig='';buildVoices();var o=function(v,t,sub){return '<button type="button" class="it'+(G.v===v?' on':'')+'" data-v="'+v+'"><span>'+t+(sub?'<br><small>'+sub+'</small>':'')+'</span></button>'};var h='<div class="gr"></div><h4>자연 음성 · 무료 무제한 (처음 한 번 받기)</h4>'+o('st:M1','남성 목소리','자연스러운 남성 낭독')+o('st:F1','여성 목소리','자연스러운 여성 낭독')+'<h4>이 폰 목소리</h4>';
  var L=DV.length?DV:[{name:'기본 한국어 목소리'}];L.forEach(function(v,i){h+=o('dv:'+i,v.name,'');});
  h+='<p class="nt">더 좋은 목소리: 아이폰 설정 → 손쉬운 사용 → 읽기 및 말하기 → 음성 → 한국어에서 고품질·프리미엄 목소리를 받으면 여기에 나타나요.</p>';
  $('vsh').innerHTML=h;$('vs').hidden=false}
@@ -166,6 +166,7 @@ function ui(){$('play').textContent=playing?'⏸':'▶';$('play').setAttribute('
 function st(t){$('st').textContent=t||''}
 var unlocked=false;function unlock(){try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}if(eng()!=='st'||unlocked)return;unlocked=true;try{au.src='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=';var p=au.play();if(p&&p.catch)p.catch(function(){})}catch(e){}}
 function startAt(i){unlock();halt();speakFrom(i)}
+window.OSX={goCh:function(n,k){goCh(n,k)},halt:function(){halt()},get D(){return D},get P(){return P},get playing(){return playing},B:B};
 $('play').onclick=function(){if(playing){halt();st('멈췄어요 · 다시 누르면 이어서 들어요')}else startAt(P.p)};
 $('next').onclick=function(){var was=playing;halt();if(P.p<D.c[P.c].p.length-1){P.p++;saveP();mark(true);if(was)startAt(P.p)}else goCh(P.c+1,was)};
 $('prev').onclick=function(){var was=playing;halt();if(P.p>0){P.p--;saveP();mark(true);if(was)startAt(P.p)}else if(P.c>0){P.c--;P.p=Math.max(0,D.c[P.c].p.length-1);saveP();render();mark(true);if(was)startAt(P.p)}};
@@ -183,6 +184,17 @@ fetch('./onestory'+B+'.json',{cache:'no-cache'}).then(function(r){return r.json(
 </script>
 <script>(function(){var b=document.getElementById("back");function go(e){e.preventDefault();try{window.speechSynthesis&&speechSynthesis.cancel()}catch(x){}var r=document.referrer||"";if(r.indexOf(location.origin)===0&&history.length>1){history.back();setTimeout(function(){location.href="./index.html?t="+Date.now()+"#os"},600)}else location.href="./index.html?t="+Date.now()+"#os"}b.addEventListener("click",go);b.addEventListener("touchend",go,{passive:false})})();</script>
 <script>(function(){var x0=0,y0=0,t0=0;document.addEventListener('touchstart',function(e){if(e.touches.length!==1||e.target.closest('.player,#vs,.top'))return;x0=e.touches[0].clientX;y0=e.touches[0].clientY;t0=Date.now()},{passive:true});
-document.addEventListener('touchend',function(e){if(!t0)return;var t=e.changedTouches[0],dx=t.clientX-x0,dy=t.clientY-y0,dt=Date.now()-t0;t0=0;if(dt>700||Math.abs(dx)<70||Math.abs(dy)>Math.abs(dx)*0.6)return;if(typeof goCh!=='function'||!D)return;var n=P.c+(dx<0?1:-1);if(n<0||n>=D.c.length)return;var m=document.getElementById('m');m.style.transition='none';m.style.transform='translateX('+(dx<0?40:-40)+'px)';m.style.opacity='.4';goCh(n,playing);requestAnimationFrame(function(){m.style.transition='transform .22s ease,opacity .22s ease';m.style.transform='none';m.style.opacity='1'})},{passive:true});})();</script>
+document.addEventListener('touchend',function(e){if(!t0)return;var t=e.changedTouches[0],dx=t.clientX-x0,dy=t.clientY-y0,dt=Date.now()-t0;t0=0;if(dt>700||Math.abs(dx)<70||Math.abs(dy)>Math.abs(dx)*0.6)return;var X=window.OSX;if(!X||!X.D)return;var n=X.P.c+(dx<0?1:-1);if(n<0||n>=X.D.c.length)return;var m=document.getElementById('m');m.style.transition='none';m.style.transform='translateX('+(dx<0?40:-40)+'px)';m.style.opacity='.4';X.goCh(n,X.playing);requestAnimationFrame(function(){m.style.transition='transform .22s ease,opacity .22s ease';m.style.transform='none';m.style.opacity='1'})},{passive:true});})();</script>
+<div id="pv" hidden><div class="pv-top"><button type="button" id="pvx">‹ 닫기</button><b id="pvt">PDF 보기</b><span id="pvp"></span></div><div id="pvb"></div></div>
+<style>#pv{position:fixed;inset:0;z-index:30;background:#2b2b2e;display:flex;flex-direction:column;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}#pv[hidden]{display:none}
+.pv-top{display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top,0px) + 8px) 12px 8px;background:#1c1c1e;color:#fff}.pv-top button{appearance:none;border:0;background:#3a3a3c;color:#fff;border-radius:10px;height:36px;padding:0 12px;font-weight:700}.pv-top b{flex:1;font-size:15px}.pv-top span{font-size:12px;opacity:.7}
+#pvb{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;padding:10px 0 40px}#pvb canvas{display:block;width:calc(100% - 16px);margin:0 auto 10px;background:#fff;border-radius:4px;pointer-events:none}</style>
+<script>(function(){var lib=null,doc=null,done={};function L(){if(lib)return lib;lib=new Promise(function(ok,no){var x=document.createElement('script');x.src='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';x.onload=function(){pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';ok()};x.onerror=function(){lib=null;no()};document.head.appendChild(x)});return lib}
+function rp(n,cv){if(done[n])return;done[n]=1;doc.getPage(n).then(function(pg){var w=document.getElementById('pvb').clientWidth-16,v=pg.getViewport({scale:1}),sc=Math.min(2.5,(w/v.width)*(window.devicePixelRatio||2)),vp=pg.getViewport({scale:sc});cv.width=vp.width;cv.height=vp.height;pg.render({canvasContext:cv.getContext('2d'),viewport:vp})})}
+var io=null;document.getElementById('pdfv').onclick=function(){try{OSX.halt()}catch(e){}var pv=document.getElementById('pv'),b=document.getElementById('pvb');pv.hidden=false;document.getElementById('pvt').textContent=(OSX.D&&OSX.D.t)||'PDF 보기';if(doc)return;b.innerHTML='<p style="color:#ccc;text-align:center;margin-top:40px">PDF 불러오는 중…</p>';
+ L().then(function(){return pdfjsLib.getDocument({url:'./onestory'+OSX.B+'.pdf'}).promise}).then(function(d){doc=d;b.innerHTML='';document.getElementById('pvp').textContent=d.numPages+'쪽';io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting)rp(+e.target.dataset.n,e.target)})},{root:b,rootMargin:'800px 0px'});
+  for(var i=1;i<=d.numPages;i++){var c=document.createElement('canvas');c.dataset.n=i;c.width=600;c.height=850;b.appendChild(c);io.observe(c)}}).catch(function(){b.innerHTML='<p style="color:#ccc;text-align:center;margin-top:40px">PDF를 불러오지 못했어요</p>'})};
+document.getElementById('pvx').onclick=function(){document.getElementById('pv').hidden=true};
+document.getElementById('pv').addEventListener('contextmenu',function(e){e.preventDefault()});})();</script>
 </body>
 </html>
