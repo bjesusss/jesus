@@ -94,7 +94,7 @@ buildVoices();if(synth){synth.onvoiceschanged=buildVoices;setTimeout(buildVoices
 $('voice').addEventListener('focus',function(){vFocus=true});$('voice').addEventListener('blur',function(){vFocus=false});
 $('voice').onchange=function(){vFocus=false;var v=this.value;
  if(v.indexOf('gm:')===0&&!KEY){var k=(prompt('AI 프리미엄 목소리는 Gemini API 키가 필요해요(무료).\naistudio.google.com 에서 받은 키를 붙여넣어 주세요.')||'').trim();
-  if(k.length>20){KEY=k;try{localStorage.setItem('jw.gemini.key',k)}catch(e){}st('키 저장 완료 · '+v.slice(3)+' 목소리로 읽어요')}else{this.value=G.v;st('키가 없어 이전 목소리를 그대로 써요');return}}
+  k=k.replace(/\s+/g,'');if(k.length>20){KEY=k;try{localStorage.setItem('jw.gemini.key',k)}catch(e){}st('키 저장 완료 · '+v.slice(3)+' 목소리로 읽어요')}else{this.value=G.v;st('키가 없어 이전 목소리를 그대로 써요');return}}
  G.v=v;saveG();var o=this.options[this.selectedIndex];st('목소리: '+(o?o.text:v));
  if(playing){startAt(P.p)}else st('목소리: '+(o?o.text:v)+' · ▶를 누르면 이 목소리로 읽어요')};
 
@@ -107,10 +107,10 @@ function openVs(){buildVoices();var h='<div class="gr"></div>',o=function(v,t,su
  var CT=[['ko-KR-Neural2-C','남성 · 자연스러운 (추천)'],['ko-KR-Wavenet-C','남성 · 차분한'],['ko-KR-Wavenet-D','남성 · 낮은'],['ko-KR-Neural2-A','여성 · 자연스러운'],['ko-KR-Neural2-B','여성 · 부드러운']];
  h+='<h4>Google 고품질 원어민 · 남성/여성 (키 필요 · 월 100만 자 무료)</h4>';CT.forEach(function(c){h+=KEY?o('ct:'+c[0],c[0].replace('ko-KR-',''),c[1]):'<button type="button" class="it" disabled style="opacity:.45"><span>'+c[0].replace('ko-KR-','')+'<br><small>'+c[1]+' · 키 필요</small></span></button>'});
  h+='<h4>AI 프리미엄 원어민 (Gemini · 하루 사용량 적음)</h4>';
- if(KEY)h+='<p class="nt">키 저장됨 · <a href="#" id="vkc">키 바꾸기</a></p>';if(!KEY)h+='<p class="nt">남성 목소리는 Gemini 무료 키가 있어야 나와요. <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> 에서 키를 만들어 아래에 붙여넣으세요(한 번만).</p><div class="kb"><input id="vk" type="text" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="AIza… 키 붙여넣기"><button type="button" id="vks">저장</button></div>';
+ if(KEY)h+='<p class="nt">키 저장됨 · <a href="#" id="vkc">키 바꾸기</a></p>';if(!KEY)h+='<p class="nt">남성 목소리는 Gemini 무료 키가 있어야 나와요. <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> 에서 키를 만들어 아래에 붙여넣으세요(한 번만).</p><div class="kb"><input id="vk" type="text" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="키 붙여넣기 (AIza… 또는 AQ.…)"><button type="button" id="vks">저장</button></div>';
  GM.forEach(function(g){h+=KEY?o('gm:'+g[0],g[0],g[1]):'<button type="button" class="it" disabled style="opacity:.45"><span>'+g[0]+'<br><small>'+g[1]+' · 키 필요</small></span></button>'});
  $('vsh').innerHTML=h;$('vs').hidden=false;
- var kc=$('vkc');if(kc)kc.onclick=function(e){e.preventDefault();e.stopPropagation();KEY='';openVs()};var ks=$('vks');if(ks)ks.onclick=function(){var k=($('vk').value||'').trim();if(!/^AIza[\w-]{20,}$/.test(k)){$('vk').style.borderColor='#d33';$('vk').placeholder='키 형식이 아니에요 (AIza로 시작)';return}KEY=k;try{localStorage.setItem('jw.gemini.key',k)}catch(e){}lastSig='#';openVs()}}
+ var kc=$('vkc');if(kc)kc.onclick=function(e){e.preventDefault();e.stopPropagation();KEY='';openVs()};var ks=$('vks');if(ks)ks.onclick=function(){var k=($('vk').value||'').trim();k=k.replace(/\s+/g,'');if(k.length<20){$('vk').value='';$('vk').style.borderColor='#d33';$('vk').placeholder='키를 끝까지 붙여넣어 주세요';return}KEY=k;try{localStorage.setItem('jw.gemini.key',k)}catch(e){}lastSig='#';openVs()}}
 $('vb').onclick=openVs;
 $('vs').addEventListener('click',function(e){if(e.target.id==='vs'){$('vs').hidden=true;return}var b=e.target.closest('.it[data-v]');if(b)pickV(b.dataset.v)});
 vLabel();
@@ -143,7 +143,7 @@ function next(t){if(!playing||t!==tok)return;if(qi>=queue.length){speakFrom(P.p+
 function fallbackDv(t){if(!synth||!DV.length){qi++;next(t);return}var cur=G.v;G.v='dv:0';$('voice').value='dv:0';saveG();vLabel();st('인터넷 목소리를 불러오지 못해 기기 목소리로 이어 읽어요');queue=chunks(D.c[P.c].p[P.p],160);qi=0;next(t)}
 function prefetch(){var f=eng()==='ct'?ctUrl:gmUrl,c=D.c[P.c],np=c&&c.p[P.p+1];if(qi+1<queue.length)f(queue[qi+1]).catch(function(){});else if(np)f(chunks(np,600)[0]).catch(function(){})}
 function ctUrl(txt){var name=G.v.slice(3),k='ct|'+name+'|'+txt;if(cache[k])return cache[k];
- var p=fetch('https://texttospeech.googleapis.com/v1/text:synthesize?key='+encodeURIComponent(KEY),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({input:{text:txt},voice:{languageCode:'ko-KR',name:name},audioConfig:{audioEncoding:'MP3'}})})
+ var p=fetch('https://texttospeech.googleapis.com/v1/text:synthesize',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':KEY},body:JSON.stringify({input:{text:txt},voice:{languageCode:'ko-KR',name:name},audioConfig:{audioEncoding:'MP3'}})})
   .then(function(r){return r.json().then(function(j){if(!r.ok){delete cache[k];var m=(j&&j.error&&j.error.message)||'';throw (/disabled|not been used|SERVICE_DISABLED/i.test(m)?'CT_OFF':/billing/i.test(m)?'CT_BILL':r.status===403?'KEY_BAD':'Google 음성 오류 '+r.status)}return j})})
   .then(function(j){if(!j.audioContent){delete cache[k];throw '소리 없음'}var bin=atob(j.audioContent),u8=new Uint8Array(bin.length);for(var i=0;i<bin.length;i++)u8[i]=bin.charCodeAt(i);return URL.createObjectURL(new Blob([u8],{type:'audio/mpeg'}))});
  cache[k]=p;return p}
@@ -159,7 +159,7 @@ function wav(b64){var bin=atob(b64),n=bin.length,buf=new ArrayBuffer(44+n),dv=ne
  for(var i=0;i<n;i++)u8[44+i]=bin.charCodeAt(i);return URL.createObjectURL(new Blob([buf],{type:'audio/wav'}))}
 function gmUrl(txt){var name=G.v.slice(3),k=name+'|'+txt;if(cache[k])return cache[k];
  var body={contents:[{parts:[{text:'Read the following Korean text aloud as a calm, warm native Korean audiobook narrator. Read only the text:\n'+txt}]}],generationConfig:{responseModalities:['AUDIO'],speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:name}}}}};
- var p=fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key='+encodeURIComponent(KEY),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})
+ var p=fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':KEY},body:JSON.stringify(body)})
   .then(function(r){if(!r.ok){delete cache[k];throw (r.status===429?'AI 프리미엄 무료 사용량 초과(429)':r.status===403||r.status===400?'KEY_BAD':'AI 프리미엄 오류 '+r.status)}return r.json()})
   .then(function(j){var d=j&&j.candidates&&j.candidates[0]&&j.candidates[0].content&&j.candidates[0].content.parts&&j.candidates[0].content.parts[0].inlineData;if(!d||!d.data){delete cache[k];throw '소리 없음'}return wav(d.data)});
  cache[k]=p;return p}

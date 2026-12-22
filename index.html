@@ -9256,7 +9256,7 @@ html[data-theme="dark"] #scanOv .sc-v span{background:#2b2b2e}
   $('scLogin').hidden=false;if(signedIn()){a.hidden=true}else{a.hidden=false;$('scAuthTxt').textContent='무료 Puter 로그인을 한 번만 하면, 사진만 찍어도 본문 정리·구문 분석·직독직해·IELTS 단어 정리·원어민 음성이 자동으로 돼요.'}}*/
  function gkey(){try{return localStorage.getItem('jw.gemini.key')||''}catch(_){return ''}}
  function gqkey(){try{return localStorage.getItem('jw.groq.key')||''}catch(_){return ''}}
- async function login(){var k=prompt('구글 AI Studio에서 받은 Gemini API 키를 붙여 넣으세요 (AIza로 시작해요)',gkey()||'');if(k===null)return !!gkey();k=k.trim();if(k){try{localStorage.setItem('jw.gemini.key',k)}catch(_){}var q=prompt('(선택) Groq 무료 API 키도 넣으면 Gemini 하루 사용량이 다 찼을 때 대신 분석해요. 없으면 취소를 누르세요. 키 받기: console.groq.com/keys',gqkey()||'');if(q!==null){q=q.trim();try{q?localStorage.setItem('jw.groq.key',q):localStorage.removeItem('jw.groq.key')}catch(_){}}}updAuth();if(gkey()){tst('키를 저장했어요. 본문을 자동으로 정리할게요');setTimeout(function(){autoRun(doc())},50);return true}return false}
+ async function login(){var k=prompt('구글 AI Studio에서 받은 Gemini API 키를 붙여 넣으세요 (AIza… 또는 AQ.… 로 시작해요)',gkey()||'');if(k===null)return !!gkey();k=k.trim();if(k){try{localStorage.setItem('jw.gemini.key',k)}catch(_){}var q=prompt('(선택) Groq 무료 API 키도 넣으면 Gemini 하루 사용량이 다 찼을 때 대신 분석해요. 없으면 취소를 누르세요. 키 받기: console.groq.com/keys',gqkey()||'');if(q!==null){q=q.trim();try{q?localStorage.setItem('jw.groq.key',q):localStorage.removeItem('jw.groq.key')}catch(_){}}}updAuth();if(gkey()){tst('키를 저장했어요. 본문을 자동으로 정리할게요');setTimeout(function(){autoRun(doc())},50);return true}return false}
  var GM=['gemini-flash-latest','gemini-flash-lite-latest','gemini-3.8-flash','gemini-3.6-flash','gemini-3.5-flash-lite','gemini-2.5-flash'],gLast=0;
  function zz(ms){return new Promise(function(r){setTimeout(r,ms)})}
  async function gask(prompt,img){var key=gkey();if(!key){if(!img&&gqkey())return groqAsk(prompt);throw new Error('위의 "API 키 넣기"를 먼저 눌러 주세요.')}
@@ -9266,7 +9266,7 @@ html[data-theme="dark"] #scanOv .sc-v span{background:#2b2b2e}
   for(var i=0;i<order.length;i++){var m=order[i];
    for(var t=0;t<4;t++){var wait=gLast+4500-Date.now();if(wait>0)await zz(wait);gLast=Date.now();
     var r,txt='';
-    try{r=await Promise.race([fetch('https://generativelanguage.googleapis.com/v1beta/models/'+m+':generateContent?key='+encodeURIComponent(key),{method:'POST',headers:{'Content-Type':'application/json'},body:body}),zz(120000).then(function(){throw new Error('응답이 너무 오래 걸려요 (시간 초과)')})]);txt=await r.text()}catch(e){errs.push(m+': '+emsg(e));break}
+    try{r=await Promise.race([fetch('https://generativelanguage.googleapis.com/v1beta/models/'+m+':generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},body:body}),zz(120000).then(function(){throw new Error('응답이 너무 오래 걸려요 (시간 초과)')})]);txt=await r.text()}catch(e){errs.push(m+': '+emsg(e));break}
     if(r.status===429){errs.push(m+': 잠깐 사용량 초과');await zz(15000*(t+1));continue}
     if(r.status===403||(r.status===400&&/api[ _]?key/i.test(txt)))throw new Error('API 키가 맞지 않아요. 위의 "키 바꾸기"로 다시 넣어 주세요.');
     if(r.status===404||(r.status===400&&/model/i.test(txt))){errs.push(m+': 모델 없음');break}
