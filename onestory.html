@@ -64,6 +64,7 @@ main{padding-bottom:140px}
 (function(){
 var $=function(i){return document.getElementById(i)};
 var IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+if(IOS){try{window.caches&&caches.delete('jw-supertonic-3')}catch(e){}}
 
 var q=new URLSearchParams(location.search),B=Math.max(1,Math.min(5,parseInt(q.get('b')||'1',10)||1));
 var K='jw.os.'+B,P={c:0,p:0};try{P=JSON.parse(localStorage.getItem(K)||'null')||P}catch(e){}
