@@ -9648,7 +9648,7 @@ html[data-theme="dark"] #scanOv .sc-v span{background:#2b2b2e}
    +'<p class="td-note">사진에서 보이지 않던 Day 11–13, 24–26, 38–79는 장 수를 고르게 나눠 채웠어요.</p>'
    +'<button type="button" class="td-gb wide" data-td="hn">하나통독3D 열기 ↗</button><button type="button" class="td-gb wide red" data-td="reset">읽은 기록 모두 지우기</button></div>'}
   function render(){var t=S.tab,body=t==='cal'?vCal():t==='qt'?vQt():t==='set'?vSet():vToday(),top=ov.querySelector('.td-body')?ov.querySelector('.td-body').scrollTop:0;
-   ov.innerHTML='<div class="td-hd"><span class="td-lg0">'+IC.book+'</span><b>'+(t==='cal'?'통독 달력':t==='qt'?'매일성경':t==='set'?'설정':'원스토리 통독')+'</b><button type="button" class="td-mq" data-td="qt" aria-label="매일성경 바로가기">📖<small>매일성경</small></button><button type="button" class="td-x" data-td="x" aria-label="닫기">✕</button></div>'
+   ov.innerHTML='<div class="td-hd"><span class="td-lg0">'+IC.book+'</span><b>'+(t==='cal'?'통독 달력':t==='qt'?'매일성경':t==='set'?'설정':'원스토리 통독')+'</b><button type="button" class="td-mq td-b1" data-td="bible" aria-label="일반 성경">✝️<small>일반성경</small></button><button type="button" class="td-mq td-b2" data-td="hn" aria-label="하나성경">🌏<small>하나성경</small></button><button type="button" class="td-mq" data-td="qt" aria-label="매일성경 바로가기">📖<small>매일성경</small></button><button type="button" class="td-x" data-td="x" aria-label="닫기">✕</button></div>'
    +'<div class="td-body">'+body+'<div style="height:24px"></div></div>'
    +'<nav class="td-nav">'+[['today','오늘',IC.cal],['cal','달력',IC.grid],['qt','큐티',IC.qt],['set','설정',IC.set]].map(function(x){return '<button type="button" data-td="tab" data-v="'+x[0]+'"'+(t===x[0]?' class="on"':'')+'><span>'+x[2]+'</span><small>'+x[1]+'</small></button>'}).join('')+'</nav>';
    if(S._keep){ov.querySelector('.td-body').scrollTop=top}S._keep=0;
@@ -9668,6 +9668,7 @@ html[data-theme="dark"] #scanOv .sc-v span{background:#2b2b2e}
    else if(a==='qt'){openQT()}
    else if(a==='qok'){var k=ds(today());S.qt[k]=S.qt[k]||{};S.qt[k].ok=!S.qt[k].ok;save();S._keep=1;render()}
    else if(a==='hn'){window.open(HN,'_blank','noopener')}
+   else if(a==='bible'){ov.hidden=true;var hb=document.getElementById('homeTabBible');if(hb)hb.click()}
    else if(a==='reset'){if(confirm('읽은 기록을 모두 지울까요?')){S.done={};save();render()}}});
   ov.addEventListener('input',function(e){var t=e.target;if(t.dataset.q){var k=ds(today());S.qt[k]=S.qt[k]||{};S.qt[k][t.dataset.q]=t.value;save()}});
   ov.addEventListener('change',function(e){var t=e.target;if(t.dataset.td==='start'&&t.value){S.start=t.value;save();render()}});
@@ -9675,7 +9676,7 @@ html[data-theme="dark"] #scanOv .sc-v span{background:#2b2b2e}
   var st=document.createElement('style');st.id='jw-td55-css';
   st.textContent='#tdOv{position:fixed;inset:0;z-index:2147482000;background:#f6f5f0;color:#1d1d1b;display:flex;flex-direction:column;font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo",sans-serif}#tdOv[hidden],#tdQf[hidden]{display:none!important}'
   +'#tdOv .td-hd{display:flex;align-items:center;gap:10px;padding:12px 18px 10px}#tdOv .td-lg0{width:38px;height:38px;border-radius:12px;background:linear-gradient(135deg,#2a3a72,#6b8fd8);color:#fff;display:grid;place-items:center;flex:none}#tdOv .td-hd>b{flex:1;font-size:20px;font-weight:800;letter-spacing:-.5px}'
-  +'#tdOv .td-mq{appearance:none;border:0;background:#fff4dc;border-radius:14px;padding:6px 10px;font-size:20px;line-height:1;display:flex;flex-direction:column;align-items:center;color:#8a5b00;box-shadow:0 1px 3px rgba(0,0,0,.08)}#tdOv .td-mq small{font-size:10px;font-weight:700;margin-top:2px}'
+  +'#tdOv .td-mq{appearance:none;border:0;background:#fff4dc;border-radius:14px;padding:6px 10px;font-size:20px;line-height:1;display:flex;flex-direction:column;align-items:center;color:#8a5b00;box-shadow:0 1px 3px rgba(0,0,0,.08)}#tdOv .td-mq small{font-size:10px;font-weight:700;margin-top:2px;white-space:nowrap}#tdOv .td-hd{gap:6px!important}#tdOv .td-hd>b{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:18px!important}#tdOv .td-mq{padding:6px 7px!important;font-size:18px!important;min-width:50px}#tdOv .td-b1{background:#eef1f9!important;color:#3a4f8f!important}#tdOv .td-b2{background:#e9f4ef!important;color:#2a7a55!important}#tdOv .td-x{flex:none;width:36px!important;height:36px!important}@media (max-width:430px){#tdOv .td-lg0{display:none!important}}'
   +'#tdOv .td-x{appearance:none;border:0;background:#e9ecf3;border-radius:999px;width:40px;height:40px;font-size:17px;color:#2f3b63}'
   +'#tdOv .td-body{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:4px 16px 0}'
   +'#tdOv .td-hero{position:relative;overflow:hidden;border-radius:22px;padding:18px 20px 20px;color:#fff;background:linear-gradient(120deg,#1f2c55 0%,#34498a 55%,#6b8fd8 100%);box-shadow:0 10px 24px rgba(31,44,85,.28);margin-bottom:16px;min-height:150px}'
