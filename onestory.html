@@ -173,7 +173,7 @@ function ui(){$('play').textContent=playing?'⏸':'▶';$('play').setAttribute('
 function st(t){$('st').textContent=t||''}
 var unlocked=false;function unlock(){try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}if(eng()!=='st'||unlocked)return;unlocked=true;try{au.src='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=';var p=au.play();if(p&&p.catch)p.catch(function(){})}catch(e){}}
 function startAt(i){unlock();halt();speakFrom(i)}
-window.LECS=B===1?[{f:'./audio/lecture_01.mp3',t:'원스토리 1강',d:'원저자 목소리 · 약 10분'}]:[];
+window.LECS=[];
 window.OSX={jump:function(c,p){halt();P.c=c;P.p=p||0;saveP();render();mark(true)},render:function(){render()},goCh:function(n,k){goCh(n,k)},halt:function(){halt()},get D(){return D},get P(){return P},get playing(){return playing},B:B};
 var lecOn=false;$('play').onclick=function(){if(lecOn){if(au.paused){au.play();this.textContent='⏸'}else{au.pause();this.textContent='▶'}return}if(playing){halt();st('멈췄어요 · 다시 누르면 이어서 들어요')}else startAt(P.p)};
 $('next').onclick=function(){var was=playing;halt();if(P.p<D.c[P.c].p.length-1){P.p++;saveP();mark(true);if(was)startAt(P.p)}else goCh(P.c+1,was)};
