@@ -88,7 +88,7 @@ function buildVoices(){var sig=synth?synth.getVoices().map(function(v){return v.
  h+='<optgroup label="원어민 (인터넷)"><option value="gt:ko">Google 원어민 · 여성</option></optgroup>';
  var seen={};DV=synth?synth.getVoices().filter(function(v){if(!/^ko/i.test(v.lang)||seen[v.name])return false;seen[v.name]=1;return true}):[];
  if(DV.length)h+='<optgroup label="이 기기 목소리">'+DV.map(function(v,i){return '<option value="dv:'+i+'">'+v.name+(/premium|enhanced|고품질|프리미엄|natural|neural/i.test(v.name)?' ★':'')+'</option>'}).join('')+'</optgroup>';
- if(G.v.indexOf('dv:')!==0){G.v='dv:0';G.vset=0}
+ if(G.v.indexOf('dv:')!==0||G.v.split(':').length>2){G.v='dv:0';G.vset=0}
  if(!G.vset&&DV.length){var bi=0,bs=-1;DV.forEach(function(v,i){var sc=(/premium|프리미엄/i.test(v.name)?3:/enhanced|고품질/i.test(v.name)?2:/yuna|유나/i.test(v.name)?1:0);if(sc>bs){bs=sc;bi=i}});G.v='dv:'+bi}
  $('voice').innerHTML=h;setTimeout(function(){try{vLabel()}catch(e){}},0);var ok=[].some.call($('voice').options,function(o){return o.value===G.v});if(!ok)G.v='gt:ko';$('voice').value=G.v}
 buildVoices();if(synth){synth.onvoiceschanged=buildVoices;setTimeout(buildVoices,800)}
@@ -103,7 +103,7 @@ function vName(v){if(v.indexOf('dv:')===0){var p=v.split(':'),d=DV[+p[1]];return
 function vLabel(){$('vbn').textContent=vName(G.v)}
 function pickV(v){G.v=v;G.vset=1;saveG();try{$('voice').value=v}catch(e){}vLabel();$('vs').hidden=true;st('목소리: '+vName(v));unlock();startAt(P.p)}
 function openVs(){lastSig='';buildVoices();var h='<div class="gr"></div><h4>이 폰 목소리</h4>',o=function(v,t,sub){return '<button type="button" class="it'+(G.v===v?' on':'')+'" data-v="'+v+'"><span>'+t+(sub?'<br><small>'+sub+'</small>':'')+'</span></button>'};
- var L=DV.length?DV:[{name:'기본 한국어 목소리'}];L.forEach(function(v,i){h+=o('dv:'+i,v.name,'보통 목소리');h+=o('dv:'+i+':low',v.name+' · 낮게','낮고 차분하게 (남성 느낌)');h+=o('dv:'+i+':lower',v.name+' · 아주 낮게','더 굵고 낮게')});
+ var L=DV.length?DV:[{name:'기본 한국어 목소리'}];L.forEach(function(v,i){h+=o('dv:'+i,v.name,'');});
  h+='<p class="nt">더 좋은 목소리: 아이폰 설정 → 손쉬운 사용 → 읽기 및 말하기 → 음성 → 한국어에서 고품질·프리미엄 목소리를 받으면 여기에 나타나요.</p>';
  $('vsh').innerHTML=h;$('vs').hidden=false}
 $('vb').onclick=openVs;
@@ -126,7 +126,7 @@ function eng(){return 'dv'}
 function speakFrom(i){var c=D.c[P.c];if(i>=c.p.length){if(P.c<D.c.length-1){P.c++;P.p=0;saveP();render();scrollTo(0,0);speakFrom(0)}else{halt();st('책을 끝까지 들었어요')}return}
  P.p=i;saveP();mark(true);playing=true;ui();var e=eng();queue=chunks(c.p[i],e==='gm'?600:e==='gt'?180:160);qi=0;tok++;next(tok)}
 function next(t){if(!playing||t!==tok)return;if(qi>=queue.length){speakFrom(P.p+1);return}var e=eng(),txt=queue[qi];
- if(e==='dv'){var pv=G.v.split(':'),v=DV[+pv[1]]||null;var u=new SpeechSynthesisUtterance(txt);u.lang='ko-KR';if(v){try{u.voice=v}catch(x){}}u.rate=G.rate;u.pitch=pv[2]==='low'?0.7:pv[2]==='lower'?0.5:1;var started=false;u.onstart=function(){started=true};
+ if(e==='dv'){var pv=G.v.split(':'),v=DV[+pv[1]]||null;var u=new SpeechSynthesisUtterance(txt);u.lang='ko-KR';if(v){try{u.voice=v}catch(x){}}u.rate=G.rate;u.pitch=1;var started=false;u.onstart=function(){started=true};
   u.onend=function(){if(t!==tok)return;qi++;next(t)};u.onerror=function(ev){if(t!==tok)return;if(ev.error==='interrupted'||ev.error==='canceled')return;halt();st('이 목소리를 재생하지 못했어요 · 다른 목소리를 골라 주세요')};
   window.__u=u;var wt=Math.max(0,250-(Date.now()-lastCancel));var go=function(){if(t!==tok||!playing)return;try{if(synth.paused)synth.resume()}catch(x){}synth.speak(u);setTimeout(function(){if(t!==tok||!playing||started||synth.speaking)return;try{synth.cancel()}catch(x){}setTimeout(function(){if(t!==tok||!playing)return;synth.speak(u);setTimeout(function(){if(t===tok&&playing&&!started&&!synth.speaking){halt();st('소리가 안 나요 · 무음 스위치와 음량을 확인하고 ▶를 다시 눌러 주세요')}},2500)},200)},1800)};if(wt)setTimeout(go,wt);else go();st((v?v.name:'기기 목소리')+' · '+D.c[P.c].h);return}
  var src=e==='gm'?gmUrl(txt):e==='ct'?ctUrl(txt):Promise.resolve('https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=ko&ttsspeed=1&q='+encodeURIComponent(txt));
