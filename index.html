@@ -1242,9 +1242,9 @@ sup.mk{font-size:.58em;font-weight:800;margin-left:1px;opacity:.75;vertical-alig
     <section class="ios-app-grid">
       <button class="ios-app-tile tile-study" id="iosOpenStudy" type="button" hidden aria-hidden="true" tabindex="-1"><span class="ios-tile-icon">◉</span><strong>단어 학습·테스트</strong><small>4영역 카드 · 복습 테스트</small><b>시작하기　›</b></button>
       <button class="ios-app-tile tile-iel" id="iosOpenIel" type="button" hidden aria-hidden="true" tabindex="-1"><span class="ios-tile-icon">★</span><strong>실전 IELTS</strong><small>공식 무료 5영역</small><b>바로 풀기　›</b></button>
-      <button class="ios-app-tile tile-study tile-words" id="jwTileWords" type="button"><span class="ios-tile-icon">▤</span><strong>기본 단어장</strong><small>Day별 단어 카드 · 발음</small><b>시작하기　›</b></button>
-      <button class="ios-app-tile tile-photo" id="iosOpenPhoto" type="button"><span class="ios-tile-icon">▧</span><strong>그림으로 기억하기</strong><small>그림으로 단어·동의어 연상</small><b>시작하기　›</b></button>
-      <button class="ios-app-tile tile-review tile-practice" id="jwTilePractice" type="button"><span class="ios-tile-icon">✎</span><strong>단어 연습</strong><small>단어 테스트 · 예문 맞추기 · 패러프레이징</small><b>시작하기　›</b></button>
+      <button class="ios-app-tile tile-study tile-words" id="jwTileWords" type="button"><span class="ios-tile-icon"><svg fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="20" height="20" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 9h8M8 12h8M8 15h5"/></svg></span><strong>기본 단어장</strong><small>Day별 단어 카드 · 발음</small><b>시작하기　›</b></button>
+      <button class="ios-app-tile tile-photo" id="iosOpenPhoto" type="button"><span class="ios-tile-icon"><svg fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="20" height="20" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="14" rx="3"/><circle cx="9" cy="10" r="1.6"/><path d="M20.5 16l-5-5-8 8"/></svg></span><strong>그림 기억</strong><small>그림으로 단어·동의어 연상</small><b>시작하기　›</b></button>
+      <button class="ios-app-tile tile-review tile-practice" id="jwTilePractice" type="button"><span class="ios-tile-icon"><svg fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="20" height="20" viewBox="0 0 24 24"><path d="M4 20l1-4L15.5 5.5a2.1 2.1 0 0 1 3 3L8 19z"/><path d="M13.5 7.5l3 3"/></svg></span><strong>단어 연습</strong><small>단어 테스트 · 예문 맞추기 · 패러프레이징</small><b>시작하기　›</b></button>
       <button class="ios-app-tile tile-iel tile-readp" id="jwTileReadP" type="button"><span class="ios-tile-icon">R+</span><strong>Reading+</strong><small>본문 분석 · 문단 요약 · 낭독</small><b>열기　›</b></button>
       <button class="ios-app-tile tile-iel tile-bible" id="jwTileBible" type="button"><span class="ios-tile-icon">✝</span><strong>성경 읽기</strong><small>오늘의 ESV 말씀</small><b>열기　›</b></button>
       <button class="ios-app-tile tile-review" id="iosOpenReview" type="button" hidden aria-hidden="true" tabindex="-1"><span class="ios-tile-icon">✓</span><strong>복습·테스트</strong><small>단어 확인과 실력 점검</small><b>시작하기　›</b></button>
@@ -6790,7 +6790,18 @@ setTimeout(apply,1500);setTimeout(function(){apply();mount()},3000);
 #osOv .os-hub b{margin:0!important;font-size:15px!important;font-weight:700!important;line-height:1.15!important;display:block!important}
 #osOv .os-hub>*>:not(.hi):not(b){display:none!important}#osOv .os-hub b{white-space:nowrap!important}#osOv .os-hub small,#osOv .os-hub em,#osOv .os-hub i{font-size:11.5px!important;line-height:1.2!important;font-style:normal!important;opacity:.6}
 </style><script id="jw-os-hash">(function(){document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest('a[href*="onestory.html"]');if(!a)return;var h=a.getAttribute("href").replace(/[&?]t=\d+/,"");a.setAttribute("href",h+(h.indexOf("?")<0?"?":"&")+"t="+Date.now())},true);function f(){if(location.hash==="#os"){var b=document.getElementById("homeTabOs");if(b){b.click();try{history.replaceState(null,"",location.pathname+location.search)}catch(e){}}}}window.addEventListener("load",function(){setTimeout(f,600)});window.addEventListener("pageshow",function(e){if(e.persisted)setTimeout(f,100)})})();</script>
-</body></html>
+<style id="home-fit">
+html body #jwTileReadP:not(#x):not(#y),html body #jwTileWords:not(#x):not(#y),html body #jwTilePractice:not(#x):not(#y),html body #iosOpenPhoto:not(#x):not(#y){display:grid!important;grid-template-columns:40px minmax(0,1fr)!important;grid-template-rows:auto auto!important;column-gap:10px!important;row-gap:2px!important;align-items:center!important;align-content:center!important;height:auto!important;min-height:0!important;padding:10px 12px!important;border-radius:18px!important;text-align:left!important}
+html body .ios-app-tile:not(#x):not(#y) .ios-tile-icon{grid-row:1/3!important;width:40px!important;height:40px!important;margin:0!important;border-radius:12px!important;display:grid!important;place-items:center!important;font-size:15px!important}
+html body .ios-app-tile:not(#x):not(#y) strong{font-size:15px!important;line-height:1.2!important;margin:0!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+html body .ios-app-tile:not(#x):not(#y) small{font-size:11.5px!important;line-height:1.25!important;margin:0!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;display:block!important}
+html body .ios-app-tile:not(#x):not(#y) b{display:none!important}
+html body .ios-app-grid:not(#x),html body .ios-home-tiles:not(#x){gap:10px!important}
+html body #iosDayGrid:not(#x) button:not(#x):not(#y){height:32px!important;min-height:0!important;font-size:14px!important;aspect-ratio:auto!important}
+html body .ios-day-grid:not(#x){gap:6px!important}
+html body .ios-day-card:not(#x){padding:12px 14px!important}
+html body .ios-day-card:not(#x) .ios-day-start,html body .ios-day-card:not(#x)>button:last-child{height:46px!important;min-height:0!important}
+</style></body></html>
 
 <style id="v5-card-speed-cleanup">
 /* 카드 화면: 속도 조절은 하단 슬라이더 하나만 사용 */

@@ -88,6 +88,7 @@ function buildVoices(){var sig=synth?synth.getVoices().map(function(v){return v.
  h+='<optgroup label="원어민 (인터넷)"><option value="gt:ko">Google 원어민 · 여성</option></optgroup>';
  var seen={};DV=synth?synth.getVoices().filter(function(v){if(!/^ko/i.test(v.lang)||seen[v.name])return false;seen[v.name]=1;return true}):[];
  if(DV.length)h+='<optgroup label="이 기기 목소리">'+DV.map(function(v,i){return '<option value="dv:'+i+'">'+v.name+(/premium|enhanced|고품질|프리미엄|natural|neural/i.test(v.name)?' ★':'')+'</option>'}).join('')+'</optgroup>';
+ if(!G.vset&&DV.length){var bi=0,bs=-1;DV.forEach(function(v,i){var sc=(/premium|프리미엄/i.test(v.name)?3:/enhanced|고품질/i.test(v.name)?2:/yuna|유나/i.test(v.name)?1:0);if(sc>bs){bs=sc;bi=i}});if(/iPhone|iPad|Mac/.test(navigator.userAgent)&&!/Chrome|CriOS/.test(navigator.userAgent))G.v='dv:'+bi}
  $('voice').innerHTML=h;setTimeout(function(){try{vLabel()}catch(e){}},0);var ok=[].some.call($('voice').options,function(o){return o.value===G.v});if(!ok)G.v='gt:ko';$('voice').value=G.v}
 buildVoices();if(synth){synth.onvoiceschanged=buildVoices;setTimeout(buildVoices,800)}
 $('voice').addEventListener('focus',function(){vFocus=true});$('voice').addEventListener('blur',function(){vFocus=false});
@@ -99,7 +100,7 @@ $('voice').onchange=function(){vFocus=false;var v=this.value;
 
 function vName(v){var o=[].find.call($('voice').options,function(x){return x.value===v});return o?o.text:'Google 원어민 · 여성'}
 function vLabel(){$('vbn').textContent=vName(G.v)}
-function pickV(v){G.v=v;saveG();try{$('voice').value=v}catch(e){}vLabel();$('vs').hidden=true;st('목소리: '+vName(v));unlock();startAt(P.p)}
+function pickV(v){G.v=v;G.vset=1;saveG();try{$('voice').value=v}catch(e){}vLabel();$('vs').hidden=true;st('목소리: '+vName(v));unlock();startAt(P.p)}
 function openVs(){buildVoices();var h='<div class="gr"></div>',o=function(v,t,sub){return '<button type="button" class="it'+(G.v===v?' on':'')+'" data-v="'+v+'"><span>'+t+(sub?'<br><small>'+sub+'</small>':'')+'</span></button>'};
  h+='<h4>기본 · 바로 사용</h4>'+o('gt:ko','Google 원어민','여성 · 인터넷 연결 필요');
  if(DV.length){h+='<h4>이 아이폰 목소리 · 인터넷 없이</h4>';DV.forEach(function(v,i){h+=o('dv:'+i,v.name,/premium|enhanced|고품질|프리미엄/i.test(v.name)?'고품질':'')})}
@@ -148,10 +149,10 @@ function gmUrl(txt){var name=G.v.slice(3),k=name+'|'+txt;if(cache[k])return cach
   .then(function(r){if(!r.ok){delete cache[k];throw (r.status===429?'오늘 무료 사용량 초과':'오류 '+r.status)}return r.json()})
   .then(function(j){var d=j&&j.candidates&&j.candidates[0]&&j.candidates[0].content&&j.candidates[0].content.parts&&j.candidates[0].content.parts[0].inlineData;if(!d||!d.data){delete cache[k];throw '소리 없음'}return wav(d.data)});
  cache[k]=p;return p}
-var lastCancel=0;function halt(){playing=false;tok++;try{if(synth&&(synth.speaking||synth.pending||synth.paused)){synth.cancel();lastCancel=Date.now()}}catch(e){}try{au.pause()}catch(e){}ui()}
+var lastCancel=0;function halt(){playing=false;tok++;try{if(synth&&(synth.speaking||synth.pending||synth.paused)){synth.cancel();lastCancel=Date.now()-200}}catch(e){}try{au.pause()}catch(e){}ui()}
 function ui(){$('play').textContent=playing?'⏸':'▶';$('play').setAttribute('aria-label',playing?'멈춤':'듣기')}
 function st(t){$('st').textContent=t||''}
-var unlocked=false;function unlock(){if(unlocked)return;unlocked=true;try{au.src='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=';var p=au.play();if(p&&p.catch)p.catch(function(){})}catch(e){}}
+var unlocked=false;function unlock(){try{if(synth){var z=new SpeechSynthesisUtterance(' ');z.volume=0;z.lang='ko-KR';synth.speak(z)}}catch(e){}if(unlocked)return;unlocked=true;try{au.src='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=';var p=au.play();if(p&&p.catch)p.catch(function(){})}catch(e){}}
 function startAt(i){unlock();halt();speakFrom(i)}
 $('play').onclick=function(){if(playing){halt();st('멈췄어요 · 다시 누르면 이어서 들어요')}else startAt(P.p)};
 $('next').onclick=function(){var was=playing;halt();if(P.p<D.c[P.c].p.length-1){P.p++;saveP();mark(true);if(was)startAt(P.p)}else goCh(P.c+1,was)};
