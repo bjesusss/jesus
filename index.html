@@ -9533,6 +9533,29 @@ html[data-theme="dark"] #scanOv .sc-v span{background:#2b2b2e}
   finally{autoBusy=false;if(LIB.cur===d.id)renderAll()}}
  $('scWd').onclick=function(){var d=doc();if(!d){tst('먼저 사진을 찍어 주세요');return}if(!signedIn()){login();return}d.words={};d.wsel=false;d.idm=false;save();renderWords();autoRun(d)};
  setTimeout(function(){var d=doc();if(!ov.hidden&&d&&needAuto(d)&&signedIn())autoRun(d)},4000);
+ /* ===== v56: 단어장 리셋 · 위쪽 메뉴 한 줄로 접기 ===== */
+ (function(){
+  var head=ov.querySelector('.sc-head'),dc=ov.querySelector('.sc-doc'),tabs=ov.querySelector('.sc-tabs');
+  if(head&&dc){head.insertBefore(dc,head.querySelector('.sc-x'));ov.classList.add('sc56')}
+  var row=ov.querySelector('.sc-pane[data-p="wd"] .sc-row');
+  if(row&&!$('scWdReset')){var rb=document.createElement('button');rb.type='button';rb.className='sc-btn';rb.id='scWdReset';rb.textContent='🧹 단어장 리셋';row.appendChild(rb);
+   rb.addEventListener('click',function(){var W=scopeWords(),L=W.list,n=L.filter(function(w){return MK[w]}).length;
+    if(!L.length){tst('리셋할 단어가 없어요');return}
+    if(!confirm((W.all?'저장한 모든 본문':'이 본문')+' 단어 '+L.length+'개의 알아요·몰라요 표시('+n+'개)를 모두 지우고 처음부터 다시 외울까요?'))return;
+    L.forEach(function(w){delete MK[w]});saveMk();try{FL.list=[];FL.i=0}catch(_){}var f=$('scFlash');if(f){f.hidden=true;f.innerHTML=''}renderWords();tst('단어장을 리셋했어요 · '+L.length+'개 모두 미표시')})}
+  var last=0,hid=false;
+  ov.addEventListener('scroll',function(e){var t=e.target;if(!t||t.nodeType!==1||!ov.contains(t)||t.closest('#scSumBox textarea'))return;var y=t.scrollTop||0;
+   if(y>last+8&&y>60&&!hid){hid=true;ov.classList.add('sc-fold')}else if((y<last-8||y<20)&&hid){hid=false;ov.classList.remove('sc-fold')}last=y},true);
+  tabs&&tabs.addEventListener('click',function(){hid=false;last=0;ov.classList.remove('sc-fold')});
+  var st=document.createElement('style');st.id='jw-scan56-css';
+  st.textContent='#scanOv.sc56 .sc-head{display:flex;align-items:center;gap:8px;padding-top:6px!important;padding-bottom:4px!important;min-height:0!important}#scanOv.sc56 .sc-head h2{display:none!important}'
+  +'#scanOv.sc56 .sc-head .sc-doc{flex:1;min-width:0;display:flex;align-items:baseline;gap:6px;margin:0!important;padding:0!important;border:0!important;background:none!important}#scanOv.sc56 .sc-doc b{font-size:17px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}#scanOv.sc56 .sc-doc small{font-size:11px!important;white-space:nowrap;flex:none;opacity:.7}#scanOv.sc56 .sc-doc .sc-mini{flex:none;padding:4px 8px!important;font-size:12px!important;min-height:0!important}'
+  +'#scanOv.sc56 .sc-head .sc-x{width:36px!important;height:36px!important;min-width:36px;font-size:16px!important;flex:none}'
+  +'#scanOv.sc56 .sc-tabs{gap:6px!important;padding-top:4px!important;padding-bottom:6px!important}#scanOv.sc56 .sc-tabs button{padding:7px 4px!important;font-size:14px!important;min-height:0!important;border-radius:12px!important}'
+  +'#scanOv .sc-head,#scanOv .sc-tabs{transition:margin .2s,opacity .2s}#scanOv.sc-fold .sc-head{display:none!important}#scanOv.sc-fold .sc-auth{display:none!important}'
+  +'#scanOv #scWdReset{color:#b0473c}';
+  document.head.appendChild(st);
+ })();
  (function(){
   var QT='https://sum.su.or.kr:8888/bible/today',HN='https://hntd.schana.or.kr/',QA='https://apps.apple.com/KR/app/id821689528';
   var BK='창세기,출애굽기,레위기,민수기,신명기,여호수아,사사기,룻기,사무엘상,사무엘하,열왕기상,열왕기하,역대상,역대하,에스라,느헤미야,에스더,욥기,시편,잠언,전도서,아가,이사야,예레미야,예레미야애가,에스겔,다니엘,호세아,요엘,아모스,오바댜,요나,미가,나훔,하박국,스바냐,학개,스가랴,말라기,마태복음,마가복음,누가복음,요한복음,사도행전,로마서,고린도전서,고린도후서,갈라디아서,에베소서,빌립보서,골로새서,데살로니가전서,데살로니가후서,디모데전서,디모데후서,디도서,빌레몬서,히브리서,야고보서,베드로전서,베드로후서,요한일서,요한이서,요한삼서,유다서,요한계시록'.split(',');
