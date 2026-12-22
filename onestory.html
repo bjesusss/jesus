@@ -182,5 +182,7 @@ fetch('./onestory'+B+'.json',{cache:'no-cache'}).then(function(r){return r.json(
 })();
 </script>
 <script>(function(){var b=document.getElementById("back");function go(e){e.preventDefault();try{window.speechSynthesis&&speechSynthesis.cancel()}catch(x){}var r=document.referrer||"";if(r.indexOf(location.origin)===0&&history.length>1){history.back();setTimeout(function(){location.href="./index.html?t="+Date.now()+"#os"},600)}else location.href="./index.html?t="+Date.now()+"#os"}b.addEventListener("click",go);b.addEventListener("touchend",go,{passive:false})})();</script>
+<script>(function(){var x0=0,y0=0,t0=0;document.addEventListener('touchstart',function(e){if(e.touches.length!==1||e.target.closest('.player,#vs,.top'))return;x0=e.touches[0].clientX;y0=e.touches[0].clientY;t0=Date.now()},{passive:true});
+document.addEventListener('touchend',function(e){if(!t0)return;var t=e.changedTouches[0],dx=t.clientX-x0,dy=t.clientY-y0,dt=Date.now()-t0;t0=0;if(dt>700||Math.abs(dx)<70||Math.abs(dy)>Math.abs(dx)*0.6)return;if(typeof goCh!=='function'||!D)return;var n=P.c+(dx<0?1:-1);if(n<0||n>=D.c.length)return;var m=document.getElementById('m');m.style.transition='none';m.style.transform='translateX('+(dx<0?40:-40)+'px)';m.style.opacity='.4';goCh(n,playing);requestAnimationFrame(function(){m.style.transition='transform .22s ease,opacity .22s ease';m.style.transform='none';m.style.opacity='1'})},{passive:true});})();</script>
 </body>
 </html>
