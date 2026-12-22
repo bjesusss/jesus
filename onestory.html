@@ -49,7 +49,7 @@ main{padding-bottom:140px}
   <div class="row"><a class="ib" href="./">‹ 앱</a><b id="bt">원스토리 성경이야기</b>
     <div class="fsb" aria-label="글자 크기"><button id="fm" aria-label="글자 작게">−</button><span>가<i id="fv">19</i></span><button id="fp" aria-label="글자 크게">+</button></div>
     <button class="ib" id="full" aria-label="전체화면">⛶</button><a class="ib" id="pdf" href="#" target="_blank" rel="noopener">PDF</a></div>
-  <div class="r2"><select class="ch" id="ch" aria-label="장 선택"></select><button class="ib" id="lh" aria-label="줄 간격">줄</button><span class="pg" id="pg"></span></div>
+  <div class="r2"><select class="ch" id="ch" aria-label="장 선택"></select><button class="ib" id="lh" aria-label="줄 간격">줄</button><button class="ib" id="th" aria-label="밤낮 전환">🌙</button><span class="pg" id="pg"></span></div>
   <div class="bar"><i id="bar"></i></div>
 </div>
 <main id="m"><div class="load">책을 불러오는 중…</div></main>
@@ -61,17 +61,20 @@ main{padding-bottom:140px}
 <script>
 (function(){
 var $=function(i){return document.getElementById(i)};
-try{if(localStorage.getItem('ielts-study-theme')==='dark')document.documentElement.setAttribute('data-theme','dark')}catch(e){}
+
 var q=new URLSearchParams(location.search),B=Math.max(1,Math.min(5,parseInt(q.get('b')||'1',10)||1));
 var K='jw.os.'+B,P={c:0,p:0};try{P=JSON.parse(localStorage.getItem(K)||'null')||P}catch(e){}
 var G={};try{G=JSON.parse(localStorage.getItem('jw.os.g')||'{}')}catch(e){}
 G.rate=G.rate||1;G.fs=G.fs||19;G.lh=G.lh||1.75;if(!G.v||G.v.indexOf(':')<0)G.v='gt:ko';
+function applyTheme(){var d=G.th?G.th==='dark':(function(){try{return localStorage.getItem('ielts-study-theme')==='dark'}catch(e){return false}})();if(d)document.documentElement.setAttribute('data-theme','dark');else document.documentElement.removeAttribute('data-theme');var b=document.getElementById('th');if(b)b.textContent=d?'☀️':'🌙';var m=document.querySelector('meta[name=theme-color]');if(m)m.content=d?'#141416':'#f6f5f0'}
+applyTheme();
 function saveG(){try{localStorage.setItem('jw.os.g',JSON.stringify(G))}catch(e){}}
 function saveP(){try{localStorage.setItem(K,JSON.stringify(P))}catch(e){}}
 function applyType(){document.documentElement.style.setProperty('--fs',G.fs+'px');document.documentElement.style.setProperty('--lh',G.lh);$('fv').textContent=G.fs}
 applyType();
 $('fm').onclick=function(){G.fs=Math.max(14,G.fs-1);applyType();saveG()};
 $('fp').onclick=function(){G.fs=Math.min(30,G.fs+1);applyType();saveG()};
+$('th').onclick=function(){G.th=document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark';applyTheme();saveG()};
 $('lh').onclick=function(){var L=[1.55,1.75,1.95],i=L.indexOf(G.lh);G.lh=L[(i+1)%L.length];applyType();saveG()};
 $('pdf').href='./onestory'+B+'.pdf';
 var KEY='';try{KEY=localStorage.getItem('jw.gemini.key')||''}catch(e){}
