@@ -254,6 +254,7 @@ body.eb.pgm main#m{padding-top:14px!important}
 .eb-sw::after{content:"";position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:.2s}
 .eb-sw.on{background:#34c759}.eb-sw.on::after{left:23px}
 .eb-cols{display:grid;grid-template-columns:repeat(4,52px);gap:10px}.eb-cols button{height:40px;border-radius:10px;border:1px solid #bbb}.eb-cols button.on{outline:3px solid #4aa8e0;outline-offset:1px}
+.eb-lh{display:flex;flex-direction:column;align-items:center;gap:4px;height:auto!important;min-width:58px!important;padding:8px 6px!important;font-size:13px!important}.eb-lh i{display:block;width:26px;height:14px;background:repeating-linear-gradient(var(--ink) 0 2px,transparent 2px calc(2px + var(--g)));opacity:.75}.eb-lh.on{background:var(--ink)!important;color:var(--bg)!important;border-color:var(--ink)!important}.eb-lh.on i{background:repeating-linear-gradient(var(--bg) 0 2px,transparent 2px calc(2px + var(--g)))}
 .eb-reset{display:block;margin:8px 0 6px auto;border:0;background:none;color:var(--mut);text-decoration:underline;font-size:14px}
 </style>
 <script>(function(){
@@ -303,13 +304,14 @@ $('ebSearch').onclick=function(){sheet('검색','<div class="eb-sr"><form id="eb
 function swRow(lb,on,id){return '<div class="eb-sit"><span>'+lb+'</span><button type="button" class="eb-sw'+(on?' on':'')+'" id="'+id+'" role="switch"></button></div>'}
 $('ebSet').onclick=function(){var h='<div class="eb-set"><button type="button" class="eb-reset" id="ebRs">↻ 설정 초기화</button>'
  +'<div class="eb-sit"><span>글자 크기</span><div class="ctl"><button type="button" id="ebFm">가−</button><b id="ebFv">'+($('fv')?$('fv').textContent:'')+'</b><button type="button" id="ebFp">가+</button></div></div>'
- +'<div class="eb-sit"><span>줄 간격</span><div class="ctl"><button type="button" id="ebLh">바꾸기</button></div></div>'
+ +'<div class="eb-sit"><span>줄 간격</span><div class="ctl" id="ebLhs">'+[['1.55','좁게'],['1.75','보통'],['1.95','넓게']].map(function(o){return '<button type="button" data-lh="'+o[0]+'" class="eb-lh"><i style="--g:'+(o[0]==='1.55'?3:o[0]==='1.75'?5:7)+'px"></i>'+o[1]+'</button>'}).join('')+'</div></div>'
  +swRow('스크롤 뷰',!(window.OSPG&&OSPG.on()),'ebSc')+swRow('좌우 터치로 넘기기',!!S.touch,'ebTo')+swRow('전체화면 (메뉴 숨기기)',b.classList.contains('ebh'),'ebFu')
  +'<div class="eb-sit" style="align-items:flex-start;padding-top:16px"><span>배경 컬러</span><div class="eb-cols">'+COLS.map(function(c,i){return '<button type="button" data-bg="'+i+'" style="background:'+c[0]+'"'+(S.bg===i?' class="on"':'')+'></button>'}).join('')+'</div></div>'
  +'<div class="eb-sit"><span>PDF로 보기</span><div class="ctl"><button type="button" id="ebPdf">열기</button></div></div></div>';
  sheet('설정',h);
  $('ebFm').onclick=function(){$('fm').click();$('ebFv').textContent=$('fv').textContent};$('ebFp').onclick=function(){$('fp').click();$('ebFv').textContent=$('fv').textContent};
- $('ebLh').onclick=function(){$('lh').click()};
+ function lhMark(){var c=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--lh'))||1.75;[].forEach.call(document.querySelectorAll('.eb-lh'),function(x){x.classList.toggle('on',Math.abs(+x.dataset.lh-c)<0.01)})}lhMark();
+ [].forEach.call(document.querySelectorAll('.eb-lh'),function(x){x.onclick=function(){for(var k=0;k<3;k++){var c=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--lh'))||0;if(Math.abs(c-(+x.dataset.lh))<0.01)break;$('lh').click()}lhMark();if(window.OSPG)setTimeout(function(){try{OSPG.lay()}catch(e){}},50)}});
  $('ebSc').onclick=function(){$('pgm').click();this.classList.toggle('on',!OSPG.on())};
  $('ebTo').onclick=function(){S.touch=S.touch?0:1;sv();this.classList.toggle('on',!!S.touch)};
  $('ebFu').onclick=function(){b.classList.toggle('ebh');this.classList.toggle('on',b.classList.contains('ebh'))};
