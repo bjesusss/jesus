@@ -81,13 +81,19 @@ var KEY='';try{KEY=localStorage.getItem('jw.gemini.key')||''}catch(e){}
 var D=null,playing=false,queue=[],qi=0,tok=0,synth=window.speechSynthesis,au=$('au'),cache={};
 var GM=[['Charon','남성 · 차분한 낭독'],['Orus','남성 · 단단한'],['Fenrir','남성 · 생기 있는'],['Puck','남성 · 밝은'],['Kore','여성 · 또렷한'],['Aoede','여성 · 부드러운'],['Leda','여성 · 젊은']];
 var DV=[];
-function buildVoices(){var h='<optgroup label="AI 프리미엄 원어민 (Gemini)">'+GM.map(function(g){return '<option value="gm:'+g[0]+'">'+g[0]+' · '+g[1]+'</option>'}).join('')+'</optgroup>';
+var lastSig='',vFocus=false;
+function buildVoices(){var sig=synth?synth.getVoices().map(function(v){return v.name}).join('|'):'';if(vFocus||(sig===lastSig&&$('voice').options.length))return;lastSig=sig;var h='<optgroup label="AI 프리미엄 원어민 (Gemini)'+(KEY?'':' · 키 입력')+'">'+GM.map(function(g){return '<option value="gm:'+g[0]+'">'+g[0]+' · '+g[1]+'</option>'}).join('')+'</optgroup>';
  h+='<optgroup label="원어민 (인터넷)"><option value="gt:ko">Google 원어민 · 여성</option></optgroup>';
  var seen={};DV=synth?synth.getVoices().filter(function(v){if(!/^ko/i.test(v.lang)||seen[v.name])return false;seen[v.name]=1;return true}):[];
  if(DV.length)h+='<optgroup label="이 기기 목소리">'+DV.map(function(v,i){return '<option value="dv:'+i+'">'+v.name+(/premium|enhanced|고품질|프리미엄|natural|neural/i.test(v.name)?' ★':'')+'</option>'}).join('')+'</optgroup>';
  $('voice').innerHTML=h;var ok=[].some.call($('voice').options,function(o){return o.value===G.v});if(!ok)G.v='gt:ko';$('voice').value=G.v}
 buildVoices();if(synth){synth.onvoiceschanged=buildVoices;setTimeout(buildVoices,800)}
-$('voice').onchange=function(){G.v=this.value;saveG();if(G.v.indexOf('gm:')===0&&!KEY)st('AI 프리미엄은 앱 설정의 Gemini 키가 있어야 해요. 지금은 Google 원어민으로 읽어요');if(playing){var i=P.p;halt();speakFrom(i)}};
+$('voice').addEventListener('focus',function(){vFocus=true});$('voice').addEventListener('blur',function(){vFocus=false});
+$('voice').onchange=function(){vFocus=false;var v=this.value;
+ if(v.indexOf('gm:')===0&&!KEY){var k=(prompt('AI 프리미엄 목소리는 Gemini API 키가 필요해요(무료).\naistudio.google.com 에서 받은 키를 붙여넣어 주세요.')||'').trim();
+  if(k.length>20){KEY=k;try{localStorage.setItem('jw.gemini.key',k)}catch(e){}st('키 저장 완료 · '+v.slice(3)+' 목소리로 읽어요')}else{this.value=G.v;st('키가 없어 이전 목소리를 그대로 써요');return}}
+ G.v=v;saveG();var o=this.options[this.selectedIndex];st('목소리: '+(o?o.text:v));
+ if(playing){var i=P.p;halt();setTimeout(function(){startAt(i)},120)}else st('목소리: '+(o?o.text:v)+' · ▶를 누르면 이 목소리로 읽어요')};
 var RATES=[0.8,0.9,1,1.1,1.25,1.5];function rl(r){return (r%1?r:r.toFixed(1))+'x'}$('spd').textContent=rl(G.rate);
 $('spd').onclick=function(){var i=RATES.indexOf(G.rate);G.rate=RATES[(i+1)%RATES.length];this.textContent=rl(G.rate);saveG();au.playbackRate=G.rate;if(playing&&eng()==='dv'){var k=P.p;halt();setTimeout(function(){speakFrom(k)},150)}};
 function esc(s){return String(s).replace(/[&<>]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;'}[c]})}
@@ -136,7 +142,7 @@ $('prev').onclick=function(){var was=playing;halt();if(P.p>0){P.p--;saveP();mark
 $('m').addEventListener('click',function(e){var b=document.body;if(b.classList.contains('full')||b.classList.contains('hid')){b.classList.remove('full');G.full=0;saveG();setHid(false);return}var p=e.target.closest('p.pa');if(!p)return;startAt(+p.dataset.i)});
 $('ch').onchange=function(){goCh(+this.value,playing)};
 var ly=0,hid=false;function setHid(h){if(h===hid)return;hid=h;document.body.classList.toggle('hid',h)}
-addEventListener('scroll',function(){var y=scrollY;if(y>ly+6&&y>80)setHid(true);else if(y<ly-6||y<40)setHid(false);ly=y},{passive:true});
+addEventListener('scroll',function(){if(vFocus)return;var y=scrollY;if(y>ly+6&&y>80)setHid(true);else if(y<ly-6||y<40)setHid(false);ly=y},{passive:true});
 $('full').onclick=function(){document.body.classList.add('full');G.full=1;saveG()};if(G.full)document.body.classList.add('full');
 
 document.addEventListener('visibilitychange',function(){if(document.hidden)saveP()});
