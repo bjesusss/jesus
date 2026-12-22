@@ -1,6 +1,9 @@
 /* Supertonic 3 (MIT sample code, OpenRAIL-M weights, Supertone Inc.) adapted for Jesus Way Maker */
 (function(){
 const ort=window.ort;
+const CN='jw-supertonic-3';
+async function cget(url,type){try{if(window.caches){const c=await caches.open(CN);let r=await c.match(url);if(!r){const n=await fetch(url);if(!n.ok)throw new Error('download '+n.status);await c.put(url,n.clone());r=n}return type==='json'?r.json():new Uint8Array(await r.arrayBuffer())}}catch(e){if(String(e).indexOf('download')>=0)throw e}const n=await fetch(url);if(!n.ok)throw new Error('download '+n.status);return type==='json'?n.json():new Uint8Array(await n.arrayBuffer())}
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 
 // Available languages for multilingual TTS
 const AVAILABLE_LANGS = ['en', 'ko', 'ja', 'ar', 'bg', 'cs', 'da', 'de', 'el', 'es', 'et', 'fi', 'fr', 'hi', 'hr', 'hu', 'id', 'it', 'lt', 'lv', 'nl', 'pl', 'pt', 'ro', 'ru', 'sk', 'sl', 'sv', 'tr', 'uk', 'vi', 'na'];
@@ -363,8 +366,7 @@ async function loadVoiceStyle(voiceStylePaths, verbose = false) {
     const bsz = voiceStylePaths.length;
     
     // Read first file to get dimensions
-    const firstResponse = await fetch(voiceStylePaths[0]);
-    const firstStyle = await firstResponse.json();
+    const firstStyle = await cget(voiceStylePaths[0],'json');
     
     const ttlDims = firstStyle.style_ttl.dims;
     const dpDims = firstStyle.style_dp.dims;
@@ -382,8 +384,7 @@ async function loadVoiceStyle(voiceStylePaths, verbose = false) {
     
     // Fill in the data
     for (let i = 0; i < bsz; i++) {
-        const response = await fetch(voiceStylePaths[i]);
-        const voiceStyle = await response.json();
+        const voiceStyle = i===0?firstStyle:await cget(voiceStylePaths[i],'json');
         
         // Flatten TTL data
         const ttlData = voiceStyle.style_ttl.data.flat(Infinity);
@@ -413,8 +414,7 @@ async function loadVoiceStyle(voiceStylePaths, verbose = false) {
  * Load configuration from JSON
  */
 async function loadCfgs(onnxDir) {
-    const response = await fetch(`${onnxDir}/tts.json`);
-    const cfgs = await response.json();
+    const cfgs = await cget(`${onnxDir}/tts.json`,'json');
     return cfgs;
 }
 
@@ -422,8 +422,7 @@ async function loadCfgs(onnxDir) {
  * Load text processor
  */
 async function loadTextProcessor(onnxDir) {
-    const response = await fetch(`${onnxDir}/unicode_indexer.json`);
-    const indexer = await response.json();
+    const indexer = await cget(`${onnxDir}/unicode_indexer.json`,'json');
     return new UnicodeProcessor(indexer);
 }
 
@@ -431,7 +430,7 @@ async function loadTextProcessor(onnxDir) {
  * Load ONNX model
  */
 async function loadOnnx(onnxPath, options) {
-    const session = await ort.InferenceSession.create(onnxPath, options);
+    const session = await ort.InferenceSession.create(await cget(onnxPath,'bin'), options);
     return session;
 }
 
@@ -564,7 +563,7 @@ function writeWavFile(audioData, sampleRate) {
 
 var REPOS=['https://huggingface.co/Supertone/supertonic-3/resolve/main','https://huggingface.co/supertone-oss-archive/supertonic-3/resolve/main'];
 var tts=null,loading=null,styles={},base=null;
-async function pickBase(){for(var i=0;i<REPOS.length;i++){try{var r=await fetch(REPOS[i]+'/onnx/tts.json');if(r.ok)return REPOS[i]}catch(e){}}throw new Error('모델 서버에 연결할 수 없어요')}
+async function pickBase(){try{var c=await caches.open(CN);for(var k=0;k<REPOS.length;k++){if(await c.match(REPOS[k]+'/onnx/tts.json'))return REPOS[k]}}catch(e){}for(var i=0;i<REPOS.length;i++){try{var r=await fetch(REPOS[i]+'/onnx/tts.json');if(r.ok)return REPOS[i]}catch(e){}}throw new Error('모델 서버에 연결할 수 없어요')}
 async function load(prog){if(tts)return tts;if(loading)return loading;loading=(async function(){
   base=await pickBase();ort.env.wasm.wasmPaths='https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/';ort.env.wasm.numThreads=1;
   var opts={executionProviders:['wasm'],graphOptimizationLevel:'all'};
