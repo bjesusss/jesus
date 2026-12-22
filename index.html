@@ -9058,7 +9058,7 @@ html[data-theme="dark"] #scanOv .sc-v span{background:#2b2b2e}
  +'<div class="sc-msg" id="scMsg">영어 본문 페이지를 찍으면 글자를 읽어 와서 제목·날짜별로 저장해요. 문장을 누르면 그 문장만 읽어 줘요.</div>'
  +'<img class="sc-thumb" id="scThumb" alt="" hidden>'
  +'<div class="sc-chk">읽기 속도 <button type="button" class="sc-spd" id="scSpd">1.0x</button><small style="color:var(--muted,#645b4f)">누를 때마다 0.8→1→1.2→1.5→2→2.5→3배</small></div>'
- +'<label class="sc-chk">원어민 목소리 <select id="scVoice"><option value="o:nova">미국 여성 · 아주 자연스러움 (nova)</option><option value="o:shimmer">미국 여성 2 (shimmer)</option><option value="o:echo">미국 남성 (echo)</option><option value="o:onyx">미국 남성 · 낮은 목소리 (onyx)</option><option value="o:fable">영국식 (fable)</option><option value="Joanna">미국 여성 (Joanna)</option><option value="Matthew">미국 남성 (Matthew)</option><option value="Amy">영국 여성 (Amy)</option><option value="Brian">영국 남성 (Brian)</option><option value="system">기기 기본 음성 (로그인 없이)</option></select></label>'
+ +'<label class="sc-chk" hidden>원어민 목소리 <select id="scVoice"><option value="o:nova">미국 여성 · 아주 자연스러움 (nova)</option><option value="o:shimmer">미국 여성 2 (shimmer)</option><option value="o:echo">미국 남성 (echo)</option><option value="o:onyx">미국 남성 · 낮은 목소리 (onyx)</option><option value="o:fable">영국식 (fable)</option><option value="Joanna">미국 여성 (Joanna)</option><option value="Matthew">미국 남성 (Matthew)</option><option value="Amy">영국 여성 (Amy)</option><option value="Brian">영국 남성 (Brian)</option><option value="system">기기 기본 음성 (로그인 없이)</option></select></label>'
  +'<label class="sc-chk">읽기 방식 <select id="scKo"><option value="0">영어만</option><option value="1">영어 → 문장 해석</option><option value="2">직독직해 (덩어리마다 영어 → 뜻)</option></select></label>'
  +'<details id="scEdit"><summary>✎ 본문 글자 고치기 · 붙여 넣기</summary><textarea id="scText" placeholder="영어 본문을 붙여 넣거나 잘못 읽힌 글자를 고치세요."></textarea><div class="sc-row"><button type="button" class="sc-btn" id="scApply">고친 글자 저장</button><button type="button" class="sc-btn" id="scNewPaste">＋ 새 본문으로 저장</button></div></details>'
  +'<button type="button" class="sc-btn sc-vcgo" id="scVcGo">🎙 이 본문으로 낭독 연습하기</button>'
@@ -9098,18 +9098,48 @@ html[data-theme="dark"] #scanOv .sc-v span{background:#2b2b2e}
 
  /* ---------- AI 연결 (Puter) ---------- */
  function hasP(){return typeof puter!=='undefined'&&puter&&puter.ai}
- function signedIn(){try{return !!(hasP()&&puter.auth&&puter.auth.isSignedIn&&puter.auth.isSignedIn())}catch(_){return false}}
- function updAuth(){var a=$('scAuth');if(!hasP()){a.hidden=false;$('scAuthTxt').textContent='AI 분석·원어민 음성 엔진을 불러오지 못했어요. 인터넷을 확인하고 앱을 다시 열어 주세요.';$('scLogin').hidden=true;return}
-  $('scLogin').hidden=false;if(signedIn()){a.hidden=true}else{a.hidden=false;$('scAuthTxt').textContent='무료 Puter 로그인을 한 번만 하면, 사진만 찍어도 본문 정리·구문 분석·직독직해·IELTS 단어 정리·원어민 음성이 자동으로 돼요.'}}
- async function login(){if(!hasP()||!puter.auth||!puter.auth.signIn){updAuth();return false}try{await puter.auth.signIn()}catch(_){}updAuth();if(signedIn()){tst('로그인됐어요. 본문을 자동으로 정리할게요');setTimeout(function(){autoRun(doc())},50);return true}return false}
+ function signedIn(){return !!(gkey()||gqkey())}
+ function updAuth(){var a=$('scAuth'),b=$('scLogin');b.hidden=false;b.textContent=gkey()?'키 바꾸기':'API 키 넣기';if(gkey()){a.hidden=true}else{a.hidden=false;$('scAuthTxt').innerHTML='구글 Gemini <b>무료</b> API 키를 한 번만 넣으면, 사진만 찍어도 본문 정리·구문 분석·직독직해·IELTS 단어 정리가 자동으로 돼요. 키 받기: <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> → 구글 로그인 → Create API key → 복사'}}
+/*OLD function updAuth(){var a=$('scAuth');if(!hasP()){a.hidden=false;$('scAuthTxt').textContent='AI 분석·원어민 음성 엔진을 불러오지 못했어요. 인터넷을 확인하고 앱을 다시 열어 주세요.';$('scLogin').hidden=true;return}
+  $('scLogin').hidden=false;if(signedIn()){a.hidden=true}else{a.hidden=false;$('scAuthTxt').textContent='무료 Puter 로그인을 한 번만 하면, 사진만 찍어도 본문 정리·구문 분석·직독직해·IELTS 단어 정리·원어민 음성이 자동으로 돼요.'}}*/
+ function gkey(){try{return localStorage.getItem('jw.gemini.key')||''}catch(_){return ''}}
+ function gqkey(){try{return localStorage.getItem('jw.groq.key')||''}catch(_){return ''}}
+ async function login(){var k=prompt('구글 AI Studio에서 받은 Gemini API 키를 붙여 넣으세요 (AIza로 시작해요)',gkey()||'');if(k===null)return !!gkey();k=k.trim();if(k){try{localStorage.setItem('jw.gemini.key',k)}catch(_){}var q=prompt('(선택) Groq 무료 API 키도 넣으면 Gemini 하루 사용량이 다 찼을 때 대신 분석해요. 없으면 취소를 누르세요. 키 받기: console.groq.com/keys',gqkey()||'');if(q!==null){q=q.trim();try{q?localStorage.setItem('jw.groq.key',q):localStorage.removeItem('jw.groq.key')}catch(_){}}}updAuth();if(gkey()){tst('키를 저장했어요. 본문을 자동으로 정리할게요');setTimeout(function(){autoRun(doc())},50);return true}return false}
+ var GM=['gemini-flash-latest','gemini-flash-lite-latest','gemini-3.8-flash','gemini-3.6-flash','gemini-3.5-flash-lite','gemini-2.5-flash'],gLast=0;
+ function zz(ms){return new Promise(function(r){setTimeout(r,ms)})}
+ async function gask(prompt,img){var key=gkey();if(!key){if(!img&&gqkey())return groqAsk(prompt);throw new Error('위의 "API 키 넣기"를 먼저 눌러 주세요.')}
+  var parts=[{text:prompt}];if(img){var mm=String(img).match(/^data:([^;]+);base64,(.*)$/);if(mm)parts.push({inline_data:{mime_type:mm[1],data:mm[2]}})}
+  var body=JSON.stringify({contents:[{role:'user',parts:parts}],generationConfig:{responseMimeType:'application/json',temperature:0.2}});
+  var good=lsg('jw.gm.model',null),order=good?[good].concat(GM.filter(function(x){return x!==good})):GM.slice(),errs=[];
+  for(var i=0;i<order.length;i++){var m=order[i];
+   for(var t=0;t<4;t++){var wait=gLast+4500-Date.now();if(wait>0)await zz(wait);gLast=Date.now();
+    var r,txt='';
+    try{r=await Promise.race([fetch('https://generativelanguage.googleapis.com/v1beta/models/'+m+':generateContent?key='+encodeURIComponent(key),{method:'POST',headers:{'Content-Type':'application/json'},body:body}),zz(120000).then(function(){throw new Error('응답이 너무 오래 걸려요 (시간 초과)')})]);txt=await r.text()}catch(e){errs.push(m+': '+emsg(e));break}
+    if(r.status===429){errs.push(m+': 잠깐 사용량 초과');await zz(15000*(t+1));continue}
+    if(r.status===403||(r.status===400&&/api[ _]?key/i.test(txt)))throw new Error('API 키가 맞지 않아요. 위의 "키 바꾸기"로 다시 넣어 주세요.');
+    if(r.status===404||(r.status===400&&/model/i.test(txt))){errs.push(m+': 모델 없음');break}
+    if(!r.ok){errs.push(m+': 오류 '+r.status);if(r.status>=500){await zz(3000);continue}break}
+    try{var j=JSON.parse(txt),ps=(((j.candidates||[])[0]||{}).content||{}).parts||[];var res=parseJSON(ps.map(function(p){return p.text||''}).join(''));if(good!==m)lss('jw.gm.model',m);return res}catch(e){errs.push(m+': 응답 형식 오류');if(t>=1)break}}}
+  if(!img&&gqkey()){try{return await groqAsk(prompt)}catch(e){errs.push('Groq: '+emsg(e))}}
+  throw new Error('분석하지 못했어요 ('+(errs.slice(-2).join(' / ')||'알 수 없는 오류').slice(0,160)+')')}
+ var GQ=['openai/gpt-oss-120b','llama-3.3-70b-versatile'];
+ async function groqAsk(prompt){var errs=[];
+  for(var i=0;i<GQ.length;i++){for(var t=0;t<3;t++){var r,txt='';
+   try{r=await fetch('https://api.groq.com/openai/v1/chat/completions',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+gqkey()},body:JSON.stringify({model:GQ[i],messages:[{role:'user',content:prompt}],response_format:{type:'json_object'},temperature:0.2})});txt=await r.text()}catch(e){errs.push(emsg(e));break}
+   if(r.status===429){await zz(10000*(t+1));continue}
+   if(r.status===401)throw new Error('Groq 키가 맞지 않아요');
+   if(!r.ok){errs.push(GQ[i]+' '+r.status);break}
+   try{var j=JSON.parse(txt);return parseJSON(j.choices[0].message.content)}catch(e){errs.push('형식 오류');break}}}
+  throw new Error(errs.slice(-1)[0]||'Groq 오류')}
+/*OLD async function login(){if(!hasP()||!puter.auth||!puter.auth.signIn){updAuth();return false}try{await puter.auth.signIn()}catch(_){}updAuth();if(signedIn()){tst('로그인됐어요. 본문을 자동으로 정리할게요');setTimeout(function(){autoRun(doc())},50);return true}return false}*/
  $('scLogin').onclick=login;
  var MODELS=['claude-sonnet-5','claude-sonnet-4-6','gpt-5.5',''];
  function txtOf(r){if(r==null)return'';if(typeof r==='string')return r;var c=r.message&&r.message.content;if(typeof c==='string')return c;if(Array.isArray(c))return c.map(function(x){return x&&(x.text||'')}).join('');if(r.text)return String(r.text);try{return String(r)}catch(_){return''}}
  function emsg(e){return String(e&&(e.message||(e.error&&(e.error.message||e.error))||e.code)||e||'')}
  function parseJSON(t){t=String(t||'').replace(/```(?:json)?/gi,'');var a=t.indexOf('{'),b=t.lastIndexOf('}');if(a<0||b<a)throw new Error('응답 형식 오류');var j=t.slice(a,b+1);try{return JSON.parse(j)}catch(_){return JSON.parse(j.replace(/,\s*([}\]])/g,'$1').split('').map(function(c){return c.charCodeAt(0)<32?' ':c}).join(''))}}
  async function ask(prompt){
-  if(!hasP()||!puter.ai.chat)throw new Error('AI 엔진(Puter)을 불러오지 못했어요. 인터넷을 확인하고 앱을 다시 열어 주세요.');
-  if(!signedIn()){var ok=await login();if(!ok)throw new Error('위의 "무료 로그인"을 먼저 눌러 주세요.')}
+  return gask(prompt,arguments[1]);
+  /* gemini */
   var good=lsg('jw.scan.model',null),order=MODELS.slice();if(good!=null){order=[good].concat(MODELS.filter(function(m){return m!==good}))}
   var errs=[];
   for(var i=0;i<order.length;i++){var m=order[i];
@@ -9155,7 +9185,7 @@ html[data-theme="dark"] #scanOv .sc-v span{background:#2b2b2e}
  var SIL='data:audio/mp4;base64,AAAAHGZ0eXBNNEEgAAAAAE00QSBpc29tbXA0MgAAAAhmcmVlAAAAAG1kYXQ=';
  function unlock(){if(AU.__u)return;AU.__u=1;try{AU.src=SIL;var p=AU.play();if(p&&p.catch)p.catch(function(){})}catch(_){}}
  ov.addEventListener('touchend',unlock,true);ov.addEventListener('click',unlock,true);
- function useNat(){return voice!=='system'&&ttsBad<3&&signedIn()&&puter.ai&&puter.ai.txt2speech}
+ function useNat(){return false}
  function tts(t,lang){var key=(lang==='ko'?'Seoyeon':voice)+'|'+t;if(TTSC[key])return TTSC[key];
   var opt=lang==='ko'?{voice:'Seoyeon',engine:'neural',language:'ko-KR'}:(/^o:/.test(voice)?{provider:'openai',model:'gpt-4o-mini-tts',voice:voice.slice(2),instructions:'Read clearly and naturally like a native English teacher reading a passage aloud.'}:{voice:voice,engine:'neural',language:VOICES[voice]});
   var call=function(o){return Promise.resolve().then(function(){return puter.ai.txt2speech(String(t).slice(0,2900),o)})};
@@ -9247,7 +9277,7 @@ html[data-theme="dark"] #scanOv .sc-v span{background:#2b2b2e}
   try{
    if(!d.clean){stat('AI가 본문의 깨진 글자·머리말을 정리하는 중…');try{var j=await ask(CLEANP+String(d.text).slice(0,6000));if(j&&j.text&&/[A-Za-z]{3}/.test(j.text)){d.text=cleanText(j.text);d.ana={};if(j.title&&d.autoT!==false){d.title=j.title;d.autoT=false}}}catch(_){}d.clean=true;save();if(LIB.cur===d.id)renderAll()}
    var S=splitSent(d.text),todo=S.filter(function(s){return !d.ana[s]||d.ana[s].err});
-   for(var b=0;b<todo.length;b+=4){stat('구문 분석·직독직해 하는 중… '+b+'/'+todo.length+' (문장이 많으면 1~2분 걸려요)');await anaPart(d,todo.slice(b,b+4));if(LIB.cur===d.id){renderSens();if(tab==='ana')renderAna()}}
+   for(var b=0;b<todo.length;b+=6){stat('구문 분석·직독직해 하는 중… '+b+'/'+todo.length+' (문장이 많으면 1~2분 걸려요)');await anaPart(d,todo.slice(b,b+6));if(LIB.cur===d.id){renderSens();if(tab==='ana')renderAna()}}
    if(!d.wsel){stat('IELTS 6.0 이상 단어만 골라 정리하는 중…');await fillWords(d)}
    stat('정리 끝! 본문·읽기에서 해석과 직독직해, 구문 분석 탭에서 과외식 설명, 단어장에서 IELTS 6.0+ 단어를 보세요.')}
   catch(e){stat('멈췄어요: '+emsg(e)+' — 🔍 다시 분석을 누르면 이어서 해요.',true)}
@@ -9287,7 +9317,7 @@ html[data-theme="dark"] #scanOv .sc-v span{background:#2b2b2e}
   var cu=0,ck=0,cn=0;L.forEach(function(w){var m=MK[w];if(m==='u')cu++;else if(m==='k')ck++;else cn++});
   var F=[['all','전체 '+L.length],['u','암기할 '+cu],['none','미표시 '+cn],['k','암기완료 '+ck]];
   $('scChips').innerHTML=F.map(function(f){return '<button type="button" data-f="'+f[0]+'" class="'+(WS.f===f[0]?'on':'')+'">'+f[1]+'</button>'}).join('');
-  if(!L.length){var dd=doc();$('scWdList').innerHTML='<div class="sc-empty">'+(!dd?'먼저 본문·읽기 탭에서 사진을 찍어 주세요.':(dd.wsel?'이 본문에는 IELTS 6.0 이상 단어가 없어요.':(signedIn()?'AI가 IELTS 6.0 이상 단어만 골라 정리하는 중이에요…':'위의 무료 로그인을 하면 IELTS 6.0 이상 단어만 골라 정리해 줘요.')))+'</div>';return}
+  if(!L.length){var dd=doc();$('scWdList').innerHTML='<div class="sc-empty">'+(!dd?'먼저 본문·읽기 탭에서 사진을 찍어 주세요.':(dd.wsel?'이 본문에는 IELTS 6.0 이상 단어가 없어요.':(signedIn()?'AI가 IELTS 6.0 이상 단어만 골라 정리하는 중이에요…':'위의 API 키 넣기를 하면 IELTS 6.0 이상 단어만 골라 정리해 줘요.')))+'</div>';return}
   var sel=L.filter(function(w){var m=MK[w];return WS.f==='all'||(WS.f==='none'?!m:m===WS.f)});
   $('scWdList').innerHTML=sel.length?sel.map(function(w){var a=W.info[w]||{},lv=local(w),m=MK[w]||'';
    return '<div class="sc-w'+(m?' st-'+m:'')+'"><button type="button" class="sp" data-say="'+esc(a.l||w)+'" aria-label="발음 듣기">▶</button><div class="wt"><div class="ww">'+esc(w)+(a.l&&a.l!==w?'<small>← '+esc(a.l)+'</small>':'')+(a.p?'<small>'+esc(a.p)+'</small>':'')+(a.i?'<small>'+esc(a.i)+'</small>':'')+(a.b?'<small>IELTS '+esc(a.b)+'</small>':'')+'</div>'
