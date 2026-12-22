@@ -1179,7 +1179,7 @@ sup.mk{font-size:.58em;font-weight:800;margin-left:1px;opacity:.75;vertical-alig
 .corr-row{margin-top:8px;line-height:1.6}
 .corr-k{display:inline-block;min-width:20px;text-align:center;border-radius:6px;padding:0 6px;margin-right:6px;font-weight:800;font-size:12px;line-height:1.5}
 .corr-ar{display:inline-block;margin:0 6px;color:var(--accent);font-weight:800}.corr-none{opacity:.5}.corr-a,.corr-b{font-weight:700}
-</style><script src="https://js.puter.com/v2/"></script>
+</style>
 
 <style id="image-study-mode-css">
 .homeLearnActions{display:flex;gap:8px;width:100%;max-width:650px;margin:8px auto 0}
@@ -1557,7 +1557,7 @@ const VX=(()=>{
   const tl=lang==='ko'?'ko':'en';
   // slightly better Google TTS client param
   au.src='https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl='+tl+'&q='+encodeURIComponent(text);
-  const lv=PEP(),pr=Math.max(.6,Math.min(2,(rate||.95)*(1+.035*lv)));au.preservesPitch=lv===0;au.webkitPreservesPitch=lv===0;au.defaultPlaybackRate=pr;au.playbackRate=pr;
+  const lv=PEP(),pr=Math.max(.6,Math.min(3,(rate||.95)*(1+.035*lv)));au.preservesPitch=lv===0;au.webkitPreservesPitch=lv===0;au.defaultPlaybackRate=pr;au.playbackRate=pr;
   try{const p=au.play();if(p&&p.catch)p.catch(e=>{if(e&&e.name==='AbortError')return;lastErr='인터넷 음성 재생이 거부됨('+((e&&e.name)||'?')+')';end('fail')})}catch(_){lastErr='인터넷 음성 재생 오류';end('fail');return}
   w1=setTimeout(()=>{if(!started){try{au.pause()}catch(_){}lastErr='인터넷 음성 응답 없음';end('fail')}},8000)})}
  let azDownUntil=0,azFails=0;
@@ -1600,7 +1600,7 @@ const VX=(()=>{
   const u=new SpeechSynthesisUtterance(text);keep.add(u);
   const end=r=>{if(done)return;done=true;clearTimeout(w1);clearInterval(w2);keep.delete(u);if(cur===end)cur=null;res(g!==gen?'cancel':r)};
   cur=end;
-  u.lang=lang==='ko'?'ko-KR':'en-US';u.rate=Math.max(.3,Math.min(3,rate||.95));u.pitch=Math.min(2,(lang==='ko'?1:1)+PEP()*(lang==='ko'?.1:.07));u.volume=1;
+  u.lang=lang==='ko'?'ko-KR':'en-US';u.rate=Math.max(.3,Math.min(2,rate||.95));u.pitch=Math.min(2,(lang==='ko'?1:1)+PEP()*(lang==='ko'?.1:.07));u.volume=1;
   const v=useVoice?getVoice(lang):null;if(v){u.voice=v;u.lang=String(v.lang||u.lang).replace('_','-')}
   u.onstart=()=>{started=true};u.onend=()=>end('ok');
   u.onerror=e=>{const k=e&&e.error;if(k==='interrupted'||k==='canceled')end('cancel');else{lastErr='기기 음성 오류('+(k||'?')+')';end('fail')}};
@@ -9068,7 +9068,7 @@ html[data-theme="dark"] #scanOv .sc-v span{background:#2b2b2e}
  +'<div class="sc-pane" data-p="wd" hidden><div class="sc-row"><button type="button" class="sc-btn pri" id="scFlashGo">🃏 암기할 단어 외우기</button><button type="button" class="sc-btn" id="scWd">🔄 단어 다시 고르기</button></div>'
  +'<div class="sc-chk">범위 <select class="sc-sel" id="scScope"><option value="doc">이 본문 단어</option><option value="all">저장한 모든 본문 단어</option></select></div>'
  +'<div class="sc-chips" id="scChips"></div><div id="scFlash" class="sc-flash" hidden></div>'
- +'<div class="sc-msg" id="scWdMsg">IELTS 6.0 이상 단어만 자동으로 골라 보여 줘요. ✕ 몰라요 / ✓ 알아요로 표시하면 암기할 단어만 따로 모아 외울 수 있어요.</div><div id="scWdList"></div></div>'
+ +'<div class="sc-msg" id="scWdMsg">IELTS 5.5 이상 단어만 자동으로 골라 보여 줘요. ✕ 몰라요 / ✓ 알아요로 표시하면 암기할 단어만 따로 모아 외울 수 있어요.</div><div id="scWdList"></div></div>'
  +'<div class="sc-pane" data-p="vc" hidden><div class="sc-vcbar"><button type="button" class="sc-btn pri" id="scVcFill">📷 본문을 지문으로 넣기</button><button type="button" class="sc-btn" id="scVcExt">↗ 새 창</button></div><div class="sc-msg" id="scVcMsg" style="padding:0 14px">본문이 낭독 지문 칸에 자동으로 들어가요. 녹음하면 빠뜨리거나 잘못 읽은 단어를 짚어 줘요. 마이크가 안 되면 ↗ 새 창으로 여세요.</div><iframe id="scVcFr" title="낭독 연습" allow="microphone; autoplay"></iframe></div>'
  +'<div class="sc-pane" data-p="lib" hidden><div class="sc-row"><button type="button" class="sc-btn pri" id="scLibNew">📷 새 사진 찍기</button><button type="button" class="sc-btn" id="scLibPaste">＋ 붙여 넣어 만들기</button></div><div id="scLibList"></div></div>'
  +'</div>';
@@ -9266,7 +9266,7 @@ html[data-theme="dark"] #scanOv .sc-v span{background:#2b2b2e}
  var CLEANP='아래는 영어 시험지 사진을 글자 인식(OCR)으로 읽은 글이라 머리말, 쪽번호, 문제 지시문(You should spend... 등), 문제 번호, 깨진 기호·잡음(예: "Nw |", "Te >", "Sy 7 LdyV", "RELL oo", "# %")이 섞여 있다. 읽기 지문 본문만 남기고, 잘못 인식된 글자는 문맥에 맞게 바로잡아라. 원문에 없는 내용은 절대 추가하지 마라. 문단은 빈 줄로 구분해라. 지문 제목이 있으면 title에 넣어라. JSON만 출력해라: {"title":"지문 제목(없으면 빈 문자열)","text":"본문"}\n글:\n';
  async function fillWords(d){var T=tokensOf(d.text),out={},ctx=d.text.slice(0,1500);
   for(var b=0;b<T.length;b+=60){var part=T.slice(b,b+60);
-   var P='너는 IELTS 단어 선생님이다. 아래 단어 목록(본문에 나온 형태)에서 IELTS 6.0 이상(CEFR B2~C2) 수준의 단어만 골라라. IELTS 5.5 이하의 쉬운 기본 단어(예: city, name, home, years, true, talent, spend, minutes, below, ideal, word)와 사람 이름·지명 같은 고유명사, 글자 인식 잡음은 모두 빼라. 고른 단어마다 본문 문맥에 맞게 정리해서 JSON만 출력해라.\n형식: {"w":[{"w":"본문 형태","l":"기본형","p":"품사","i":"미국식 IPA","b":"IELTS 밴드(6.0/6.5/7.0/7.5/8.0+)","k":"이 본문에서의 한국어 뜻","x":"자주 쓰는 콜로케이션 (없으면 빈 문자열)"}]}\n본문: """'+ctx+'"""\n단어: '+part.join(', ');
+   var P='너는 IELTS 단어 선생님이다. 아래 단어 목록(본문에 나온 형태)에서 IELTS 5.5 이상(CEFR B2~C2) 수준의 단어만 골라라. IELTS 5.5 이하의 쉬운 기본 단어(예: city, name, home, years, true, talent, spend, minutes, below, ideal, word)와 사람 이름·지명 같은 고유명사, 글자 인식 잡음은 모두 빼라. 고른 단어마다 본문 문맥에 맞게 정리해서 JSON만 출력해라.\n형식: {"w":[{"w":"본문 형태","l":"기본형","p":"품사","i":"미국식 IPA","b":"IELTS 밴드(6.0/6.5/7.0/7.5/8.0+)","k":"이 본문에서의 한국어 뜻","x":"자주 쓰는 콜로케이션 (없으면 빈 문자열)"}]}\n본문: """'+ctx+'"""\n단어: '+part.join(', ');
    var j=await ask(P),arr=(j&&(j.w||j.words))||[];
    arr.forEach(function(x){if(!x||!x.w)return;var w=String(x.w).toLowerCase().trim();if(part.indexOf(w)<0)return;out[w]={l:x.l||'',p:x.p||'',i:x.i||'',b:x.b||'',k:x.k||'',x:x.x||''}})}
   d.words=out;d.wsel=true;save();if(LIB.cur===d.id)renderWords()}
@@ -9278,8 +9278,8 @@ html[data-theme="dark"] #scanOv .sc-v span{background:#2b2b2e}
    if(!d.clean){stat('AI가 본문의 깨진 글자·머리말을 정리하는 중…');try{var j=await ask(CLEANP+String(d.text).slice(0,6000));if(j&&j.text&&/[A-Za-z]{3}/.test(j.text)){d.text=cleanText(j.text);d.ana={};if(j.title&&d.autoT!==false){d.title=j.title;d.autoT=false}}}catch(_){}d.clean=true;save();if(LIB.cur===d.id)renderAll()}
    var S=splitSent(d.text),todo=S.filter(function(s){return !d.ana[s]||d.ana[s].err});
    for(var b=0;b<todo.length;b+=6){stat('구문 분석·직독직해 하는 중… '+b+'/'+todo.length+' (문장이 많으면 1~2분 걸려요)');await anaPart(d,todo.slice(b,b+6));if(LIB.cur===d.id){renderSens();if(tab==='ana')renderAna()}}
-   if(!d.wsel){stat('IELTS 6.0 이상 단어만 골라 정리하는 중…');await fillWords(d)}
-   stat('정리 끝! 본문·읽기에서 해석과 직독직해, 구문 분석 탭에서 과외식 설명, 단어장에서 IELTS 6.0+ 단어를 보세요.')}
+   if(!d.wsel){stat('IELTS 5.5 이상 단어만 골라 정리하는 중…');await fillWords(d)}
+   stat('정리 끝! 본문·읽기에서 해석과 직독직해, 구문 분석 탭에서 과외식 설명, 단어장에서 IELTS 5.5+ 단어를 보세요.')}
   catch(e){stat('멈췄어요: '+emsg(e)+' — 🔍 다시 분석을 누르면 이어서 해요.',true)}
   finally{autoBusy=false;if(LIB.cur===d.id)renderAll()}}
  $('scAna').onclick=function(){var d=doc();if(!d){tst('먼저 사진을 찍어 주세요');return}
@@ -9317,7 +9317,7 @@ html[data-theme="dark"] #scanOv .sc-v span{background:#2b2b2e}
   var cu=0,ck=0,cn=0;L.forEach(function(w){var m=MK[w];if(m==='u')cu++;else if(m==='k')ck++;else cn++});
   var F=[['all','전체 '+L.length],['u','암기할 '+cu],['none','미표시 '+cn],['k','암기완료 '+ck]];
   $('scChips').innerHTML=F.map(function(f){return '<button type="button" data-f="'+f[0]+'" class="'+(WS.f===f[0]?'on':'')+'">'+f[1]+'</button>'}).join('');
-  if(!L.length){var dd=doc();$('scWdList').innerHTML='<div class="sc-empty">'+(!dd?'먼저 본문·읽기 탭에서 사진을 찍어 주세요.':(dd.wsel?'이 본문에는 IELTS 6.0 이상 단어가 없어요.':(signedIn()?'AI가 IELTS 6.0 이상 단어만 골라 정리하는 중이에요…':'위의 API 키 넣기를 하면 IELTS 6.0 이상 단어만 골라 정리해 줘요.')))+'</div>';return}
+  if(!L.length){var dd=doc();$('scWdList').innerHTML='<div class="sc-empty">'+(!dd?'먼저 본문·읽기 탭에서 사진을 찍어 주세요.':(dd.wsel?'이 본문에는 IELTS 5.5 이상 단어가 없어요.':(signedIn()?'AI가 IELTS 5.5 이상 단어만 골라 정리하는 중이에요…':'위의 API 키 넣기를 하면 IELTS 5.5 이상 단어만 골라 정리해 줘요.')))+'</div>';return}
   var sel=L.filter(function(w){var m=MK[w];return WS.f==='all'||(WS.f==='none'?!m:m===WS.f)});
   $('scWdList').innerHTML=sel.length?sel.map(function(w){var a=W.info[w]||{},lv=local(w),m=MK[w]||'';
    return '<div class="sc-w'+(m?' st-'+m:'')+'"><button type="button" class="sp" data-say="'+esc(a.l||w)+'" aria-label="발음 듣기">▶</button><div class="wt"><div class="ww">'+esc(w)+(a.l&&a.l!==w?'<small>← '+esc(a.l)+'</small>':'')+(a.p?'<small>'+esc(a.p)+'</small>':'')+(a.i?'<small>'+esc(a.i)+'</small>':'')+(a.b?'<small>IELTS '+esc(a.b)+'</small>':'')+'</div>'
@@ -9389,6 +9389,121 @@ html[data-theme="dark"] #scanOv .sc-v span{background:#2b2b2e}
  window.addEventListener('resize',function(){if(!ov.hidden)place()});
  /* 원어민 음성: 로그인 안 했으면 앱 어디서든 처음 누를 때 한 번 안내 */
  setTimeout(updAuth,2500);
+ /* ===== v52: 단어 먼저 정리 · IELTS 5.5+ · 끊기지 않는 읽기 · 앱 안 문장별 낭독 연습 ===== */
+ function useNat(){return false}
+ function rate(lang){var v=.95;try{v=(lang==='ko'?.95:(+rateEl.value||.95))*(typeof STSPD!=='undefined'?STSPD.v:1)}catch(_){v=.95}return Math.max(.5,Math.min(3,v))}
+ async function sayR(t,lang,my){for(var n=0;n<5;n++){window.__v13SpeechPaused=false;var r=await sysSay(t,lang);if(my!==rtok)return 'stop';if(r==='ok')return r;await zz(r==='cancel'?150:350)}return 'fail'}
+ async function readFrom(i,only){var S=sens(),d=doc();if(!S.length){tst('먼저 사진을 찍어 주세요');return}
+  stopRead();var my=++rtok;reading=true;if(!only){$('scRead').textContent='■ 정지';$('scRead').classList.add('on')}var fails=0;
+  for(var k=i;k<S.length;k++){if(my!==rtok)return;mark(k);var a=d.ana[S[k]],c0=a&&Array.isArray(a.c)?a.c.filter(function(x){return x&&x.t}):[],r,md=$('scKo').value;
+   if(md==='2'&&c0.length){r='ok';for(var q=0;q<c0.length;q++){if(my!==rtok)return;markJ(k,q);var r1=await sayR(c0[q].t,'en',my);if(r1==='stop')return;if(r1==='fail')r='fail';if(c0[q].k){if(await sayR(c0[q].k,'ko',my)==='stop')return}await zz(200)}markJ(-1)}
+   else{r=await sayR(S[k],'en',my);if(r==='stop')return}
+   if(r==='fail'){if(++fails>=3){tst(typeof VX!=='undefined'&&VX.failMsg?VX.failMsg():'음성을 재생할 수 없어요');break}}else fails=0;
+   if(md==='1'&&a&&a.ko){await zz(250);if(my!==rtok)return;if(await sayR(a.ko,'ko',my)==='stop')return}
+   if(only)break;await zz(350)}
+  if(my===rtok)stopRead()}
+ (function(){var cs=$('cardSpd');if(cs)cs.addEventListener('input',function(){if(reading&&!ov.hidden)setTimeout(function(){try{VX.cancel()}catch(_){}},0)})})();
+
+ /* 단어장: 앱 단어장 표제어(IELTS)는 바로 보이고, AI가 IELTS 5.5+ 단어를 더 채움 */
+ function isHead(w){var lv=local(w);return !!(lv&&String(lv.w).indexOf('의 동의어')<0)}
+ function scopeWords(){var sc=$('scScope').value,list=[],info={},src={};var docs=sc==='all'?LIB.docs:(doc()?[doc()]:[]);
+  docs.forEach(function(d){tokensOf(d.text).filter(function(w){return (d.wsel&&d.words&&d.words[w])||isHead(w)}).forEach(function(w){if(!(w in src)){src[w]=d.title;list.push(w)}if(d.words&&d.words[w]&&!info[w])info[w]=d.words[w]})});
+  return {list:list,info:info,src:src,all:sc==='all'}}
+ async function fillWords(d){var T=tokensOf(d.text),out={},ctx=d.text.slice(0,1500);
+  for(var b=0;b<T.length;b+=80){var part=T.slice(b,b+80);
+   var P='너는 IELTS 단어 선생님이다. 아래 단어 목록(본문에 나온 형태)에서 IELTS 5.5 이상(CEFR B1 후반~C2) 수준의 단어만 골라라. IELTS 5.0 이하의 아주 쉬운 기본 단어(예: city, name, home, year, true, big, people, make, good, work)와 사람 이름·지명 같은 고유명사, 글자 인식 잡음은 모두 빼라. 고른 단어마다 본문 문맥에 맞게 정리해서 JSON만 출력해라.\n형식: {"w":[{"w":"본문 형태","l":"기본형","p":"품사","i":"미국식 IPA","b":"IELTS 밴드(5.5/6.0/6.5/7.0/7.5/8.0+)","k":"이 본문에서의 한국어 뜻","x":"자주 쓰는 콜로케이션 (없으면 빈 문자열)"}]}\n본문: """'+ctx+'"""\n단어: '+part.join(', ');
+   var j=await ask(P),arr=(j&&(j.w||j.words))||[];
+   arr.forEach(function(x){if(!x||!x.w)return;var w=String(x.w).toLowerCase().trim();if(part.indexOf(w)<0)return;out[w]={l:x.l||'',p:x.p||'',i:x.i||'',b:x.b||'',k:x.k||'',x:x.x||''}})}
+  d.words=out;d.wsel=true;save();if(LIB.cur===d.id)renderWords()}
+ async function autoRun(d){if(!d||autoBusy)return;if(!signedIn()){updAuth();return}autoBusy=true;
+  var stat=function(t,bad){$('scMsg').innerHTML=bad?'<span style="color:#b0473c">'+esc(t)+'</span>':esc(t);$('scAnaMsg').textContent=t;$('scWdMsg').textContent=t};
+  try{
+   if(!d.clean){stat('AI가 본문의 깨진 글자·머리말을 정리하는 중…');try{var j=await ask(CLEANP+String(d.text).slice(0,6000));if(j&&j.text&&/[A-Za-z]{3}/.test(j.text)){d.text=cleanText(j.text);d.ana={};if(j.title&&d.autoT!==false){d.title=j.title;d.autoT=false}}}catch(_){}d.clean=true;save();if(LIB.cur===d.id)renderAll()}
+   if(!d.wsel){stat('IELTS 5.5 이상 단어를 먼저 골라 정리하는 중…');try{await fillWords(d)}catch(e){stat('단어 정리를 잠시 못 했어요: '+emsg(e),true)}}
+   var S=splitSent(d.text),todo=S.filter(function(s){return !d.ana[s]||d.ana[s].err});
+   for(var b=0;b<todo.length;b+=6){stat('구문 분석·직독직해 하는 중… '+b+'/'+todo.length+' (단어장은 지금 바로 볼 수 있어요)');await anaPart(d,todo.slice(b,b+6));if(LIB.cur===d.id){renderSens();if(tab==='ana')renderAna()}}
+   stat('정리 끝! 본문·읽기에서 해석과 직독직해, 구문 분석 탭에서 과외식 설명, 단어장에서 IELTS 5.5+ 단어를 보세요.')}
+  catch(e){stat('멈췄어요: '+emsg(e)+' — 🔍 다시 분석을 누르면 이어서 해요.',true)}
+  finally{autoBusy=false;if(LIB.cur===d.id)renderAll()}}
+
+ /* ---------- 낭독 연습: 앱 안에서 문장별로 듣고 → 따라 읽고 → 채점 ---------- */
+ var SRc=window.SpeechRecognition||window.webkitSpeechRecognition||null;
+ var PV={i:0,rec:null,on:false,heard:'',auto:false,res:null,cyc:0,t:0,did:''};
+ var PVERR={'not-allowed':'마이크가 막혀 있어요. Safari 주소창의 가가 → 웹사이트 설정 → 마이크 → 허용으로 바꿔 주세요.','service-not-allowed':'iPhone 받아쓰기가 꺼져 있어요. 설정 → 일반 → 키보드 → 받아쓰기 활성화를 켜 주세요.','audio-capture':'마이크를 쓸 수 없어요. 통화 중이거나 다른 앱이 마이크를 쓰고 있는지 확인해 주세요.','network':'음성 인식 서버에 연결하지 못했어요. 인터넷을 확인해 주세요.','language-not-supported':'받아쓰기 언어에 영어(미국)를 추가해 주세요.'};
+ var NUMW={'0':'zero','1':'one','2':'two','3':'three','4':'four','5':'five','6':'six','7':'seven','8':'eight','9':'nine','10':'ten'};
+ function pvNorm(w){return String(w||'').toLowerCase().replace(/[’‘`]/g,"'").replace(/[^a-z0-9']/g,'')}
+ function pvWords(t){return String(t||'').split(/\s+/).map(function(w){return {raw:w,n:pvNorm(w)}}).filter(function(x){return x.n})}
+ function pvEq(a,b){if(a===b||NUMW[a]===b||NUMW[b]===a)return true;var A=a.replace(/'/g,''),B=b.replace(/'/g,'');if(A===B)return true;return A.length>4&&B.length>4&&Math.abs(A.length-B.length)<=2&&(A.indexOf(B)===0||B.indexOf(A)===0)}
+ function pvAlign(T,H){var n=T.length,m=H.length,L=[],i,j;for(i=0;i<=n;i++){L.push([]);for(j=0;j<=m;j++)L[i].push(0)}
+  for(i=n-1;i>=0;i--)for(j=m-1;j>=0;j--)L[i][j]=pvEq(T[i].n,H[j])?L[i+1][j+1]+1:Math.max(L[i+1][j],L[i][j+1]);
+  var ok=[];for(i=0;i<n;i++)ok.push(false);i=0;j=0;while(i<n&&j<m){if(pvEq(T[i].n,H[j])){ok[i]=true;i++;j++}else if(L[i+1][j]>=L[i][j+1])i++;else j++}return ok}
+ function pvBest(){var d=doc();if(!d)return {};if(!d.vc||typeof d.vc!=='object')d.vc={};return d.vc}
+ function pvMarked(s,R){return pvWords(s).map(function(x,k){return '<span class="pv-w '+(R.ok[k]?'ok':'bad')+'" data-say="'+esc(x.raw.replace(/^[^A-Za-z0-9]+|[^A-Za-z0-9']+$/g,''))+'">'+esc(x.raw)+'</span>'}).join(' ')}
+ function vcFill(){vcLoad();return true}
+ function vcLoad(){var p=ov.querySelector('.sc-pane[data-p="vc"]');if(!p)return;var S=sens();
+  if(!S.length){p.innerHTML='<div class="sc-empty">먼저 본문·읽기 탭에서 사진을 찍어 주세요.<br>본문이 생기면 문장마다 듣고 따라 읽으며 점수를 받을 수 있어요.</div>';return}
+  if(PV.i>=S.length)PV.i=0;var B=pvBest(),s=S[PV.i],R=PV.res&&PV.res.s===s?PV.res:null;
+  var done=S.filter(function(x){return B[x]!=null}),avg=done.length?Math.round(done.reduce(function(a,x){return a+B[x]},0)/done.length):0;
+  var dots=S.map(function(x,k){var v=B[x];return '<button type="button" class="pv-dot'+(k===PV.i?' cur':'')+(v==null?'':v>=90?' g':v>=70?' y':' r')+'" data-pv="go" data-k="'+k+'">'+(k+1)+'</button>'}).join('');
+  p.innerHTML='<div class="pv">'
+   +'<div class="pv-top"><b>문장 '+(PV.i+1)+' / '+S.length+'</b><span>연습한 문장 '+done.length+(done.length?' · 평균 '+avg+'점':'')+'</span></div>'
+   +'<div class="pv-dots">'+dots+'</div>'
+   +'<div class="pv-card'+(PV.on?' rec':'')+'"><div class="pv-s">'+(R?pvMarked(s,R):esc(s))+'</div>'
+   +(R?'<div class="pv-score '+(R.score>=90?'g':R.score>=70?'y':'r')+'">'+R.score+'점<small>'+(R.score>=90?'아주 좋아요!':R.score>=70?'조금만 더!':'빨간 단어를 눌러 다시 들어 보세요')+'</small></div><div class="pv-heard">내가 읽은 말: '+esc(R.heard||'(알아듣지 못했어요)')+'</div>':'')
+   +(PV.on?'<div class="pv-live">🎙 듣는 중… '+esc(PV.heard)+'</div>':'')+'</div>'
+   +'<div class="pv-btns"><button type="button" class="sc-btn" data-pv="listen">▶ 원어민 듣기</button><button type="button" class="sc-btn pri pv-mic'+(PV.on?' on':'')+'" data-pv="rec">'+(PV.on?'■ 다 읽었어요':'🎙 따라 읽기')+'</button></div>'
+   +'<div class="pv-btns"><button type="button" class="sc-btn" data-pv="prev">‹ 이전</button><button type="button" class="sc-btn'+(PV.auto?' pv-mic on':'')+'" data-pv="shadow">'+(PV.auto?'■ 자동 멈춤':'🔁 듣고 바로 따라 읽기')+'</button><button type="button" class="sc-btn" data-pv="next">다음 ›</button></div>'
+   +'<div class="sc-msg">🔁를 누르면 원어민 음성 → 내 차례 → 채점 → 다음 문장으로 자동으로 이어져요. 빨간 단어는 빠뜨리거나 다르게 읽은 단어예요. 단어를 누르면 그 단어만 들려줘요. 문장마다 가장 좋은 점수가 저장돼요.'+(SRc?'':' <b>이 브라우저는 음성 인식을 지원하지 않아요. Safari로 열고 설정 → 일반 → 키보드 → 받아쓰기를 켜 주세요.</b>')+'</div>'
+   +'<div class="pv-btns"><button type="button" class="sc-mini" data-pv="ext">↗ 본문 전체 녹음 코치 (새 창)</button></div></div>'}
+ function pvScore(){var S=sens(),s=S[PV.i]||'',T=pvWords(s),ok=pvAlign(T,pvWords(PV.heard).map(function(x){return x.n})),n=ok.filter(Boolean).length;return {s:s,ok:ok,score:T.length?Math.round(n*100/T.length):0,heard:PV.heard}}
+ function pvStop(grade){var r=PV.rec;PV.rec=null;clearTimeout(PV.t);if(r){try{r.onresult=r.onend=r.onerror=null;r.stop()}catch(_){}}
+  if(!PV.on)return;PV.on=false;
+  if(grade!==false){var R=pvScore();PV.res=R;var B=pvBest();if(B[R.s]==null||R.score>B[R.s]){B[R.s]=R.score;save()}
+   if(PV.auto){var my=PV.cyc;setTimeout(function(){if(!PV.auto||my!==PV.cyc||ov.hidden)return;var n=sens().length;if(PV.i<n-1){PV.i++;pvCycle()}else{PV.auto=false;vcLoad();tst('끝까지 연습했어요 👏')}},2300)}}
+  else if(PV.auto){PV.auto=false}
+  vcLoad()}
+ function pvStart(){if(!SRc){tst('이 브라우저는 음성 인식을 지원하지 않아요. Safari로 열어 주세요.');PV.auto=false;vcLoad();return}
+  stopRead();var r;try{r=new SRc()}catch(e){tst('음성 인식을 시작하지 못했어요');PV.auto=false;return}
+  r.lang='en-US';r.continuous=true;r.interimResults=true;r.maxAlternatives=1;PV.rec=r;PV.on=true;PV.heard='';PV.res=null;var tries=0;
+  var quiet=function(ms){clearTimeout(PV.t);PV.t=setTimeout(function(){if(PV.rec===r)pvStop(PV.heard?undefined:false)},ms)};
+  r.onresult=function(e){if(PV.rec!==r)return;if(ov.hidden){pvHalt();return}var t='';for(var i=0;i<e.results.length;i++)t+=' '+e.results[i][0].transcript;PV.heard=t.replace(/\s+/g,' ').trim();
+   var lv=ov.querySelector('.pv-live');if(lv)lv.textContent='🎙 듣는 중… '+PV.heard;
+   var R=pvScore();quiet(R.ok.length&&R.ok[R.ok.length-1]?700:2200)};
+  r.onerror=function(e){var c=e&&e.error;if(c==='no-speech'||c==='aborted')return;if(PVERR[c])tst(PVERR[c]);else tst('음성 인식 오류 ('+c+')');pvStop(PV.heard?undefined:false)};
+  r.onend=function(){if(PV.rec!==r)return;if(PV.heard){pvStop();return}if(++tries<3){try{r.start();return}catch(_){}}pvStop(false)};
+  try{r.start()}catch(e){PV.on=false;PV.rec=null;PV.auto=false;tst('음성 인식을 시작하지 못했어요');vcLoad();return}
+  quiet(15000);vcLoad()}
+ function pvHalt(){PV.auto=false;PV.cyc++;if(PV.on)pvStop(false);stopRead()}
+ async function pvCycle(){var my=++PV.cyc,S=sens();if(!S.length){PV.auto=false;return}PV.res=null;vcLoad();
+  stopRead();var t=++rtok;await sayR(S[PV.i],'en',t);if(my!==PV.cyc||!PV.auto||ov.hidden)return;await zz(250);if(my!==PV.cyc||!PV.auto)return;pvStart()}
+ ov.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-pv]');if(!b)return;var a=b.dataset.pv,S=sens();if(!S.length)return;
+  if(a==='go'){pvHalt();PV.i=+b.dataset.k;PV.res=null;vcLoad();return}
+  if(a==='prev'||a==='next'){pvHalt();PV.i=Math.max(0,Math.min(S.length-1,PV.i+(a==='next'?1:-1)));PV.res=null;vcLoad();return}
+  if(a==='listen'){pvHalt();vcLoad();var t=++rtok;sayR(S[PV.i],'en',t);return}
+  if(a==='rec'){if(PV.on){PV.auto=false;pvStop()}else{PV.auto=false;PV.cyc++;pvStart()}return}
+  if(a==='shadow'){if(PV.auto){pvHalt();vcLoad()}else{PV.auto=true;pvCycle()}return}
+  if(a==='ext'){try{window.open(VC,'_blank','noopener')}catch(_){location.href=VC}}});
+ ov.querySelector('.sc-tabs').addEventListener('click',function(){if(PV.on||PV.auto)pvHalt()});
+ $('scX').addEventListener('click',function(){if(PV.on||PV.auto)pvHalt()});
+ (function(){var st=document.createElement('style');st.id='jw-scan52-css';st.textContent=''
+  +'html body #scanOv.vc-mode .sc-body{overflow:auto!important;display:block!important;padding:0 14px 28px!important;-webkit-overflow-scrolling:touch}'
+  +'html body #scanOv.vc-mode .sc-pane[data-p="vc"]{display:block!important}'
+  +'#scanOv .pv-top{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:8px 2px 8px;font-size:16px}'
+  +'#scanOv .pv-top span{font-size:13px;color:var(--muted,#645b4f)}'
+  +'#scanOv .pv-dots{display:flex;gap:6px;overflow-x:auto;padding:3px 2px 10px;scrollbar-width:none}#scanOv .pv-dots::-webkit-scrollbar{display:none}'
+  +'#scanOv .pv-dot{flex:0 0 auto;min-width:36px;height:36px;border-radius:18px;border:1px solid var(--line,#dccfbd);background:var(--card,#fff);color:inherit;font:800 13px/1 -apple-system,sans-serif;padding:0 8px}'
+  +'#scanOv .pv-dot.cur{outline:3px solid #2e7a5f;outline-offset:1px}'
+  +'#scanOv .pv-dot.g{background:#e2f2e8;border-color:#9fcdb0;color:#2c765e}#scanOv .pv-dot.y{background:#fdf1d8;border-color:#e6c98a;color:#8a6414}#scanOv .pv-dot.r{background:#fbe3e0;border-color:#e2a49d;color:#b0473c}'
+  +'#scanOv .pv-card{background:var(--card,#fff);border:1px solid var(--line,#dccfbd);border-radius:18px;padding:18px 16px;margin-bottom:12px}'
+  +'#scanOv .pv-card.rec{border-color:#d9534f;box-shadow:0 0 0 3px #d9534f26}'
+  +'#scanOv .pv-s{font:500 22px/1.6 Georgia,serif}'
+  +'#scanOv .pv-w{cursor:pointer}#scanOv .pv-w.ok{color:#2c765e}#scanOv .pv-w.bad{color:#c0392b;text-decoration:underline wavy #e08a80;text-underline-offset:5px}'
+  +'#scanOv .pv-score{margin-top:14px;font:800 28px/1.2 -apple-system,sans-serif}#scanOv .pv-score small{font-size:14px;font-weight:700;margin-left:8px}'
+  +'#scanOv .pv-score.g{color:#2c765e}#scanOv .pv-score.y{color:#a5750f}#scanOv .pv-score.r{color:#c0392b}'
+  +'#scanOv .pv-heard,#scanOv .pv-live{margin-top:8px;font-size:14px;line-height:1.5;color:var(--muted,#645b4f)}#scanOv .pv-live{color:#c0392b;font-weight:700}'
+  +'#scanOv .pv-btns{display:flex;gap:8px;margin-bottom:10px}#scanOv .pv-btns .sc-btn{flex:1;min-height:50px}'
+  +'#scanOv .pv-mic.on{background:#c0392b!important;border-color:#c0392b!important;color:#fff!important}';
+  document.head.appendChild(st)})();
 })();
 </script>
 <script>(function(){
