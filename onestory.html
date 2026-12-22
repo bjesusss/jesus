@@ -90,7 +90,7 @@ function buildVoices(){var sig=synth?synth.getVoices().map(function(v){return v.
  if(DV.length)h+='<optgroup label="이 기기 목소리">'+DV.map(function(v,i){return '<option value="dv:'+i+'">'+v.name+(/premium|enhanced|고품질|프리미엄|natural|neural/i.test(v.name)?' ★':'')+'</option>'}).join('')+'</optgroup>';
  if(G.v.indexOf('st:')!==0&&(G.v.indexOf('dv:')!==0||G.v.split(':').length>2)){G.v='st:M1';G.vset=0}
  if(!G.vset&&DV.length&&G.v.indexOf('st:')!==0){var bi=0,bs=-1;DV.forEach(function(v,i){var sc=(/premium|프리미엄/i.test(v.name)?3:/enhanced|고품질/i.test(v.name)?2:/yuna|유나/i.test(v.name)?1:0);if(sc>bs){bs=sc;bi=i}});G.v='dv:'+bi}
- $('voice').innerHTML=h;setTimeout(function(){try{vLabel()}catch(e){}},0);var ok=[].some.call($('voice').options,function(o){return o.value===G.v});if(!ok)G.v='gt:ko';$('voice').value=G.v}
+ $('voice').innerHTML=h;setTimeout(function(){try{vLabel()}catch(e){}},0);var ok=/^(st|dv):/.test(G.v)||[].some.call($('voice').options,function(o){return o.value===G.v});if(!ok)G.v='st:M1';$('voice').value=G.v}
 buildVoices();if(synth){synth.onvoiceschanged=buildVoices;setTimeout(buildVoices,800)}
 $('voice').addEventListener('focus',function(){vFocus=true});$('voice').addEventListener('blur',function(){vFocus=false});
 $('voice').onchange=function(){vFocus=false;var v=this.value;
