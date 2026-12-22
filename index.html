@@ -6743,16 +6743,16 @@ var IC={"home": "<svg viewBox=\"0 0 24 24\" width=\"26\" height=\"26\" fill=\"no
 var ITEMS=[
  {k:'bible',t:'성경 읽기',id:'homeTabBible'},
  {k:'td',t:'원스토리 통독',id:'homeTabTd'},
- {k:'life',t:'말씀의 삶',id:'homeTabLife'},
  {k:'os',t:'원스토리',id:'homeTabOs'},
+ {k:'life',t:'말씀의 삶',id:'homeTabLife'},
  {k:'home',t:'홈',id:'homeTabHome'},
  {k:'readp',t:'Reading+',go:'jwTileReadP'},
  {k:'words',t:'기본 단어장',go:'jwTileWords'},
  {k:'practice',t:'단어 연습',go:'jwTilePractice'},
  {k:'photo',t:'그림 기억',go:'iosOpenPhoto'},
  {k:'set',t:'설정',go:'iosOpenSettings'}];
-var DEF=['bible','td','life','os'],MAX=5,KEY='jw.nav';
-function get(){try{var v=JSON.parse(localStorage.getItem(KEY));if(v&&v.on&&v.order)return v}catch(e){}return {on:DEF.slice(),order:ITEMS.map(function(x){return x.k})}}
+var DEF=['bible','td','os','life'],MAX=5,KEY='jw.nav';
+function get(){try{var v=JSON.parse(localStorage.getItem(KEY));if(v&&v.on&&v.order){if(!v.m1){v.m1=1;var a=v.order.indexOf('life'),b=v.order.indexOf('os');if(a>=0&&b>=0&&a<b){v.order[a]='os';v.order[b]='life'}put(v)}return v}}catch(e){}return {on:DEF.slice(),order:ITEMS.map(function(x){return x.k})}}
 function put(v){try{localStorage.setItem(KEY,JSON.stringify(v))}catch(e){}}
 function bar(){return document.querySelector('.ios-home-tabbar')}
 function btn(it){if(it.id)return document.getElementById(it.id);var b=document.getElementById('jwNav_'+it.k);if(b)return b;var tb=bar();if(!tb)return null;
