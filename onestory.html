@@ -2,6 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
+<meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#f6f5f0">
 <title>원스토리 성경이야기</title>
@@ -56,7 +57,6 @@ main{padding-bottom:140px}
   <div class="pl"><button id="prev" aria-label="이전 문단">⏮</button><button class="play" id="play" aria-label="듣기">▶</button><button id="next" aria-label="다음 문단">⏭</button><select id="voice" aria-label="목소리"></select><button class="sp" id="spd">1.0x</button></div>
   <div class="st" id="st"></div>
 </div>
-<button class="mini mp" id="mplay" aria-label="듣기">▶</button><button class="mini" id="mini" aria-label="메뉴 보이기">☰</button>
 <audio id="au" playsinline preload="auto"></audio>
 <script>
 (function(){
@@ -80,7 +80,7 @@ var GM=[['Charon','남성 · 차분한 낭독'],['Orus','남성 · 단단한'],[
 var DV=[];
 function buildVoices(){var h='<optgroup label="AI 프리미엄 원어민 (Gemini)">'+GM.map(function(g){return '<option value="gm:'+g[0]+'">'+g[0]+' · '+g[1]+'</option>'}).join('')+'</optgroup>';
  h+='<optgroup label="원어민 (인터넷)"><option value="gt:ko">Google 원어민 · 여성</option></optgroup>';
- DV=synth?synth.getVoices().filter(function(v){return /^ko/i.test(v.lang)}):[];
+ var seen={};DV=synth?synth.getVoices().filter(function(v){if(!/^ko/i.test(v.lang)||seen[v.name])return false;seen[v.name]=1;return true}):[];
  if(DV.length)h+='<optgroup label="이 기기 목소리">'+DV.map(function(v,i){return '<option value="dv:'+i+'">'+v.name+(/premium|enhanced|고품질|프리미엄|natural|neural/i.test(v.name)?' ★':'')+'</option>'}).join('')+'</optgroup>';
  $('voice').innerHTML=h;var ok=[].some.call($('voice').options,function(o){return o.value===G.v});if(!ok)G.v='gt:ko';$('voice').value=G.v}
 buildVoices();if(synth){synth.onvoiceschanged=buildVoices;setTimeout(buildVoices,800)}
@@ -106,10 +106,11 @@ function next(t){if(!playing||t!==tok)return;if(qi>=queue.length){speakFrom(P.p+
   synth.speak(u);st((v?v.name:'기기 목소리')+' · '+D.c[P.c].h);return}
  var src=e==='gm'?gmUrl(txt):Promise.resolve('https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=ko&ttsspeed=1&q='+encodeURIComponent(txt));
  st(e==='gm'?'AI 프리미엄 목소리 준비 중…':'Google 원어민 · '+D.c[P.c].h);
- src.then(function(url){if(t!==tok||!playing)return;au.onended=function(){if(t!==tok)return;qi++;next(t)};au.onerror=function(){if(t!==tok)return;qi++;next(t)};
-  au.src=url;au.playbackRate=G.rate;var pr=au.play();if(pr&&pr.catch)pr.catch(function(){if(t!==tok)return;st('▶를 한 번 더 눌러 주세요');playing=false;ui()});
+ src.then(function(url){if(t!==tok||!playing)return;au.onended=function(){if(t!==tok)return;qi++;next(t)};au.onerror=function(){if(t!==tok)return;fallbackDv(t)};
+  au.src=url;au.playbackRate=G.rate;var pr=au.play();if(pr&&pr.catch)pr.catch(function(err){if(t!==tok)return;if(err&&err.name==='AbortError')return;if(err&&err.name==='NotAllowedError'){st('▶를 한 번 더 눌러 주세요');playing=false;ui();return}fallbackDv(t)});
   if(e==='gm'){st(G.v.slice(3)+' · AI 프리미엄 · '+D.c[P.c].h);prefetch()}})
  .catch(function(err){if(t!==tok)return;st('AI 프리미엄을 지금 쓸 수 없어요('+err+') · Google 원어민으로 이어 읽어요');G.v='gt:ko';$('voice').value='gt:ko';saveG();queue=chunks(D.c[P.c].p[P.p],180);qi=0;next(t)})}
+function fallbackDv(t){if(!synth||!DV.length){qi++;next(t);return}var cur=G.v;G.v='dv:0';$('voice').value='dv:0';saveG();st('인터넷 목소리를 불러오지 못해 기기 목소리로 이어 읽어요');queue=chunks(D.c[P.c].p[P.p],160);qi=0;next(t)}
 function prefetch(){var c=D.c[P.c],np=c&&c.p[P.p+1];if(qi+1<queue.length)gmUrl(queue[qi+1]).catch(function(){});else if(np)gmUrl(chunks(np,600)[0]).catch(function(){})}
 function wav(b64){var bin=atob(b64),n=bin.length,buf=new ArrayBuffer(44+n),dv=new DataView(buf),u8=new Uint8Array(buf);
  function w(o,s){for(var i=0;i<s.length;i++)dv.setUint8(o+i,s.charCodeAt(i))}
@@ -122,20 +123,19 @@ function gmUrl(txt){var name=G.v.slice(3),k=name+'|'+txt;if(cache[k])return cach
   .then(function(j){var d=j&&j.candidates&&j.candidates[0]&&j.candidates[0].content&&j.candidates[0].content.parts&&j.candidates[0].content.parts[0].inlineData;if(!d||!d.data){delete cache[k];throw '소리 없음'}return wav(d.data)});
  cache[k]=p;return p}
 function halt(){playing=false;tok++;try{if(synth&&(synth.speaking||synth.pending))synth.cancel()}catch(e){}try{au.pause()}catch(e){}ui()}
-function ui(){$('play').textContent=playing?'⏸':'▶';$('mplay').textContent=playing?'⏸':'▶';$('play').setAttribute('aria-label',playing?'멈춤':'듣기')}
+function ui(){$('play').textContent=playing?'⏸':'▶';$('play').setAttribute('aria-label',playing?'멈춤':'듣기')}
 function st(t){$('st').textContent=t||''}
 var unlocked=false;function unlock(){if(unlocked)return;unlocked=true;try{au.src='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=';var p=au.play();if(p&&p.catch)p.catch(function(){})}catch(e){}}
 function startAt(i){unlock();var wasDv=synth&&(synth.speaking||synth.pending);halt();if(wasDv&&eng()==='dv')setTimeout(function(){speakFrom(i)},150);else speakFrom(i)}
 $('play').onclick=function(){if(playing){halt();st('멈췄어요 · 다시 누르면 이어서 들어요')}else startAt(P.p)};
 $('next').onclick=function(){var was=playing;halt();if(P.p<D.c[P.c].p.length-1){P.p++;saveP();mark(true);if(was)startAt(P.p)}else goCh(P.c+1,was)};
 $('prev').onclick=function(){var was=playing;halt();if(P.p>0){P.p--;saveP();mark(true);if(was)startAt(P.p)}else if(P.c>0){P.c--;P.p=Math.max(0,D.c[P.c].p.length-1);saveP();render();mark(true);if(was)startAt(P.p)}};
-$('m').addEventListener('click',function(e){var p=e.target.closest('p.pa');if(!p)return;startAt(+p.dataset.i)});
+$('m').addEventListener('click',function(e){var b=document.body;if(b.classList.contains('full')||b.classList.contains('hid')){b.classList.remove('full');G.full=0;saveG();setHid(false);return}var p=e.target.closest('p.pa');if(!p)return;startAt(+p.dataset.i)});
 $('ch').onchange=function(){goCh(+this.value,playing)};
 var ly=0,hid=false;function setHid(h){if(h===hid)return;hid=h;document.body.classList.toggle('hid',h)}
 addEventListener('scroll',function(){var y=scrollY;if(y>ly+6&&y>80)setHid(true);else if(y<ly-6||y<40)setHid(false);ly=y},{passive:true});
-$('mini').onclick=function(){if(document.body.classList.contains('full')){document.body.classList.remove('full');G.full=0;saveG()}setHid(false)};
 $('full').onclick=function(){document.body.classList.add('full');G.full=1;saveG()};if(G.full)document.body.classList.add('full');
-$('mplay').onclick=function(){$('play').click()};
+
 document.addEventListener('visibilitychange',function(){if(document.hidden)saveP()});
 fetch('./onestory'+B+'.json',{cache:'no-cache'}).then(function(r){return r.json()}).then(function(d){D=d;document.title='제'+B+'권 '+d.t+' · 원스토리';$('bt').textContent='제'+B+'권 '+d.t;
  $('ch').innerHTML=d.c.map(function(c,i){return '<option value="'+i+'">'+esc(c.h)+'</option>'}).join('');
