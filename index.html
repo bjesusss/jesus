@@ -6801,7 +6801,32 @@ html body #iosDayGrid:not(#x) button:not(#x):not(#y){height:32px!important;min-h
 html body .ios-day-grid:not(#x){gap:6px!important}
 html body .ios-day-card:not(#x){padding:12px 14px!important}
 html body .ios-day-card:not(#x) .ios-day-start,html body .ios-day-card:not(#x)>button:last-child{height:46px!important;min-height:0!important}
-</style></body></html>
+</style><style id="home-fit2">
+html body #iosDayGrid:not(#x):not(#y){gap:5px!important}
+html body #iosDayGrid:not(#x) button:not(#x):not(#y){height:clamp(22px,calc((100dvh - 520px)/6),34px)!important;font-size:13.5px!important;border-radius:9px!important}
+html body .ios-day-card:not(#x):not(#y){padding:10px 12px!important}
+html body .ios-day-selection-note:not(#x):not(#y){min-height:0!important;padding:4px 2px!important;font-size:11px!important}
+html body #iosStartWords:not(#x):not(#y){height:40px!important;min-height:0!important}
+html body #iosVerseLink:not(#x):not(#y){padding:8px 12px!important;gap:1px!important}
+html body #iosVerseText:not(#x):not(#y){display:-webkit-box!important;-webkit-line-clamp:1!important;-webkit-box-orient:vertical!important;overflow:hidden!important;font-size:15px!important}
+html body .ios-home-scroll:not(#x):not(#y){gap:7px!important}
+html body #jwTileReadP:not(#x):not(#y),html body #jwTileWords:not(#x):not(#y),html body #jwTilePractice:not(#x):not(#y),html body #iosOpenPhoto:not(#x):not(#y){padding:8px 10px!important}
+html body .ios-app-grid:not(#x):not(#y){gap:8px!important;align-content:start!important}
+@media (max-height:660px){html body #iosVerseLink .ios-verse-kicker:not(#x),html body #iosVerseLink .ios-verse-bottom:not(#x){display:none!important}html body .ios-app-tile:not(#x):not(#y) small{display:none!important}}
+@media (max-height:600px){html body #iosVerseLink:not(#x):not(#y){display:none!important}html body .ios-day-selection-note:not(#x):not(#y){display:none!important}}
+</style>
+<style id="os-fit5">
+#osOv .os-hub>*{height:46px!important;padding:6px 10px!important}
+#osOv .os-hub .hi{width:30px!important;height:30px!important}
+#osOv .os-h3{margin:12px 2px 8px!important;font-size:16px!important}
+#osOv .os-sub{display:none!important}
+#osOv .os-grid{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:10px 8px!important;padding-bottom:12px!important}
+#osOv .os-b{display:flex!important;flex-direction:column!important;align-items:center!important;min-width:0!important;text-align:center!important}
+#osOv .os-cv{--h:clamp(96px,calc((100dvh - 405px)/2),180px);height:var(--h)!important;width:calc(var(--h)*.67)!important;max-width:100%!important;aspect-ratio:auto!important;border-radius:9px!important}
+#osOv .os-b>b{font-size:13px!important;margin:5px 0 0!important;line-height:1.2!important}
+#osOv .os-b>small{font-size:11px!important;line-height:1.2!important;max-width:100%!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+</style>
+</body></html>
 
 <style id="v5-card-speed-cleanup">
 /* 카드 화면: 속도 조절은 하단 슬라이더 하나만 사용 */

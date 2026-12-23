@@ -169,7 +169,7 @@ function gmUrl(txt){var name=G.v.slice(3),k=name+'|'+txt;if(cache[k])return cach
   .then(function(j){var d=j&&j.candidates&&j.candidates[0]&&j.candidates[0].content&&j.candidates[0].content.parts&&j.candidates[0].content.parts[0].inlineData;if(!d||!d.data){delete cache[k];throw '소리 없음'}return wav(d.data)});
  cache[k]=p;return p}
 var lastCancel=0;function halt(){playing=false;tok++;try{if(synth&&(synth.speaking||synth.pending||synth.paused)){synth.cancel();lastCancel=Date.now()}}catch(e){}try{au.pause()}catch(e){}ui()}
-function ui(){$('play').textContent=playing?'⏸':'▶';$('play').setAttribute('aria-label',playing?'멈춤':'듣기')}
+function ui(){try{document.body.classList.toggle('ebplay',!!playing)}catch(e){}$('play').textContent=playing?'⏸':'▶';$('play').setAttribute('aria-label',playing?'멈춤':'듣기')}
 function st(t){$('st').textContent=t||''}
 var unlocked=false;function unlock(){try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}if(eng()!=='st'||unlocked)return;unlocked=true;try{au.src='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=';var p=au.play();if(p&&p.catch)p.catch(function(){})}catch(e){}}
 function startAt(i){unlock();halt();speakFrom(i)}
@@ -381,5 +381,6 @@ var io=null;document.getElementById('pdfv').onclick=function(){try{OSX.halt()}ca
 document.getElementById('pvx').onclick=function(){document.getElementById('pv').hidden=true};
 document.getElementById('pv').addEventListener('contextmenu',function(e){e.preventDefault()});})();</script>
 <script>(function(){function chk(){try{fetch(location.pathname+'?_='+Date.now(),{method:'HEAD',cache:'no-store'}).then(function(r){var lm=r.headers.get('last-modified');if(!lm)return;var srv=Date.parse(lm),cur=Date.parse(document.lastModified);if(srv&&cur&&srv-cur>60000){var k='jw.osupd.'+srv;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');var q=new URLSearchParams(location.search);q.set('t',srv);location.replace(location.pathname+'?'+q.toString())}}).catch(function(){})}catch(e){}}setTimeout(chk,800);document.addEventListener('visibilitychange',function(){if(!document.hidden)chk()})})();</script>
+<style id="eb-play-fs">.ebplay .eb-top{transform:translateY(-110%)!important}.ebplay .eb-bot{transform:translateY(110%)!important}.ebplay .player{bottom:0!important}</style>
 </body>
 </html>
