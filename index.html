@@ -6826,6 +6826,13 @@ html body .ios-app-grid:not(#x):not(#y){gap:8px!important;align-content:start!im
 #osOv .os-b>b{font-size:13px!important;margin:5px 0 0!important;line-height:1.2!important}
 #osOv .os-b>small{font-size:11px!important;line-height:1.2!important;max-width:100%!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
 </style>
+<style id="jw-share-css">#jwShare{position:absolute;right:14px;top:50%;transform:translateY(-50%);display:flex;align-items:center;gap:5px;height:34px;padding:0 12px;border-radius:999px;border:1px solid var(--line,#ddd);background:var(--card,#fff);color:var(--accent,#2e7d5b);font:600 13px/1 system-ui,-apple-system,sans-serif;z-index:3}#jwShare svg{width:16px;height:16px}#jwShareToast{position:fixed;left:50%;bottom:110px;transform:translateX(-50%);background:rgba(0,0,0,.82);color:#fff;padding:10px 16px;border-radius:12px;font:500 14px/1.3 system-ui,sans-serif;z-index:99999;max-width:86vw;text-align:center}</style>
+<script id="jw-share-js">(function(){var URL_='https://bjesusss.github.io/jesus/';
+function toast(t){var d=document.createElement('div');d.id='jwShareToast';d.textContent=t;document.body.appendChild(d);setTimeout(function(){d.remove()},2200)}
+function copy(){var ok=function(){toast('앱 주소를 복사했어요. 붙여넣어 보내세요.\n'+URL_)};if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(URL_).then(ok,fb)}else fb();function fb(){var t=document.createElement('textarea');t.value=URL_;t.style.position='fixed';t.style.opacity='0';document.body.appendChild(t);t.focus();t.select();try{document.execCommand('copy');ok()}catch(e){prompt('이 주소를 복사하세요',URL_)}t.remove()}}
+window.jwShareApp=function(){if(navigator.share){navigator.share({title:'Jesus Way Maker',text:'Jesus Way Maker 앱',url:URL_}).catch(function(e){if(e&&e.name!=='AbortError')copy()})}else copy()};
+function put(){var h=document.getElementById('iosHome');if(!h||document.getElementById('jwShare'))return;var head=h.firstElementChild;if(!head)return;if(getComputedStyle(head).position==='static')head.style.position='relative';var b=document.createElement('button');b.id='jwShare';b.type='button';b.setAttribute('aria-label','앱 주소 공유');b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 8l5-5 5 5"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>공유';b.onclick=window.jwShareApp;head.appendChild(b)}
+if(document.readyState!=='loading')put();else document.addEventListener('DOMContentLoaded',put);setTimeout(put,1500)})();</script>
 </body></html>
 
 <style id="v5-card-speed-cleanup">
