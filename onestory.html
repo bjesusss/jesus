@@ -381,6 +381,9 @@ var io=null;document.getElementById('pdfv').onclick=function(){try{OSX.halt()}ca
 document.getElementById('pvx').onclick=function(){document.getElementById('pv').hidden=true};
 document.getElementById('pv').addEventListener('contextmenu',function(e){e.preventDefault()});})();</script>
 <script>(function(){function chk(){try{fetch(location.pathname+'?_='+Date.now(),{method:'HEAD',cache:'no-store'}).then(function(r){var lm=r.headers.get('last-modified');if(!lm)return;var srv=Date.parse(lm),cur=Date.parse(document.lastModified);if(srv&&cur&&srv-cur>60000){var k='jw.osupd.'+srv;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');var q=new URLSearchParams(location.search);q.set('t',srv);location.replace(location.pathname+'?'+q.toString())}}).catch(function(){})}catch(e){}}setTimeout(chk,800);document.addEventListener('visibilitychange',function(){if(!document.hidden)chk()})})();</script>
-<style id="eb-play-fs">.ebplay .eb-top{transform:translateY(-110%)!important}.ebplay .eb-bot{transform:translateY(110%)!important}.ebplay .player{bottom:0!important}</style>
+<style id="eb-play-fs">.ebplay .eb-top{transform:translateY(-110%)!important}.ebplay .eb-bot{transform:translateY(110%)!important}.ebplay .player{bottom:0!important}.ebplay:not(.ebshow) .player{transform:translateY(120%)!important}.ebplay:not(.ebshow) #dwBar{display:none!important}</style>
+<script id="eb-play-tap">(function(){var t;function hide(){if(document.body.classList.contains('ebshow'))document.body.classList.remove('ebshow')}
+document.addEventListener('click',function(e){var b=document.body;if(!b.classList.contains('ebplay'))return;if(e.target.closest('.player,#vs,#ebSh,.eb-top,.eb-bot'))return;if(!b.classList.contains('ebshow')){e.stopPropagation();e.preventDefault();b.classList.add('ebshow');clearTimeout(t);t=setTimeout(hide,4000)}},true);
+new MutationObserver(function(){var c=document.body.classList;if(!c.contains('ebplay')&&c.contains('ebshow'))c.remove('ebshow')}).observe(document.body,{attributes:true,attributeFilter:['class']});})();</script>
 </body>
 </html>
