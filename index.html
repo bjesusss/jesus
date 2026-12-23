@@ -6886,6 +6886,27 @@ if(document.readyState!=='loading')put();else document.addEventListener('DOMCont
 #iosHome .ios-home-tabbar button small:not(#x){font-size:15px!important;font-weight:750!important;color:#1d2320!important;white-space:normal!important;text-align:left;line-height:1.2}
 body.night #iosHome .ios-home-tabbar button:not(#x){background:#28302b!important;color:#9fd1b8!important}
 body.night #iosHome .ios-home-tabbar button small:not(#x){color:#e8eee9!important}
+
+/* readability */
+#jwHome3 .h3k,#jwHome3 .h3big small,#jwHome3 .h3mt small{font-size:13px!important;color:#3f4d46!important;opacity:1!important}
+#jwHome3 .h3mt small{color:#e6f2ec!important}
+#jwHome3 .h3m{font-size:15.5px;color:#1d2320;line-height:1.4}
+#jwHome3 .h3ex{font-size:15px;line-height:1.55;color:#1d2320}
+#jwHome3 .h3b{height:44px;font-size:15px;padding:0 16px}
+#jwHome3 .h3pick{font-size:15px;min-height:44px}
+#jwHome3 .h3big b{font-size:17px}
+#jwHome3 .h3sm{height:62px;font-size:14px;font-weight:650;gap:6px}
+#jwHome3 .h3sm svg{width:24px;height:24px}
+.h3gd img{width:28px!important;height:28px!important}
+#iosHome .ios-home-tabbar button small:not(#x){font-size:17px!important}
+#iosHome .ios-home-tabbar button svg{width:30px!important;height:30px!important}
+body.night #jwHome3 .h3k,body.night #jwHome3 .h3big small{color:#c3cec8!important}
+body.night #jwHome3 .h3m,body.night #jwHome3 .h3ex{color:#e8eee9}
+
+#iosHome .ios-home-header{display:none!important}
+#jwHome3 .h3top{padding-top:4px}
+#jwHome3 h2.h3t small{display:block;font-size:13px;font-weight:700;color:#2e6b52;letter-spacing:.02em;margin-bottom:2px}
+.h3main{min-height:76px;padding:12px 16px}.h3mi{width:48px;height:48px}
 body.night .h3c,body.night .h3big.w,body.night .h3sm,body.night .h3goods{background:#1f2622;color:#e8eee9}
 body.night #jwHome3 h2.h3t,body.night .h3m{color:#e8eee9}
 body.night .h3ex{background:#28302b;color:#d6ddd8}
@@ -6903,8 +6924,8 @@ function goods(){var g=$('jwGoods');if(!g){g=document.createElement('div');g.id=
 function build(){var home=$('iosHome');if(!home||$('jwHome3'))return;var sc=home.querySelector('.ios-home-scroll');if(!sc)return;var w=todayWord(),box=document.createElement('div');box.id='jwHome3';
 var ex=w&&w.example?String(w.example).replace(/\{([^}]*)\}\([A-Z]\)/g,'<b>$1</b>').replace(/\{([^}]*)\}/g,'<b>$1</b>'):'';
 var syn=(w&&w.synonyms&&w.synonyms.length)?' · ≈ '+w.synonyms.slice(0,2).map(function(s){return esc(s[1])}).join(', '):'';
-box.innerHTML='<div class="h3top"><h2 class="h3t">오늘의 영어</h2><button type="button" class="h3pick" id="h3pick">Day 바꾸기 ›</button></div>'+(w?'<div class="h3c"><span class="h3k">오늘의 단어 · Day '+w.day+'</span><span class="h3w">'+esc(w.word)+'</span><span class="h3m">'+esc(w.meaning)+syn+'</span><div class="h3ex" id="h3ex" hidden>'+ex+(w.ko?'<br><span style="color:#5c6b63">'+esc(w.ko)+'</span>':'')+'</div><div class="h3row"><button type="button" class="h3b" id="h3say">'+ic('mic',18)+'따라 말하기</button><button type="button" class="h3b g" id="h3exb">예문 보기</button></div></div>':'')
-+'<button type="button" class="h3main" id="h3i"><span class="h3mi">'+ic('pic',30)+'</span><span class="h3mt"><small>메인 학습</small><b>그림 기억</b><small>그림으로 단어 외우기</small></span><span class="h3ar">›</span></button>'+'<div class="h3g2"><button type="button" class="h3big w" id="h3go"><small style="color:#5c6b63">이어 하기</small><b>Day <span id="h3day">'+curDay()+'</span> 단어 카드</b><small style="color:#5c6b63">기본 단어장</small></button><button type="button" class="h3big w" id="h3rev"><small style="color:#5c6b63">복습</small><b>헷갈린 단어</b><small style="color:#5c6b63">퀴즈로 다시</small></button></div>'
+box.innerHTML='<div class="h3top"><h2 class="h3t"><small>Jesus Way Maker</small>오늘의 영어</h2><button type="button" class="h3pick" id="h3pick">Day 바꾸기 ›</button></div>'+(w?'<div class="h3c"><span class="h3k">오늘의 단어 · Day '+w.day+'</span><span class="h3w">'+esc(w.word)+'</span><span class="h3m">'+esc(w.meaning)+'</span>'+(syn?'<span class="h3m" style="color:#3f4d46">'+syn.replace(' · ','')+'</span>':'')+'<div class="h3ex" id="h3ex" hidden>'+ex+(w.ko?'<br><span style="color:#5c6b63">'+esc(w.ko)+'</span>':'')+'</div><div class="h3row"><button type="button" class="h3b" id="h3say">'+ic('mic',18)+'따라 말하기</button><button type="button" class="h3b g" id="h3exb">예문 보기</button></div></div>':'')
++'<button type="button" class="h3main" id="h3i"><span class="h3mi">'+ic('pic',30)+'</span><span class="h3mt"><b>그림 기억</b><small>그림으로 단어 외우기</small></span><span class="h3ar">›</span></button>'+'<div class="h3g2"><button type="button" class="h3big w" id="h3go"><small style="color:#5c6b63">이어 하기</small><b>Day <span id="h3day">'+curDay()+'</span> 단어 카드</b><small style="color:#5c6b63">기본 단어장</small></button><button type="button" class="h3big w" id="h3rev"><small style="color:#5c6b63">복습</small><b>헷갈린 단어</b><small style="color:#5c6b63">퀴즈로 다시</small></button></div>'
 
 +'<div class="h3g3"><button type="button" class="h3sm" id="h3p">'+ic('pen',20)+'단어 연습</button><button type="button" class="h3sm" id="h3r">'+ic('read',20)+'Reading+</button><button type="button" class="h3sm h3gd" id="h3goods"><img src="./goods/s5.jpg" alt="">굿즈</button></div>'
 +'<span hidden><b><span style="color:#9aa59f">›</span></button>';
