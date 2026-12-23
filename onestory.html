@@ -108,11 +108,11 @@ $('voice').onchange=function(){vFocus=false;var v=this.value;
 function vName(v){if(v==='af:author')return '저자 목소리';if(v==='st:M1')return '남성 목소리';if(v==='st:F1')return '여성 목소리';if(v.indexOf('dv:')===0){var p=v.split(':'),d=DV[+p[1]];return (d?d.name:'기본 한국어 목소리')+(p[2]==='low'?' · 낮게':p[2]==='lower'?' · 아주 낮게':'')}if(v.indexOf('ct:')===0){var cm={'Neural2-C':'남성','Wavenet-C':'남성','Wavenet-D':'남성','Neural2-A':'여성','Neural2-B':'여성'},n=v.slice(9);return 'Google 고품질 '+(cm[n]||'')+' · '+n}var o=[].find.call($('voice').options,function(x){return x.value===v});return o?o.text:'Google 원어민 · 여성'}
 function vLabel(){$('vbn').textContent=vName(G.v)}
 function pickV(v){lecOn=false;G.v=v;G.vset=1;saveG();try{$('voice').value=v}catch(e){}vLabel();$('vs').hidden=true;st('목소리: '+vName(v));unlock();startAt(P.p)}
-function openVs(){lastSig='';buildVoices();var o=function(v,t,sub){return '<button type="button" class="it'+(G.v===v?' on':'')+'" data-v="'+v+'"><span>'+t+(sub?'<br><small>'+sub+'</small>':'')+'</span></button>'};var h='<div class="gr"></div>'+(!window.OSEN&&window.LECS&&LECS.length?'<h4>저자 강의 (원저자 목소리)</h4>'+LECS.map(function(l){return '<button type="button" class="it" data-lec="'+l.f+'"><span>'+l.t+'<br><small>'+l.d+'</small></span></button>'}).join(''):'')+(window.AFOK?'<h4>저자 낭독</h4>'+o('af:author','저자 목소리','원스토리 저자가 직접 들려주는 목소리'):'')+(window.AFOK&&!window.OSEN?'<button type="button" class="it'+((function(){try{return localStorage.getItem("jw.os.hy")!=="0"}catch(e){return true}})()?' on':'')+'" id="hyTg"><span>하영이 대사는 여자아이 목소리로<br><small>저자 목소리 중 하영이가 말하는 부분만 폰의 여자 목소리로 바꿔 읽어요</small></span></button>':'')+(IOS||window.OSEN?'':'<h4>자연 음성 · 무료 무제한 (컴퓨터·안드로이드)</h4>'+o('st:M1','남성 목소리','자연스러운 남성 낭독')+o('st:F1','여성 목소리','자연스러운 여성 낭독'))+'<h4>'+(window.OSEN?'영어 프리미엄 목소리':'이 폰 목소리')+'</h4>';
+function openVs(){lastSig='';buildVoices();var o=function(v,t,sub){return '<button type="button" class="it'+(G.v===v?' on':'')+'" data-v="'+v+'"><span>'+t+(sub?'<br><small>'+sub+'</small>':'')+'</span></button>'};var h='<div class="gr"></div>'+(!window.OSEN&&window.LECS&&LECS.length?'<h4>저자 강의 (원저자 목소리)</h4>'+LECS.map(function(l){return '<button type="button" class="it" data-lec="'+l.f+'"><span>'+l.t+'<br><small>'+l.d+'</small></span></button>'}).join(''):'')+(window.AFOK?'<h4>저자 낭독</h4>'+o('af:author','저자 목소리','원스토리 저자가 직접 들려주는 목소리'):'')+(IOS||window.OSEN?'':'<h4>자연 음성 · 무료 무제한 (컴퓨터·안드로이드)</h4>'+o('st:M1','남성 목소리','자연스러운 남성 낭독')+o('st:F1','여성 목소리','자연스러운 여성 낭독'))+'<h4>'+(window.OSEN?'영어 프리미엄 목소리':'이 폰 목소리')+'</h4>';
  var L=DV.length?DV:[{name:window.OSEN?'기본 영어 목소리':'기본 한국어 목소리'}];L.forEach(function(v,i){h+=o('dv:'+i,v.name,'');});
  h+=window.OSEN?(window.OSEN_PREM?'':'<p class="nt">이 폰에 영어 프리미엄 목소리가 없어서 임시로 1개만 보여요. 아이폰 설정 → 손쉬운 사용 → 읽기 및 말하기 → 음성 → 영어 → Ava 또는 Zoe (프리미엄)을 받으면 그것만 나타나요.</p>'):'<p class="nt">더 좋은 목소리: 아이폰 설정 → 손쉬운 사용 → 읽기 및 말하기 → 음성 → 한국어에서 고품질·프리미엄 목소리를 받으면 여기에 나타나요.</p>';
- $('vsh').innerHTML=h;var hyb=document.getElementById('hyTg');if(hyb)hyb.onclick=function(e){e.stopPropagation();var n=window.__osHyToggle&&__osHyToggle();hyb.classList.toggle('on',!!n)};$('vs').hidden=false}
-fetch('./audio/os'+(window.OSEN?'en':'')+B+'_01.mp3',{method:'HEAD'}).then(function(r){window.AFOK=r.ok;if(r.ok&&(!G.vset||!localStorage.getItem('jw.os.af.m1'))){try{localStorage.setItem('jw.os.af.m1','1')}catch(e){}G.v='af:author';saveG();vLabel()}}).catch(function(){});
+ $('vsh').innerHTML=h;$('vs').hidden=false}
+fetch('./audio/os'+(window.OSEN?'en':'')+B+'_01.mp3?v=4',{method:'HEAD'}).then(function(r){window.AFOK=r.ok;if(r.ok&&(!G.vset||!localStorage.getItem('jw.os.af.m1'))){try{localStorage.setItem('jw.os.af.m1','1')}catch(e){}G.v='af:author';saveG();vLabel()}}).catch(function(){});
 document.body.appendChild($('vs'));$('vb').onclick=openVs;
 $('vs').addEventListener('click',function(e){if(e.target.id==='vs'){$('vs').hidden=true;return}var lb=e.target.closest('[data-lec]');if(lb){halt();$('vs').hidden=true;au.removeAttribute('data-af');au.onended=function(){st('강의를 끝까지 들었어요')};au.onerror=function(){st('강의 파일을 불러오지 못했어요')};au.src=lb.dataset.lec;au.playbackRate=G.rate;var pr=au.play();if(pr&&pr.catch)pr.catch(function(){});st('저자 강의 재생 중 · ⏸ 대신 다시 누르면 멈춰요');lecOn=true;$('play').textContent='⏸';return}var b=e.target.closest('.it[data-v]');if(b)pickV(b.dataset.v)});
 vLabel();
@@ -146,7 +146,7 @@ function goCh(n,keep){if(n<0||n>=D.c.length)return;var was=playing||keep;halt();
 function chunks(t,max){var out=[],s=t.match(/[^.?!。…]+[.?!。…]+["”’」)]*\s*|[^.?!。…]+$/g)||[t],cur='';s.forEach(function(x){if((cur+x).length>max&&cur){out.push(cur.trim());cur=x}else cur+=x});if(cur.trim())out.push(cur.trim());
  var o2=[];out.forEach(function(x){while(x.length>max){var k=x.lastIndexOf(' ',max);if(k<20)k=max;o2.push(x.slice(0,k));x=x.slice(k).trim()}if(x)o2.push(x)});return o2}
 var AFMISS=-1;function eng(){if(G.v==='af:author'&&AFMISS!==P.c)return 'af';return (!IOS&&G.v.indexOf('st:')===0)?'st':'dv'}
-function afSrc(){return './audio/os'+(window.OSEN?'en':'')+B+'_'+String(P.c+1).padStart(2,'0')+'.mp3?v=3'}
+function afSrc(){return './audio/os'+(window.OSEN?'en':'')+B+'_'+String(P.c+1).padStart(2,'0')+'.mp3?v=4'}
 function speakFrom(i){var OFF=0;if(window.__osOff&&window.__osOff.i===i){OFF=window.__osOff.off||0}window.__osOff=null;if(eng()==='af'){playing=true;ui();var want=afSrc();if(au.getAttribute('data-af')!==want){au.setAttribute('data-af',want);au.src=want;au.currentTime=0}au.playbackRate=G.rate;au.onended=function(){if(P.c<D.c.length-1){P.c++;P.p=0;saveP();render();scrollTo(0,0);speakFrom(0)}else{halt();st('책을 끝까지 들었어요')}};au.onerror=function(){halt();AFMISS=P.c;st('이 장은 아직 저자 목소리가 없어 폰 목소리로 읽어요');setTimeout(function(){speakFrom(i)},300)};P.p=i||0;saveP();(function(){var pp=P.p,oo=OFF;function sk(){if(!au.duration||!isFinite(au.duration))return;var tg=Math.max(0,osTimeOf(pp,oo)-0.2);if(Math.abs(au.currentTime-tg)>3||(pp===0&&!oo&&au.currentTime>3)){window.__osHold=Date.now()+2500;window.__osTgt=tg;try{au.currentTime=tg}catch(e){}}}if(au.duration&&isFinite(au.duration))sk();else au.addEventListener('loadedmetadata',sk,{once:true})})();mark(true);var pr=au.play();if(pr&&pr.catch)pr.catch(function(){});st('저자 목소리 · '+D.c[P.c].h);return}
  var c=D.c[P.c];if(i>=c.p.length){if(P.c<D.c.length-1){P.c++;P.p=0;saveP();render();scrollTo(0,0);speakFrom(0)}else{halt();st('책을 끝까지 들었어요')}return}
  P.p=i;saveP();mark(true);playing=true;ui();var e=eng();window.__osScan=OFF;queue=chunks(OFF>0?c.p[i].slice(OFF):c.p[i],e==='st'?110:e==='gm'?600:e==='gt'?180:160);qi=0;tok++;next(tok)}
@@ -435,25 +435,7 @@ window.__osToast=function(t){var d=document.getElementById('osToast');if(!d){d=d
 #osToast{position:fixed;left:50%;top:40%;transform:translate(-50%,-50%) scale(.9);background:rgba(20,20,20,.78);color:#fff;font:700 18px/1 -apple-system,sans-serif;padding:14px 20px;border-radius:16px;opacity:0;pointer-events:none;transition:.2s;z-index:100}
 #osToast.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
 </style>
-<script id="os-hy-js">(function(){
-if(window.OSEN)return;var au=document.querySelector('audio');if(!au||!window.OSX)return;
-var HY=null;fetch('./audio/hy'+OSX.B+'.json?v=1').then(function(r){return r.ok?r.json():null}).then(function(j){HY=j}).catch(function(){});
-function on(){try{return localStorage.getItem('jw.os.hy')!=='0'}catch(e){return true}}
-function kv(){var vs=speechSynthesis.getVoices().filter(function(v){return /^ko/i.test(v.lang)});var f=vs.filter(function(v){return /yuna|유나|sora|female|여/i.test(v.name)});var p=f.filter(function(v){return /premium|프리미엄|enhanced|고품질/i.test(v.name)});return p[0]||f[0]||vs[0]||null}
-var busy=false,done={};
-au.addEventListener('timeupdate',function(){
- if(busy||!HY||!on()||au.paused||!au.getAttribute('data-af'))return;
- var L=HY[String(OSX.P.c+1)];if(!L)return;var t=au.currentTime;
- for(var i=0;i<L.length;i++){var g=L[i];if(t>=g[0]-0.05&&t<g[0]+0.35){var key=OSX.P.c+':'+i;if(done[key]&&Date.now()-done[key]<4000)return;done[key]=Date.now();say(g);return}}
-});
-function say(g){busy=true;var rate=au.playbackRate||1;au.pause();var u=new SpeechSynthesisUtterance(g[2]);u.lang='ko-KR';var v=kv();if(v)try{u.voice=v}catch(e){}u.rate=Math.min(1.6,0.95*rate);u.pitch=1.15;var st=false,fin=false;
- function back(skip){if(fin)return;fin=true;busy=false;try{au.currentTime=skip?g[1]:g[0]+0.36}catch(e){}var p=au.play();if(p&&p.catch)p.catch(function(){})}
- u.onstart=function(){st=true};u.onend=function(){back(true)};u.onerror=function(){back(false)};
- try{speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){back(false);return}
- setTimeout(function(){if(!st)back(false)},1200);
- setTimeout(function(){if(!fin)back(true)},Math.max(4000,(g[1]-g[0])*3000+2000))}
-window.__osHyToggle=function(){var n=!on();try{localStorage.setItem('jw.os.hy',n?'1':'0')}catch(e){}return n};
-})();</script>
+
 <div id="ebScr" aria-label="빠르게 넘기기"><div class="tr"><i id="ebScrT"></i></div><b id="ebScrB"></b></div>
 <script id="eb-scr-js">(function(){var w=document.getElementById('ebScr'),th=document.getElementById('ebScrT'),bb=document.getElementById('ebScrB'),r=document.getElementById('ebR'),pg=document.getElementById('ebPg');if(!w||!r)return;var drag=false;
 function geo(){return w.querySelector('.tr').getBoundingClientRect()}
