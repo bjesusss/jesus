@@ -7125,7 +7125,7 @@ var os=document.getElementById('homeTabOs');if(os){var sm=os.querySelector('smal
 }
 go();})();</script>
 <script id="jw-fix3-js">(function(){
-var BUILD='1798036550';
+var BUILD='1798036788';
 function mv(){var o=document.getElementById('osOv');if(o&&o.parentNode!==document.body)document.body.appendChild(o)}
 function tb(){var t=document.querySelector('#iosHome .ios-home-tabbar');if(!t)return setTimeout(tb,400);
  if(!document.getElementById('jwTbH')){var h=document.createElement('button');h.type='button';h.id='jwTbH';h.setAttribute('aria-label','아래 메뉴 접기/펴기');h.innerHTML='<i></i><b>원스토리 · 성경 ▲</b>';t.appendChild(h);
@@ -7257,6 +7257,66 @@ html[data-theme="dark"] #scanOv .cv-s,html[data-theme="dark"] #scanOv .cv-s .pv-
 </style>
 <script id="cv-swipe-js">(function(){var x0=null,y0=null;document.addEventListener('touchstart',function(e){var c=e.target.closest&&e.target.closest('#scanOv .cv');if(!c||e.target.closest('button.cv-rec,.cv-opt')){x0=null;return}x0=e.touches[0].clientX;y0=e.touches[0].clientY},{passive:true});
 document.addEventListener('touchend',function(e){if(x0==null)return;var dx=e.changedTouches[0].clientX-x0,dy=e.changedTouches[0].clientY-y0;x0=null;if(Math.abs(dx)<50||Math.abs(dx)<Math.abs(dy)*1.3)return;var dots=[...document.querySelectorAll('#scanOv .cv-d[data-k]')];var cur=document.querySelector('#scanOv .cv-d.cur');if(!cur)return;var want=dx<0?'next':'prev';var all=[...document.querySelectorAll('#scanOv .cv-d')];var ci=all.indexOf(cur);var tgt=all[ci+(want==='next'?1:-1)];if(tgt&&tgt.dataset.k!=null)tgt.click()},{passive:true});})();</script>
+<style id="sc-apple3-css">#scanOv .sm-b .sc-btn:not(#x){background:#f2f2f7!important;color:#2c765e!important}
+#scanOv .sm-top{background:none!important}
+#scanOv .sc-pane[data-p=wd] .sc-chk:not(#x){border-radius:14px!important;border-bottom:0!important;margin-bottom:12px!important}
+#scanOv .sc-row .sc-btn:not(#x){white-space:nowrap;font-size:14.5px!important;padding:0 10px!important}
+
+/* === Reading+ all panes: Apple style === */
+#scanOv .sc-sec:not(#x){margin:16px 0 6px!important;font:700 12px/1 -apple-system,sans-serif!important;letter-spacing:.05em;text-transform:uppercase;color:#8a8a8e!important;background:none!important;padding:0!important;border:0!important}
+#scanOv .sc-st:not(#x){font:600 13px/1.4 -apple-system,sans-serif!important;color:#2c765e!important;background:rgba(44,118,94,.08)!important;border-radius:10px!important;padding:8px 10px!important;margin-top:10px!important;border:0!important}
+#scanOv .sc-chunks:not(#x){display:flex!important;flex-wrap:wrap;gap:6px!important;margin-top:12px!important}
+#scanOv .sc-ch:not(#x){border:0!important;border-radius:12px!important;background:#f2f2f7!important;padding:8px 10px!important;box-shadow:none!important;filter:none!important}
+#scanOv .sc-ch u{display:block;text-decoration:none!important;font:700 10.5px/1 -apple-system,sans-serif!important;letter-spacing:.03em;color:#8a8a8e!important;margin-bottom:4px}
+#scanOv .sc-ch span{font:500 15px/1.35 "New York",ui-serif,Georgia,serif!important;color:#111!important}
+#scanOv .sc-ch em{display:block;font-style:normal;font-size:12.5px!important;color:#2c765e!important;margin-top:3px}
+#scanOv .sc-ch.r-S{border-left:3px solid #0a84ff!important}#scanOv .sc-ch.r-V{border-left:3px solid #ff3b30!important}#scanOv .sc-ch.r-O,#scanOv .sc-ch.r-IO{border-left:3px solid #34c759!important}#scanOv .sc-ch.r-C,#scanOv .sc-ch.r-OC{border-left:3px solid #af52de!important}#scanOv .sc-ch.r-M{border-left:3px solid #c7c7cc!important}#scanOv .sc-ch.r-CONJ{border-left:3px solid #ff9f0a!important}
+#scanOv .sc-slash:not(#x){margin-top:12px!important;font:400 16px/1.55 "New York",ui-serif,Georgia,serif!important;color:#3c3c43!important;background:none!important;padding:0!important}
+#scanOv .sc-slash i{font-style:normal;color:#c7c7cc;margin:0 4px}
+#scanOv .sc-g:not(#x){margin:0!important;padding:0 0 0 18px!important}
+#scanOv .sc-g li{font:400 15px/1.55 -apple-system,"Apple SD Gothic Neo",sans-serif!important;color:#1c1c1e!important;margin:4px 0!important}
+#scanOv .sc-v:not(#x){display:flex;flex-wrap:wrap;gap:6px}
+#scanOv .sc-v span{background:#f2f2f7!important;border:0!important;border-radius:999px!important;padding:6px 12px!important;font:500 13.5px/1.2 -apple-system,sans-serif!important;color:#3c3c43!important}
+#scanOv .sc-v span b{color:#111;margin-right:6px;font-weight:700}
+#scanOv .sc-err:not(#x){background:rgba(255,59,48,.08)!important;color:#d70015!important;border:0!important;border-radius:10px!important;padding:8px 10px!important;font-size:13px!important}
+/* words */
+#scanOv .sc-chips:not(#x){display:flex!important;gap:0!important;background:rgba(118,118,128,.12)!important;border-radius:10px!important;padding:2px!important;margin:0 0 12px!important;overflow-x:auto}
+#scanOv .sc-chips button:not(#x){flex:1 0 auto;border:0!important;background:none!important;border-radius:8px!important;padding:8px 10px!important;font:600 13px/1 -apple-system,sans-serif!important;color:#3c3c43!important;box-shadow:none!important;white-space:nowrap}
+#scanOv .sc-chips button.on:not(#x){background:#fff!important;color:#111!important;box-shadow:0 2px 6px rgba(0,0,0,.1)!important}
+#scanOv .sc-w:not(#x){display:flex!important;gap:12px!important;align-items:flex-start;background:#fff!important;border:0!important;border-radius:16px!important;padding:14px!important;margin:0 0 8px!important;box-shadow:0 1px 2px rgba(0,0,0,.04)!important}
+#scanOv .sc-w .sp:not(#x){width:36px!important;height:36px!important;flex:none;border:0!important;border-radius:50%!important;background:rgba(44,118,94,.12)!important;color:#2c765e!important;font-size:13px!important;display:grid;place-items:center;padding:0!important}
+#scanOv .sc-w .ww:not(#x){font:700 18px/1.25 -apple-system,sans-serif!important;color:#111!important}
+#scanOv .sc-w .ww small{display:inline-block;font:500 12px/1 -apple-system,sans-serif!important;color:#8a8a8e!important;margin-left:6px}
+#scanOv .sc-w .wk:not(#x){font:500 15px/1.4 -apple-system,"Apple SD Gothic Neo",sans-serif!important;color:#3c3c43!important;margin-top:4px}
+#scanOv .sc-w .wx:not(#x){font:400 14px/1.45 "New York",ui-serif,Georgia,serif!important;color:#6e6e73!important;margin-top:4px}
+#scanOv .sc-w .wb{background:rgba(52,199,89,.14)!important;color:#1f8f4b!important;border:0!important;border-radius:999px!important;font-size:11.5px!important;padding:3px 8px!important}
+#scanOv .sc-w .mk button{border:0!important;border-radius:999px!important;background:#f2f2f7!important;font:600 13px/1 -apple-system,sans-serif!important;padding:8px 12px!important;color:#3c3c43!important}
+#scanOv .sc-w .mk button.on{background:#111!important;color:#fff!important}
+#scanOv .sc-w.st-u{box-shadow:inset 3px 0 0 #ff9f0a,0 1px 2px rgba(0,0,0,.04)!important}#scanOv .sc-w.st-k{opacity:.75}
+#scanOv select.sc-sel:not(#x){border:0!important;background:#fff!important;border-radius:12px!important;min-height:44px;padding:0 12px!important;font:500 15px/1 -apple-system,sans-serif!important;color:#111!important;box-shadow:none!important}
+#scanOv .sc-flash:not(#x){background:#fff!important;border:0!important;border-radius:22px!important;box-shadow:0 8px 24px rgba(0,0,0,.08)!important}
+/* summary */
+#scanOv .sm-top{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+#scanOv .sm-card{background:#fff!important;border:0!important;border-radius:20px!important;padding:16px!important;margin:0 0 12px!important;box-shadow:0 1px 2px rgba(0,0,0,.04),0 6px 18px rgba(0,0,0,.04)!important}
+#scanOv .sm-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+#scanOv .sm-h b{font:800 13px/1 -apple-system,sans-serif;letter-spacing:.04em;color:#2c765e;text-transform:uppercase}
+#scanOv .sm-p{font:400 16px/1.55 "New York",ui-serif,Georgia,serif!important;color:#1c1c1e!important}
+#scanOv .sm-in{width:100%;box-sizing:border-box;margin-top:12px;border:0!important;background:#f2f2f7!important;border-radius:12px!important;padding:12px!important;font:400 15px/1.45 -apple-system,sans-serif!important;color:#111;resize:vertical}
+#scanOv .sm-b{display:flex;gap:8px;margin-top:10px}#scanOv .sm-b .sc-btn{flex:1;min-height:44px!important;font-size:14.5px!important;background:#f2f2f7!important}
+/* library */
+#scanOv .sc-li:not(#x){background:#fff!important;border:0!important;border-radius:16px!important;padding:14px!important;margin:0 0 8px!important;box-shadow:0 1px 2px rgba(0,0,0,.04)!important}
+#scanOv .sc-li.cur:not(#x){box-shadow:inset 0 0 0 2px #2c765e!important}
+#scanOv .sc-li .lt{font:700 16px/1.3 -apple-system,sans-serif!important;color:#111!important}#scanOv .sc-li .lm{font-size:12.5px!important;color:#8a8a8e!important}
+#scanOv .sc-li .lb button{border:0!important;border-radius:999px!important;background:#f2f2f7!important;font:600 13px/1 -apple-system,sans-serif!important;padding:8px 12px!important}
+#scanOv .sc-li .lb .del{color:#ff3b30!important}
+#scanOv .sc-auth:not(#x){background:#fff!important;border:0!important;border-radius:16px!important;box-shadow:0 1px 2px rgba(0,0,0,.04)!important}
+html[data-theme="dark"] #scanOv .sm-card,html[data-theme="dark"] #scanOv .sc-w:not(#x),html[data-theme="dark"] #scanOv .sc-li:not(#x),html[data-theme="dark"] #scanOv select.sc-sel:not(#x){background:#1c1c1e!important}
+html[data-theme="dark"] #scanOv .sc-ch:not(#x),html[data-theme="dark"] #scanOv .sm-in,html[data-theme="dark"] #scanOv .sc-v span{background:#2c2c2e!important}
+html[data-theme="dark"] #scanOv .sc-ch span,html[data-theme="dark"] #scanOv .sm-p,html[data-theme="dark"] #scanOv .sc-w .ww,html[data-theme="dark"] #scanOv .sc-li .lt,html[data-theme="dark"] #scanOv .sc-g li{color:#f2f2f7!important}
+</style>
+<script id="sc-apple3-js">(function(){var RX=/^[\u2600-\u27BF\uFE0F\u200D\u2190-\u21FF\u2B00-\u2BFF\uFF0B]|^\uD83C[\uDC00-\uDFFF]|^\uD83D[\uDC00-\uDFFF]|^\uD83E[\uDD00-\uDFFF]/;
+function strip(){document.querySelectorAll('#scanOv button').forEach(function(b){if(b.classList.contains('sp')||b.closest('.sc-x')||b.id==='scRead')return;var n=b.firstChild;if(n&&n.nodeType===3){var t=n.nodeValue,o=t;for(var k=0;k<3;k++){t=t.replace(/^\s+/,'');if(RX.test(t))t=t.replace(RX,'');else break}t=t.replace(/^\s+/,'');if(t!==o&&t)n.nodeValue=t}else if(n&&n.classList&&n.classList.contains('ui-emoji')&&b.childNodes.length>1&&!b.closest('.sc-head'))n.remove()})}
+setInterval(function(){var o=document.getElementById('scanOv');if(o&&!o.hidden)strip()},800)})();</script>
 <script id="os-shelf2-js">(function(){
 function go(){var ov=document.getElementById('osOv');if(!ov||ov.querySelector('.os-tabs'))return;var g=ov.querySelector('.os-grid');var h=ov.querySelector('.os-h3');if(!g||!h)return;
 h.textContent='원스토리 (쉬운 버전)';
@@ -10112,7 +10172,7 @@ html[data-theme="dark"] #scanOv .sc-v span{background:#2b2b2e}
   if(a==='selall'){PV.sel=[];vcLoad();return}
   if(a==='sel'){var k=+b.dataset.k,ix=PV.sel.indexOf(k);if(ix>=0)PV.sel.splice(ix,1);else PV.sel.push(k);vcLoad();return}
   if(a==='lt'){var on=b.classList.toggle('on');try{localStorage.setItem('jw.pv.listen',on?'1':'0')}catch(_){}tst(on?'원어민 소리를 먼저 듣고 따라 읽어요':'원어민 소리 없이 바로 따라 읽어요');return}
-  if(a==='shadow'){if(PV.auto&&PV.phase==='tap'){pvStart();return}if(PV.auto){pvHalt();vcLoad()}else{var L1=pvList();if(L1.indexOf(PV.i)<0)PV.i=L1[0]||0;PV.pick=false;PV.auto=true;pvCycle()}return}
+  if(a==='shadow'){if(PV.auto&&PV.phase==='tap'){if(csOpen())csTurn();return}if(PV.auto){pvHalt();vcLoad()}else{var L1=pvList();if(L1.indexOf(PV.i)<0)PV.i=L1[0]||0;PV.pick=false;PV.auto=true;pvCycle()}return}
   if(a==='ext'){try{window.open(VC,'_blank','noopener')}catch(_){location.href=VC}}});
  ov.querySelector('.sc-tabs').addEventListener('click',function(){if(PV.on||PV.auto)pvHalt()});
  $('scX').addEventListener('click',function(){if(PV.on||PV.auto)pvHalt()});
@@ -10435,6 +10495,27 @@ html[data-theme="dark"] #scanOv .sc-v span{background:#2b2b2e}
   +'#scanOv .pv-btns{display:flex;gap:8px;margin-bottom:10px}#scanOv .pv-btns .sc-btn{flex:1;min-height:50px}'
   +'#scanOv .pv-mic.on{background:#c0392b!important;border-color:#c0392b!important;color:#fff!important}';
   document.head.appendChild(st)})();
+
+ /* ===== v60: 하나의 연속 음성 인식 세션으로 끝까지 (iOS 대응) ===== */
+ var CS={r:null,base:0,n:0,ign:false,alive:false,qt:0,turn:0,restarts:0};
+ function csLST(){try{return localStorage.getItem('jw.pv.listen')==='1'}catch(e){return false}}
+ function csClose(){var r=CS.r;CS.r=null;CS.alive=false;clearTimeout(CS.qt);if(r){try{r.onresult=r.onend=r.onerror=r.onstart=null;r.abort()}catch(_){}}}
+ function csOpen(){if(!SRc){tst('이 브라우저는 음성 인식이 안 돼요. Safari로 열어 주세요.');return false}csClose();var r;try{r=new SRc()}catch(e){return false}
+  r.lang='en-US';r.continuous=true;r.interimResults=true;r.maxAlternatives=1;CS.r=r;CS.base=0;CS.n=0;CS.restarts=0;
+  r.onstart=function(){CS.alive=true};
+  r.onresult=function(e){if(CS.r!==r)return;CS.n=e.results.length;if(CS.ign||!PV.auto||PV.phase!=='rec')return;var t='';for(var k=CS.base;k<e.results.length;k++)t+=' '+e.results[k][0].transcript;PV.heard=t.replace(/\s+/g,' ').trim();if(!PV.heard)return;
+   var w=ov.querySelector('.cv-st');if(w)w.textContent='듣는 중… '+PV.heard;var R=pvScore();clearTimeout(CS.qt);var my=CS.turn;CS.qt=setTimeout(function(){if(my===CS.turn)csDone()},R.ok.length&&R.ok[R.ok.length-1]?800:2200)};
+  r.onerror=function(e){var c=e&&e.error;if(c==='no-speech'||c==='aborted')return;if(PVERR[c]){tst(PVERR[c]);if(c==='not-allowed'||c==='service-not-allowed'){PV.auto=false;PV.phase='idle';csClose();vcLoad()}}};
+  r.onend=function(){if(CS.r!==r)return;CS.alive=false;if(!PV.auto)return;if(CS.restarts++<3){try{r.start();CS.base=0;CS.n=0;return}catch(_){}}CS.r=null;PV.phase='tap';vcLoad()};
+  try{r.start()}catch(e){CS.r=null;return false}return true}
+ function csDone(){if(!PV.auto||PV.phase!=='rec')return;var R=pvScore();PV.res=R;var B=pvBest();if(B[R.s]==null||R.score>B[R.s]){B[R.s]=R.score;save()}PV.phase='next';CS.base=CS.n;vcLoad();
+  var my=++CS.turn;setTimeout(function(){if(!PV.auto||my!==CS.turn||ov.hidden)return;var nx=pvNext();if(nx>=0){PV.i=nx;PV.res=null;csTurn()}else{PV.auto=false;PV.phase='idle';csClose();vcLoad();tst('끝까지 연습했어요 👏')}},1300)}
+ async function csTurn(){var my=++CS.turn,S=sens();if(!S.length||!PV.auto)return;PV.res=null;PV.heard='';
+  if(csLST()){PV.phase='listen';CS.ign=true;vcLoad();stopRead();var t=++rtok;var wd=Math.min(9000,1500+S[PV.i].split(/\s+/).length*380);await Promise.race([sayR(S[PV.i],'en',t),zz(wd)]);if(my!==CS.turn||!PV.auto)return;await zz(500);if(my!==CS.turn||!PV.auto)return}
+  CS.ign=false;CS.base=CS.n;PV.heard='';PV.phase='rec';vcLoad();
+  if(!CS.r){PV.phase='tap';vcLoad();return}}
+ async function pvCycle(){if(!CS.r){if(!csOpen()){PV.phase='tap';vcLoad();return}}csTurn()}
+ function pvHalt(){PV.auto=false;PV.phase='idle';PV.cyc++;CS.turn++;csClose();if(PV.on){PV.on=false;var r=PV.rec;PV.rec=null;if(r){try{r.abort()}catch(_){}}}stopRead()}
 })();
 </script>
 <script>(function(){
