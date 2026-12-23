@@ -7123,7 +7123,7 @@ var os=document.getElementById('homeTabOs');if(os){var sm=os.querySelector('smal
 }
 go();})();</script>
 <script id="jw-fix3-js">(function(){
-var BUILD='1798028501';
+var BUILD='1798028759';
 function mv(){var o=document.getElementById('osOv');if(o&&o.parentNode!==document.body)document.body.appendChild(o)}
 function tb(){var t=document.querySelector('#iosHome .ios-home-tabbar');if(!t)return setTimeout(tb,400);
  if(!document.getElementById('jwTbH')){var h=document.createElement('button');h.type='button';h.id='jwTbH';h.setAttribute('aria-label','아래 메뉴 접기/펴기');h.innerHTML='<i></i><b>원스토리 · 성경 ▲</b>';t.appendChild(h);
@@ -7199,8 +7199,33 @@ html[data-theme="dark"] #scanOv .sc-en:not(#x),html[data-theme="dark"] #scanOv .
 #scanOv .sc-head:not(#x){flex-wrap:wrap!important;justify-content:flex-end!important;gap:8px!important}
 #scanOv .sc-head .sc-doc:not(#x){order:2;flex:1 0 100%!important}
 #scanOv .sc-head .sc-x{order:1}
+#scanOv .sc-head:not(#x){flex-wrap:nowrap!important;justify-content:flex-start!important;align-items:center!important;padding:10px 16px 4px!important}
+#scanOv .sc-head .sc-doc:not(#x){order:0;flex:1 1 auto!important;display:block!important}
+#scanOv .sc-doc b:not(#x){display:block;font-size:22px!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+#scanOv .sc-doc small:not(#x){display:block;font-size:12px!important}
+#scanOv #scRename:not(#x){display:none!important}
+#scanOv .sc-x:not(#x){width:34px!important;height:34px!important;flex:none}
+#scanOv.has-sens .sc-msg:not(#x){display:none!important}
+#scSet{background:#fff;border-radius:14px;margin:0 0 12px;overflow:hidden}
+#scanOv #scSet>summary:not(#x){padding:0 14px!important;color:#111!important;font:500 16px/1 -apple-system,sans-serif!important}
+#scSet>summary{list-style:none;min-height:50px;display:flex;align-items:center;justify-content:space-between;padding:0 14px;font:500 16px/1 -apple-system,sans-serif;color:#111}
+#scSet>summary::-webkit-details-marker{display:none}
+#scSet>summary i{font-style:normal;color:#8a8a8e;font-size:15px}
+#scSet[open]>summary{border-bottom:.5px solid rgba(60,60,67,.18)}
+#scSet .sc-chk:not(#x){border-radius:0!important;margin:0!important}
+#scSet details#scEdit:not(#x){border-radius:0!important;margin:0!important;border-top:.5px solid rgba(60,60,67,.18)}
+html[data-theme="dark"] #scSet{background:#1c1c1e}html[data-theme="dark"] #scSet>summary{color:#f2f2f7}
 </style>
 <script id="sc-apple-js">(function(){function tidy(){var m={scPick:'사진 찍기 · 고르기',scRead:'▶︎ 전체 읽기',scVcGo:'이 본문으로 낭독 연습'};for(var k in m){var e=document.getElementById(k);if(e&&e.textContent!==m[k]&&!e.classList.contains('on'))e.textContent=m[k]}var ed=document.querySelector('#scEdit summary');if(ed&&/✎/.test(ed.textContent))ed.textContent='본문 글자 고치기 · 붙여 넣기'}setInterval(tidy,1500);tidy()})();</script>
+<script id="sc-apple2-js">(function(){
+function go(){var ov=document.getElementById('scanOv');if(!ov)return setTimeout(go,500);var pane=ov.querySelector('.sc-pane[data-p="txt"]');if(!pane)return setTimeout(go,500);
+ var t=document.getElementById('scTitle');if(t&&!t._rn){t._rn=1;t.style.cursor='pointer';t.addEventListener('click',function(){var r=document.getElementById('scRename');if(r)r.click()})}
+ if(!document.getElementById('scSet')){var chks=pane.querySelectorAll(':scope>.sc-chk, :scope>label.sc-chk');var ed=document.getElementById('scEdit');if(!chks.length)return setTimeout(go,500);
+  var d=document.createElement('details');d.id='scSet';d.innerHTML='<summary><span>읽기 설정</span><i id="scSetV"></i></summary>';chks[0].parentNode.insertBefore(d,chks[0]);chks.forEach(function(c){d.appendChild(c)});if(ed)d.appendChild(ed)}
+ var v=document.getElementById('scSetV');if(v){var sp=document.getElementById('scSpd'),ko=document.getElementById('scKo');v.textContent=(sp?sp.textContent:'')+(ko&&ko.selectedIndex>=0?' · '+ko.options[ko.selectedIndex].text.replace(/ \(.*\)/,''):'')+'  ›'}
+ var ss=document.getElementById('scSens');ov.classList.toggle('has-sens',!!(ss&&ss.querySelector('.sc-sen')));
+}
+setInterval(go,1000);go();})();</script>
 <script id="os-shelf2-js">(function(){
 function go(){var ov=document.getElementById('osOv');if(!ov||ov.querySelector('.os-tabs'))return;var g=ov.querySelector('.os-grid');var h=ov.querySelector('.os-h3');if(!g||!h)return;
 h.textContent='원스토리 (쉬운 버전)';
