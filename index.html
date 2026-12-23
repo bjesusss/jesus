@@ -7125,7 +7125,7 @@ var os=document.getElementById('homeTabOs');if(os){var sm=os.querySelector('smal
 }
 go();})();</script>
 <script id="jw-fix3-js">(function(){
-var BUILD='1798036234';
+var BUILD='1798036550';
 function mv(){var o=document.getElementById('osOv');if(o&&o.parentNode!==document.body)document.body.appendChild(o)}
 function tb(){var t=document.querySelector('#iosHome .ios-home-tabbar');if(!t)return setTimeout(tb,400);
  if(!document.getElementById('jwTbH')){var h=document.createElement('button');h.type='button';h.id='jwTbH';h.setAttribute('aria-label','아래 메뉴 접기/펴기');h.innerHTML='<i></i><b>원스토리 · 성경 ▲</b>';t.appendChild(h);
@@ -7228,7 +7228,10 @@ function go(){var ov=document.getElementById('scanOv');if(!ov)return setTimeout(
  var ss=document.getElementById('scSens');ov.classList.toggle('has-sens',!!(ss&&ss.querySelector('.sc-sen')));
 }
 setInterval(go,1000);go();})();</script>
-<style id="cv-css">#scanOv .cv-opt{display:flex;gap:8px;margin-top:6px}#scanOv .cv-ls{border:0;background:rgba(10,132,255,.12);color:#0a84ff;border-radius:999px;padding:9px 14px;font:700 14px/1 -apple-system,sans-serif}
+<style id="cv-css">#scanOv .cv-seg{display:flex;background:rgba(118,118,128,.12);border-radius:10px;padding:2px;margin-top:4px}#scanOv .cv-seg button{border:0;background:none;border-radius:8px;padding:8px 18px;font:600 14px/1 -apple-system,sans-serif;color:#3c3c43}#scanOv .cv-seg button.on{background:#fff;color:#111;box-shadow:0 2px 6px rgba(0,0,0,.1)}
+#scanOv .cv-ls.g{background:rgba(52,199,89,.14);color:#1f8f4b}
+#scanOv .cv-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;width:100%;max-width:420px;margin-top:10px;background:#fff;border-radius:18px;padding:12px;box-shadow:0 6px 20px rgba(0,0,0,.08)}#scanOv .cv-grid button{height:42px;border:0;border-radius:12px;background:rgba(118,118,128,.12);font:700 15px/1 -apple-system,sans-serif;color:#111}#scanOv .cv-grid button.done{color:#1f8f4b}#scanOv .cv-grid button.on{background:#0a84ff;color:#fff}#scanOv .cv-grid button.w{grid-column:span 3;font-size:14px}#scanOv .cv-grid button.ok{background:#111;color:#fff}
+#scanOv .cv-opt{display:flex;gap:8px;margin-top:6px}#scanOv .cv-ls{border:0;background:rgba(10,132,255,.12);color:#0a84ff;border-radius:999px;padding:9px 14px;font:700 14px/1 -apple-system,sans-serif}
 #scanOv .cv-s .pv-w{text-decoration:none!important;border:0!important;background:none!important;padding:0!important}
 #scanOv .cv-lt{margin-top:6px;border:0;background:rgba(118,118,128,.12);border-radius:999px;padding:9px 14px 9px 10px;display:flex;align-items:center;gap:8px;font:600 14px/1 -apple-system,sans-serif;color:#3c3c43}#scanOv .cv-lt i{width:34px;height:20px;border-radius:10px;background:#c7c7cc;position:relative;transition:.2s}#scanOv .cv-lt i::after{content:'';position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;transition:.2s;box-shadow:0 1px 2px rgba(0,0,0,.2)}#scanOv .cv-lt.on i{background:#34c759}#scanOv .cv-lt.on i::after{left:16px}
 #scanOv .cv-rec.mic i{width:66px;height:66px;border-radius:50%;background:#0a84ff;animation:cvp 1.2s ease-in-out infinite}@keyframes cvp{0%,100%{transform:scale(1)}50%{transform:scale(.86)}}#scanOv .cv-st.tap{color:#0a84ff;font-weight:700}
@@ -10049,7 +10052,7 @@ html[data-theme="dark"] #scanOv .sc-v span{background:#2b2b2e}
 
  /* ---------- 낭독 연습: 앱 안에서 문장별로 듣고 → 따라 읽고 → 채점 ---------- */
  var SRc=window.SpeechRecognition||window.webkitSpeechRecognition||null;
- var PV={i:0,rec:null,on:false,heard:'',auto:false,res:null,cyc:0,t:0,did:''};
+ var PV={i:0,rec:null,on:false,heard:'',auto:false,res:null,cyc:0,t:0,did:''};PV.sel=[];PV.pick=false;function pvList(){var n=sens().length,L=PV.sel.filter(function(k){return k<n}).sort(function(a,b){return a-b});if(!L.length){L=[];for(var k=0;k<n;k++)L.push(k)}return L}function pvNext(){var L=pvList();for(var j=0;j<L.length;j++)if(L[j]>PV.i)return L[j];return -1}
  var PVERR={'not-allowed':'마이크가 막혀 있어요. Safari 주소창의 가가 → 웹사이트 설정 → 마이크 → 허용으로 바꿔 주세요.','service-not-allowed':'iPhone 받아쓰기가 꺼져 있어요. 설정 → 일반 → 키보드 → 받아쓰기 활성화를 켜 주세요.','audio-capture':'마이크를 쓸 수 없어요. 통화 중이거나 다른 앱이 마이크를 쓰고 있는지 확인해 주세요.','network':'음성 인식 서버에 연결하지 못했어요. 인터넷을 확인해 주세요.','language-not-supported':'받아쓰기 언어에 영어(미국)를 추가해 주세요.'};
  var NUMW={'0':'zero','1':'one','2':'two','3':'three','4':'four','5':'five','6':'six','7':'seven','8':'eight','9':'nine','10':'ten'};
  function pvNorm(w){return String(w||'').toLowerCase().replace(/[’‘`]/g,"'").replace(/[^a-z0-9']/g,'')}
@@ -10065,13 +10068,13 @@ html[data-theme="dark"] #scanOv .sc-v span{background:#2b2b2e}
   if(!S.length){p.innerHTML='<div class="sc-empty">먼저 본문·읽기 탭에서 사진을 찍어 주세요.<br>본문이 생기면 문장마다 듣고 따라 읽으며 점수를 받을 수 있어요.</div>';return}
   if(PV.i>=S.length)PV.i=0;var B=pvBest(),s=S[PV.i],R=PV.res&&PV.res.s===s?PV.res:null,n=S.length,i=PV.i,ph=PV.auto?(PV.phase||'listen'):'idle';
   var dot=function(k,sz){if(k<0||k>=n)return '<i class="cv-d '+sz+' e"></i>';var v=B[S[k]];return '<i class="cv-d '+sz+(k===i?' cur':v!=null?' ok':'')+'"'+(k===i?'':' data-pv="go" data-k="'+k+'"')+'>'+(k!==i&&v!=null?'✓':'')+'</i>'};
-  var st=ph==='tap'?'<span class="cv-st tap">내 차례예요 · 아래 버튼을 눌러 따라 읽기</span>':ph==='listen'?'<span class="cv-st">원어민 듣는 중…</span>':ph==='rec'?'<span class="cv-wave">'+new Array(26).join('<b></b>')+'</span><span class="cv-st">따라 읽어 보세요 · 듣는 중…</span>':ph==='next'?'<span class="cv-st ok">✓ '+(R?R.score+'점 · ':'')+'다음 문구로 이동 중…</span>':'<span class="cv-st">빨간 버튼을 누르면 끝 문장까지<br>따라 읽기가 계속 이어져요</span>';
+  var st=ph==='tap'?'<span class="cv-st tap">내 차례예요 · 아래 버튼을 눌러 따라 읽기</span>':ph==='listen'?'<span class="cv-st">원어민 듣는 중…</span>':ph==='rec'?'<span class="cv-wave">'+new Array(26).join('<b></b>')+'</span><span class="cv-st">따라 읽어 보세요 · 듣는 중…</span>':ph==='next'?'<span class="cv-st ok">✓ '+(R?R.score+'점 · ':'')+'다음 문구로 이동 중…</span>':'<span class="cv-st">빨간 버튼을 누르면 '+(PV.sel.length?'고른 문장만':'끝 문장까지')+' 계속 이어져요</span>';
   p.innerHTML='<div class="cv">'
    +'<div class="cv-dots">'+dot(i-2,'s')+dot(i-1,'m')+dot(i,'l')+dot(i+1,'m')+dot(i+2,'s')+'</div>'
-   +'<div class="cv-cnt">'+n+'개 중 '+(i+1)+'개</div>'
+   +'<div class="cv-cnt">'+(PV.sel.length?'고른 '+pvList().length+'개 중 '+(pvList().indexOf(i)+1)+'번째 · ':'')+n+'개 중 '+(i+1)+'번</div>'
    +'<div class="cv-s" data-pv="listen"><span>'+(R?pvMarked(s,R):esc(s))+'</span></div>'
    +'<div class="cv-stw">'+st+'</div>'
-   +'<div class="cv-opt">'+'<button type="button" class="cv-lt'+((function(){try{return localStorage.getItem('jw.pv.listen')==='1'}catch(e){return true}})()?' on':'')+'" data-pv="lt"><i></i>자동으로 먼저 듣기</button>'+'<button type="button" class="cv-ls" data-pv="listen">▶ 원어민 듣기</button></div>'
+   +'<div class="cv-seg"><button type="button" data-pv="m0" class="'+(!(function(){try{return localStorage.getItem('jw.pv.listen')==='1'}catch(e){return false}})()?'on':'')+'">말하기만</button><button type="button" data-pv="m1" class="'+((function(){try{return localStorage.getItem('jw.pv.listen')==='1'}catch(e){return false}})()?'on':'')+'">듣고 말하기</button></div>'+'<div class="cv-opt"><button type="button" class="cv-ls" data-pv="listen">▶ 이 문장 듣기</button><button type="button" class="cv-ls g" data-pv="pick">'+(PV.sel.length?'고른 문장 '+PV.sel.length+'개':'문장 고르기')+'</button></div>'+(PV.pick?'<div class="cv-grid">'+S.map(function(x,k){return '<button type="button" data-pv="sel" data-k="'+k+'" class="'+(PV.sel.indexOf(k)>=0?'on':'')+(B[x]!=null?' done':'')+'">'+(k+1)+'</button>'}).join('')+'<button type="button" data-pv="selall" class="w">전체로</button><button type="button" data-pv="pickok" class="w ok">완료</button></div>':'')
    +'<button type="button" class="cv-rec'+(PV.auto?(ph==='tap'?' mic':' on'):'')+'" data-pv="shadow" aria-label="'+(PV.auto?'멈춤':'연속 시작')+'"><i></i></button>'
    +(SRc?'':'<div class="sc-msg">이 브라우저는 음성 인식이 안 돼요. Safari에서 설정 → 일반 → 키보드 → 받아쓰기를 켜 주세요.</div>')
    +'</div>'}
@@ -10079,8 +10082,8 @@ html[data-theme="dark"] #scanOv .sc-v span{background:#2b2b2e}
  function pvStop(grade){var r=PV.rec;PV.rec=null;clearTimeout(PV.t);if(r){try{r.onresult=r.onend=r.onerror=null;r.stop()}catch(_){}}
   if(!PV.on)return;PV.on=false;
   if(grade!==false){var R=pvScore();PV.res=R;var B=pvBest();if(B[R.s]==null||R.score>B[R.s]){B[R.s]=R.score;save()}
-   if(PV.auto){PV.phase='next';var my=PV.cyc;setTimeout(function(){if(!PV.auto||my!==PV.cyc||ov.hidden)return;var n=sens().length;if(PV.i<n-1){PV.i++;pvCycle()}else{PV.auto=false;vcLoad();tst('끝까지 연습했어요 👏')}},1600)}}
-  else if(PV.auto){PV.phase='next';var my2=PV.cyc;setTimeout(function(){if(!PV.auto||my2!==PV.cyc||ov.hidden)return;if(PV.i<sens().length-1){PV.i++;pvCycle()}else{PV.auto=false;PV.phase='idle';vcLoad()}},1200)}
+   if(PV.auto){PV.phase='next';var my=PV.cyc;setTimeout(function(){if(!PV.auto||my!==PV.cyc||ov.hidden)return;var nx=pvNext();if(nx>=0){PV.i=nx;pvCycle()}else{PV.auto=false;vcLoad();tst('끝까지 연습했어요 👏')}},1600)}}
+  else if(PV.auto){PV.phase='next';var my2=PV.cyc;setTimeout(function(){if(!PV.auto||my2!==PV.cyc||ov.hidden)return;var nx2=pvNext();if(nx2>=0){PV.i=nx2;pvCycle()}else{PV.auto=false;PV.phase='idle';vcLoad()}},1200)}
   vcLoad()}
  function pvStart(){if(!SRc){tst('이 브라우저는 음성 인식을 지원하지 않아요. Safari로 열어 주세요.');PV.auto=false;vcLoad();return}
   stopRead();var r;try{r=new SRc()}catch(e){tst('음성 인식을 시작하지 못했어요');PV.auto=false;return}
@@ -10103,8 +10106,13 @@ html[data-theme="dark"] #scanOv .sc-v span{background:#2b2b2e}
   if(a==='prev'||a==='next'){pvHalt();PV.i=Math.max(0,Math.min(S.length-1,PV.i+(a==='next'?1:-1)));PV.res=null;vcLoad();return}
   if(a==='listen'){if(PV.on||PV.auto){pvHalt()}vcLoad();var t=++rtok;sayR(S[PV.i],'en',t);return}
   if(a==='rec'){if(PV.on){PV.auto=false;pvStop()}else{PV.auto=false;PV.cyc++;pvStart()}return}
+  if(a==='m0'||a==='m1'){try{localStorage.setItem('jw.pv.listen',a==='m1'?'1':'0')}catch(_){}var wasA=PV.auto;if(wasA){pvHalt();PV.auto=true;setTimeout(pvCycle,300)}vcLoad();return}
+  if(a==='pick'){PV.pick=!PV.pick;vcLoad();return}
+  if(a==='pickok'){PV.pick=false;var L0=pvList();if(L0.indexOf(PV.i)<0)PV.i=L0[0]||0;PV.res=null;vcLoad();return}
+  if(a==='selall'){PV.sel=[];vcLoad();return}
+  if(a==='sel'){var k=+b.dataset.k,ix=PV.sel.indexOf(k);if(ix>=0)PV.sel.splice(ix,1);else PV.sel.push(k);vcLoad();return}
   if(a==='lt'){var on=b.classList.toggle('on');try{localStorage.setItem('jw.pv.listen',on?'1':'0')}catch(_){}tst(on?'원어민 소리를 먼저 듣고 따라 읽어요':'원어민 소리 없이 바로 따라 읽어요');return}
-  if(a==='shadow'){if(PV.auto&&PV.phase==='tap'){pvStart();return}if(PV.auto){pvHalt();vcLoad()}else{PV.auto=true;pvCycle()}return}
+  if(a==='shadow'){if(PV.auto&&PV.phase==='tap'){pvStart();return}if(PV.auto){pvHalt();vcLoad()}else{var L1=pvList();if(L1.indexOf(PV.i)<0)PV.i=L1[0]||0;PV.pick=false;PV.auto=true;pvCycle()}return}
   if(a==='ext'){try{window.open(VC,'_blank','noopener')}catch(_){location.href=VC}}});
  ov.querySelector('.sc-tabs').addEventListener('click',function(){if(PV.on||PV.auto)pvHalt()});
  $('scX').addEventListener('click',function(){if(PV.on||PV.auto)pvHalt()});
@@ -10113,7 +10121,7 @@ html[data-theme="dark"] #scanOv .sc-v span{background:#2b2b2e}
   if(!PV.on)return;PV.on=false;
   if(grade!==false&&!String(PV.heard||'').trim()){grade=false;if(!PV.auto)tst('목소리가 안 들렸어요. 다시 눌러 또박또박 읽어 주세요.')}
   if(grade!==false){var R=pvScore();PV.res=R;var B=pvBest();if(B[R.s]==null||R.score>B[R.s]){B[R.s]=R.score;save()}
-   if(PV.auto){PV.phase='next';var my=PV.cyc;setTimeout(function(){if(!PV.auto||my!==PV.cyc||ov.hidden)return;var n=sens().length;if(PV.i<n-1){PV.i++;pvCycle()}else{PV.auto=false;PV.phase='idle';vcLoad();tst('끝까지 연습했어요 👏')}},1600)}}
+   if(PV.auto){PV.phase='next';var my=PV.cyc;setTimeout(function(){if(!PV.auto||my!==PV.cyc||ov.hidden)return;var nx=pvNext();if(nx>=0){PV.i=nx;pvCycle()}else{PV.auto=false;PV.phase='idle';vcLoad();tst('끝까지 연습했어요 👏')}},1600)}}
   else if(PV.auto){PV.phase='tap'}
   vcLoad()}
  function pvStart(){if(!SRc){tst('이 브라우저는 음성 인식을 지원하지 않아요. Safari로 열어 주세요.');PV.auto=false;vcLoad();return}
