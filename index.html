@@ -6834,7 +6834,7 @@ function copy(){try{if(navigator.clipboard&&navigator.clipboard.writeText){navig
 window.jwShareApp=function(){copy();if(navigator.share){navigator.share({title:'Jesus Way Maker',text:'Jesus Way Maker 앱',url:URL_}).catch(function(){})}};
 function put(){var top=document.getElementById('jwTop');if(!top||document.getElementById('jwShareTop'))return;var r=top.querySelector('.jw-right')||top;var b=document.createElement('button');b.className='jw-ico';b.id='jwShareTop';b.type='button';b.title='앱 공유';b.setAttribute('aria-label','앱 주소 복사·공유');b.style.order='998';b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 8l5-5 5 5"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>';b.onclick=window.jwShareApp;var g=document.getElementById('jwGear');if(g&&g.parentNode===r)r.insertBefore(b,g);else r.appendChild(b)}
 if(document.readyState!=='loading')put();else document.addEventListener('DOMContentLoaded',put);setTimeout(put,1200);setTimeout(put,3000)})();</script>
-<style id="jw-home3-css">#h3goods{display:none!important}
+<style id="jw-home3-css">
 #iosHome .ios-home-scroll>:not(#jwHome3):not(.ios-day-card){display:none!important}
 #iosHome .ios-day-card{display:none!important}
 #iosHome.jw-daypick .ios-day-card{display:block!important}
@@ -6870,6 +6870,22 @@ if(document.readyState!=='loading')put();else document.addEventListener('DOMCont
 #jwGoods .gi img{width:100%;display:block;height:auto;background:#111}
 #jwGoods .gi div{padding:10px 14px 12px}
 #jwGoods .gi b{display:block;font-size:15px}#jwGoods .gi span{font-size:12px;color:#5c6b63}
+
+#jwHome3{gap:8px}
+.h3c{padding:11px 15px;gap:4px}.h3w{font-size:25px}.h3row{margin-top:2px}.h3b{height:36px}
+.h3main{border:0;width:100%;display:flex;align-items:center;gap:14px;text-align:left;font:inherit;background:#2e6b52;color:#fff;border-radius:22px;padding:14px 16px;min-height:86px}
+.h3mi{width:54px;height:54px;border-radius:16px;background:#ffffff26;display:grid;place-items:center;flex:none}
+.h3mt{display:flex;flex-direction:column;gap:3px;flex:1}.h3mt small{font-size:12px;opacity:.85}.h3mt b{font-size:21px}
+.h3ar{font-size:28px;opacity:.8}
+.h3big{min-height:64px;padding:10px 14px;gap:3px}.h3big b{font-size:16px}
+.h3sm{height:56px}
+.h3gd{position:relative;overflow:hidden}.h3gd img{width:30px;height:30px;border-radius:8px;object-fit:cover}
+#iosHome .ios-home-tabbar:not(#x):not(#y){height:30dvh!important;min-height:180px!important;display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:1fr;gap:8px;padding:8px 8px calc(8px + env(safe-area-inset-bottom,0px))!important;margin:8px 0 0!important;border-radius:22px!important;align-items:stretch}
+#iosHome .ios-home-tabbar button:not(#x){background:#f1f5f2!important;border-radius:16px!important;color:#2e6b52!important;flex-direction:row!important;justify-content:flex-start!important;align-items:center!important;gap:10px!important;padding:0 14px!important;min-width:0!important}
+#iosHome .ios-home-tabbar button svg{width:28px!important;height:28px!important}
+#iosHome .ios-home-tabbar button small:not(#x){font-size:15px!important;font-weight:750!important;color:#1d2320!important;white-space:normal!important;text-align:left;line-height:1.2}
+body.night #iosHome .ios-home-tabbar button:not(#x){background:#28302b!important;color:#9fd1b8!important}
+body.night #iosHome .ios-home-tabbar button small:not(#x){color:#e8eee9!important}
 body.night .h3c,body.night .h3big.w,body.night .h3sm,body.night .h3goods{background:#1f2622;color:#e8eee9}
 body.night #jwHome3 h2.h3t,body.night .h3m{color:#e8eee9}
 body.night .h3ex{background:#28302b;color:#d6ddd8}
@@ -6888,10 +6904,10 @@ function build(){var home=$('iosHome');if(!home||$('jwHome3'))return;var sc=home
 var ex=w&&w.example?String(w.example).replace(/\{([^}]*)\}\([A-Z]\)/g,'<b>$1</b>').replace(/\{([^}]*)\}/g,'<b>$1</b>'):'';
 var syn=(w&&w.synonyms&&w.synonyms.length)?' · ≈ '+w.synonyms.slice(0,2).map(function(s){return esc(s[1])}).join(', '):'';
 box.innerHTML='<div class="h3top"><h2 class="h3t">오늘의 영어</h2><button type="button" class="h3pick" id="h3pick">Day 바꾸기 ›</button></div>'+(w?'<div class="h3c"><span class="h3k">오늘의 단어 · Day '+w.day+'</span><span class="h3w">'+esc(w.word)+'</span><span class="h3m">'+esc(w.meaning)+syn+'</span><div class="h3ex" id="h3ex" hidden>'+ex+(w.ko?'<br><span style="color:#5c6b63">'+esc(w.ko)+'</span>':'')+'</div><div class="h3row"><button type="button" class="h3b" id="h3say">'+ic('mic',18)+'따라 말하기</button><button type="button" class="h3b g" id="h3exb">예문 보기</button></div></div>':'')
-+'<div class="h3g2"><button type="button" class="h3big p" id="h3go"><small>이어 하기</small><b>Day <span id="h3day">'+curDay()+'</span> 단어 카드</b><small>기본 단어장</small></button><button type="button" class="h3big w" id="h3rev"><small style="color:#5c6b63">복습</small><b>헷갈린 단어</b><small style="color:#5c6b63">퀴즈로 다시</small></button></div>'
++'<button type="button" class="h3main" id="h3i"><span class="h3mi">'+ic('pic',30)+'</span><span class="h3mt"><small>메인 학습</small><b>그림 기억</b><small>그림으로 단어 외우기</small></span><span class="h3ar">›</span></button>'+'<div class="h3g2"><button type="button" class="h3big w" id="h3go"><small style="color:#5c6b63">이어 하기</small><b>Day <span id="h3day">'+curDay()+'</span> 단어 카드</b><small style="color:#5c6b63">기본 단어장</small></button><button type="button" class="h3big w" id="h3rev"><small style="color:#5c6b63">복습</small><b>헷갈린 단어</b><small style="color:#5c6b63">퀴즈로 다시</small></button></div>'
 
-+'<div class="h3g3"><button type="button" class="h3sm" id="h3p">'+ic('pen',20)+'단어 연습</button><button type="button" class="h3sm" id="h3r">'+ic('read',20)+'Reading+</button><button type="button" class="h3sm" id="h3i">'+ic('pic',20)+'그림 기억</button></div>'
-+'<button type="button" class="h3goods" id="h3goods"><img src="./goods/s5.jpg" alt=""><b>Jesus Way Maker 굿즈</b><span style="color:#9aa59f">›</span></button>';
++'<div class="h3g3"><button type="button" class="h3sm" id="h3p">'+ic('pen',20)+'단어 연습</button><button type="button" class="h3sm" id="h3r">'+ic('read',20)+'Reading+</button><button type="button" class="h3sm h3gd" id="h3goods"><img src="./goods/s5.jpg" alt="">굿즈</button></div>'
++'<span hidden><b><span style="color:#9aa59f">›</span></button>';
 sc.insertBefore(box,sc.firstChild);var dc=home.querySelector('.ios-day-card');if(dc){var tp=box.querySelector('.h3top');tp.parentNode.insertBefore(dc,tp.nextSibling)}
 function click(id){var e=$(id);if(e)e.click()}
 if(w){$('h3say').onclick=function(){speak(w.word)};$('h3exb').onclick=function(){var e=$('h3ex');e.hidden=!e.hidden;this.textContent=e.hidden?'예문 보기':'예문 닫기';if(!e.hidden&&w.example)speak(String(w.example).replace(/\{([^}]*)\}(\([A-Z]\))?/g,'$1'))}}
