@@ -6973,6 +6973,23 @@ body.night #iosHome .ios-home-tabbar button:not(#x){background:#332b1e!important
 }
 
 @media (max-height:780px){.sqs{display:none}.sqm{-webkit-line-clamp:2;font-size:14px}.sqvt{-webkit-line-clamp:3;font-size:14px}.sqb{height:34px}}
+
+.sqv{order:-1}
+#jwHome3 .h3g2 .h3big{min-height:56px}
+#iosHome .ios-home-tabbar::before{content:none!important;display:none!important}
+#iosHome .ios-home-tabbar:not(#x):not(#y){grid-template-columns:repeat(6,minmax(0,1fr))!important;grid-template-rows:1.25fr 1fr!important}
+#iosHome .ios-home-tabbar>button{grid-column:span 2;order:3}
+#iosHome .ios-home-tabbar>#homeTabOs{grid-column:span 3;order:1;background:#8a5a22!important;color:#fff!important}
+#iosHome .ios-home-tabbar>#homeTabOs small:not(#x){color:#fff!important;font-size:18px!important}
+#iosHome .ios-home-tabbar>#jwBibGoods{grid-column:span 3;order:2}
+#iosHome .ios-home-tabbar>#jwBibGoods img{width:34px;height:34px;border-radius:9px;object-fit:cover;display:block}
+#iosHome .ios-home-tabbar>button:not(#homeTabOs):not(#jwBibGoods){flex-direction:column!important;justify-content:center!important;gap:4px!important;padding:0 4px!important}
+#iosHome .ios-home-tabbar>button:not(#homeTabOs):not(#jwBibGoods) small:not(#x){font-size:14px!important;text-align:center!important}
+#iosHome .ios-home-tabbar>button:not(#homeTabOs):not(#jwBibGoods) svg{width:24px!important;height:24px!important}
+#jwGoods .gh{margin:6px 2px 0;font-size:16px;font-weight:800;color:#1d2320}
+@media (max-height:780px){#jwHome3 .h3g2{gap:6px}#jwHome3 .h3g2 .h3big{min-height:46px;padding:6px 12px}#jwHome3 .h3g2 .h3big small{display:none}}
+#iosHome .ios-home-tabbar>button#homeTabOs:not(#x):not(#y){background:#8a5a22!important;color:#fff!important}
+.sqm{word-break:keep-all!important}
 body.night .h3c,body.night .h3big.w,body.night .h3sm,body.night .h3goods{background:#1f2622;color:#e8eee9}
 body.night #jwHome3 h2.h3t,body.night .h3m{color:#e8eee9}
 body.night .h3ex{background:#28302b;color:#d6ddd8}
@@ -6986,15 +7003,14 @@ var GOODS_OS=[['s1','ONE STORY 맨투맨 · 샌드','앞면'],['s2','ONE STORY �
 function todayWord(){try{var D=window.DATA||(typeof DATA!=='undefined'?DATA:null);if(!D||!D.length)return null;var d=new Date(),k=Math.floor((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()))/864e5);return D[k%D.length]}catch(e){return null}}
 function curDay(){var d=$('daySelect');return d?(Number(d.value)||1):1}
 function speak(t){try{var u=new SpeechSynthesisUtterance(t);u.lang='en-US';u.rate=0.9;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
-function goods(L,T){L=L||GOODS;T=T||'Jesus Way Maker 굿즈';var g=$('jwGoods');if(g)g.remove();{g=document.createElement('div');g.id='jwGoods';g.hidden=true;g.innerHTML='<header><button type="button" aria-label="닫기" id="jwGoodsX">‹</button><b>'+esc(T)+'</b></header><div class="gl">'+L.map(function(x){return '<div class="gi"><img loading="lazy" src="./goods/'+x[0]+'.jpg" alt="'+esc(x[1])+'"><div><b>'+esc(x[1])+'</b><span>'+esc(x[2])+'</span></div></div>'}).join('')+'</div>';document.body.appendChild(g);$('jwGoodsX').onclick=function(){g.hidden=true;var t=document.getElementById('jwTop');if(t)t.style.visibility=''}}g.hidden=false;var t=document.getElementById('jwTop');if(t)t.style.visibility='hidden'}
-window.__jwGoods=function(){goods(GOODS_OS,'원스토리 굿즈')};window.__jwGoodsOS=GOODS_OS;
+function goods(L,T){L=L||GOODS;T=T||'Jesus Way Maker 굿즈';var g=$('jwGoods');if(g)g.remove();{g=document.createElement('div');g.id='jwGoods';g.hidden=true;g.innerHTML='<header><button type="button" aria-label="닫기" id="jwGoodsX">‹</button><b>'+esc(T)+'</b></header><div class="gl">'+(L===GOODS?'':'<h4 class="gh">ONE STORY</h4>')+L.map(function(x){if(x[0]==='_')return '<h4 class="gh">Jesus Way Maker</h4>';return '<div class="gi"><img loading="lazy" src="./goods/'+x[0]+'.jpg" alt="'+esc(x[1])+'"><div><b>'+esc(x[1])+'</b><span>'+esc(x[2])+'</span></div></div>'}).join('')+'</div>';document.body.appendChild(g);$('jwGoodsX').onclick=function(){g.hidden=true;var t=document.getElementById('jwTop');if(t)t.style.visibility=''}}g.hidden=false;var t=document.getElementById('jwTop');if(t)t.style.visibility='hidden'}
+window.__jwGoods=function(){goods(GOODS_OS.concat([['_','','']]).concat(GOODS),'굿즈')};window.__jwGoodsOS=GOODS_OS;
 function build(){var home=$('iosHome');if(!home||$('jwHome3'))return;var sc=home.querySelector('.ios-home-scroll');if(!sc)return;var w=todayWord(),box=document.createElement('div');box.id='jwHome3';
 var ex=w&&w.example?String(w.example).replace(/\{([^}]*)\}\([A-Z]\)/g,'<b>$1</b>').replace(/\{([^}]*)\}/g,'<b>$1</b>'):'';
 var syn=(w&&w.synonyms&&w.synonyms.length)?' · ≈ '+w.synonyms.slice(0,2).map(function(s){return esc(s[1])}).join(', '):'';
 box.innerHTML='<div class="h3top"><h2 class="h3t"><small>Jesus Way Maker</small>오늘의 영어</h2><button type="button" class="h3pick" id="h3pick">Day 바꾸기 ›</button></div>'+'<div class="h3sq">'+(w?'<div class="sq sqw"><span class="sqk">오늘의 단어 · Day '+w.day+'</span><span class="sqword">'+esc(w.word)+'</span><span class="sqm">'+esc(w.meaning)+'</span>'+(syn?'<span class="sqs">'+syn.replace(' · ','')+'</span>':'')+'<span class="sqbt"><button type="button" class="sqb" id="h3say" aria-label="단어 듣기">'+ic('mic',20)+'</button><button type="button" class="sqb t" id="h3exb">예문</button></span></div>':'')+'<div class="sq sqv"><span class="sqk">오늘의 영어 성경</span><span class="sqvt" id="h3vt"></span><span class="sqvr" id="h3vr"></span><span class="sqbt"><button type="button" class="sqb" id="h3vsay" aria-label="말씀 듣기">'+ic('mic',20)+'</button><a class="sqb t" id="h3vl" target="_blank" rel="noopener">본문 ↗</a></span></div></div>'+(w?'<div class="h3ex" id="h3ex" hidden>'+ex+(w.ko?'<br><span style="color:#5c6b63">'+esc(w.ko)+'</span>':'')+'</div>':'')
-+'<button type="button" class="h3main" id="h3i"><span class="h3mi">'+ic('pic',30)+'</span><span class="h3mt"><b>그림 기억</b><small>그림으로 단어 외우기</small></span><span class="h3ar">›</span></button>'+'<div class="h3g2"><button type="button" class="h3big w" id="h3go"><small style="color:#5c6b63">이어 하기</small><b>Day <span id="h3day">'+curDay()+'</span> 단어 카드</b><small style="color:#5c6b63">기본 단어장</small></button><button type="button" class="h3big w" id="h3rev"><small style="color:#5c6b63">복습</small><b>헷갈린 단어</b><small style="color:#5c6b63">퀴즈로 다시</small></button></div>'
++'<button type="button" class="h3main" id="h3i"><span class="h3mi">'+ic('pic',30)+'</span><span class="h3mt"><b>그림 기억</b><small>그림으로 단어 외우기</small></span><span class="h3ar">›</span></button>'+'<div class="h3g2"><button type="button" class="h3big w" id="h3go"><small style="color:#5c6b63">이어 하기</small><b>Day <span id="h3day">'+curDay()+'</span> 단어 카드</b><small style="color:#5c6b63">기본 단어장</small></button><button type="button" class="h3big w" id="h3rev"><small style="color:#5c6b63">복습</small><b>헷갈린 단어</b><small style="color:#5c6b63">퀴즈로 다시</small></button><button type="button" class="h3big w" id="h3p"><small style="color:#5c6b63">연습</small><b>단어 연습</b></button><button type="button" class="h3big w" id="h3r"><small style="color:#5c6b63">읽기</small><b>Reading+</b></button></div>'+'<button type="button" id="h3goods" hidden></button>'
 
-+'<div class="h3g3"><button type="button" class="h3sm" id="h3p">'+ic('pen',20)+'단어 연습</button><button type="button" class="h3sm" id="h3r">'+ic('read',20)+'Reading+</button><button type="button" class="h3sm h3gd" id="h3goods"><img src="./goods/s7.jpg" alt="">굿즈</button></div>'
 +'<span hidden><b><span style="color:#9aa59f">›</span></button>';
 sc.insertBefore(box,sc.firstChild);var dc=home.querySelector('.ios-day-card');if(dc){var tp=box.querySelector('.h3top');tp.parentNode.insertBefore(dc,tp.nextSibling)}
 function click(id){var e=$(id);if(e)e.click()}
@@ -7008,6 +7024,11 @@ $('h3vsay').onclick=function(){speak(($('h3vt').textContent||'').replace(/[“�
 $('h3pick').onclick=function(){home.classList.toggle('jw-daypick');this.textContent=home.classList.contains('jw-daypick')?'Day 선택 닫기 ›':'Day 바꾸기 ›'};
 setInterval(function(){var e=$('h3day'),t=$('iosDaySelectionCount');if(e){var v=t&&/Day/.test(t.textContent)?t.textContent.replace(/ 선택.*$/,'').replace(/^Day\s*/,''):String(curDay());if(e.textContent!==v)e.textContent=v}},800)}
 if(document.readyState!=='loading')build();else document.addEventListener('DOMContentLoaded',build);setTimeout(build,1200)})();</script>
+<script id="jw-bib2-js">(function(){
+function go(){var tb=document.querySelector('#iosHome .ios-home-tabbar');if(!tb)return setTimeout(go,400);
+var os=document.getElementById('homeTabOs');if(os){var sm=os.querySelector('small');if(sm)sm.textContent='원스토리 책'}
+if(!document.getElementById('jwBibGoods')){var b=document.createElement('button');b.type='button';b.id='jwBibGoods';b.innerHTML='<span><img src="./goods/s5.jpg" alt=""></span><small>굿즈</small>';b.onclick=function(e){e.preventDefault();if(window.__jwGoods)window.__jwGoods()};tb.appendChild(b)}}
+go();})();</script>
 <script id="os-shelf2-js">(function(){
 function go(){var ov=document.getElementById('osOv');if(!ov||ov.querySelector('.os-tabs'))return;var g=ov.querySelector('.os-grid');var h=ov.querySelector('.os-h3');if(!g||!h)return;
 h.textContent='원스토리 (쉬운 버전)';
@@ -7020,10 +7041,7 @@ g.parentNode.insertBefore(t,g);
 t.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;t.querySelectorAll('button').forEach(function(x){x.classList.toggle('on',x===b)});var isEn=b.dataset.l==='en';g.hidden=isEn;en.hidden=!isEn;try{localStorage.setItem('jw.os.lang',b.dataset.l)}catch(_){}});
 try{if(localStorage.getItem('jw.os.lang')==='en')t.querySelectorAll('button')[1].click()}catch(_){}
 en.addEventListener('click',function(e){var a=e.target.closest('a.enmiss');if(!a)return;e.preventDefault();e.stopPropagation();var m=document.getElementById('osMsg');if(m){m.hidden=false;m.textContent='영어판 제'+a.dataset.n+'권은 아직 올라가지 않았어요.'}},true);
-var L=window.__jwGoodsOS||[];var gs=document.createElement('div');
-gs.innerHTML='<div class="osg-h"><b>원스토리 굿즈</b><button type="button" id="osgAll">전체 보기 ›</button></div><div class="osg-row">'+L.map(function(x){return '<button type="button"><img loading="lazy" src="./goods/'+x[0]+'.jpg" alt=""><span>'+x[1].replace('ONE STORY ','')+'<br><small style="color:#5c6b63;font-weight:500">'+x[2].split(' · ')[0]+'</small></span></button>'}).join('')+'</div>';
-var msg=document.getElementById('osMsg');(msg||en).parentNode.insertBefore(gs,msg?msg.nextSibling:en.nextSibling);
-gs.addEventListener('click',function(e){if(e.target.closest('button')&&window.__jwGoods)window.__jwGoods()});
+
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){setTimeout(go,300)});else setTimeout(go,300);
 })();</script>
