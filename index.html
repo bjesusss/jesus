@@ -7054,7 +7054,7 @@ body.night .h3ex{background:#28302b;color:#d6ddd8}
 .sq{border:0!important;box-shadow:inset 0 0 0 1px rgba(0,0,0,.05);border-radius:22px!important}
 .sqw{background:#fff!important}
 .sqv{background:linear-gradient(160deg,#fbf3e4,#f3e4c8)!important}
-.airow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;padding:0 2px}
+.airow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:0 2px}
 .ai{border:0;background:none;padding:0;display:flex;flex-direction:column;align-items:center;gap:6px;font:inherit;color:#1d2320;min-width:0}
 .aic{width:58px;height:58px;border-radius:15px;display:grid;place-items:center;color:#fff;box-shadow:0 2px 6px rgba(0,0,0,.12)}
 .ail{font-size:12.5px;font-weight:600;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
@@ -7102,7 +7102,7 @@ function build(){var home=$('iosHome');if(!home||$('jwHome3'))return;var sc=home
 var ex=w&&w.example?String(w.example).replace(/\{([^}]*)\}\([A-Z]\)/g,'<b>$1</b>').replace(/\{([^}]*)\}/g,'<b>$1</b>'):'';
 var syn=(w&&w.synonyms&&w.synonyms.length)?' · ≈ '+w.synonyms.slice(0,2).map(function(s){return esc(s[1])}).join(', '):'';
 box.innerHTML='<div class="h3top"><h2 class="h3t"><small>Jesus Way Maker</small>오늘의 영어</h2><button type="button" class="h3pick" id="h3pick">Day 바꾸기 ›</button></div>'+'<div class="h3sq">'+(w?'<div class="sq sqw"><span class="sqk">오늘의 단어 · Day '+w.day+'</span><span class="sqword">'+esc(w.word)+'</span><span class="sqm">'+esc(w.meaning)+'</span>'+(syn?'<span class="sqs">'+syn.replace(' · ','')+'</span>':'')+'<span class="sqbt"><button type="button" class="sqb" id="h3say" aria-label="단어 듣기">'+ic('mic',20)+'</button><button type="button" class="sqb t" id="h3exb">예문</button></span></div>':'')+'<div class="sq sqv"><span class="sqk">오늘의 영어 성경</span><span class="sqvt" id="h3vt"></span><span class="sqvr" id="h3vr"></span><span class="sqbt"><button type="button" class="sqb" id="h3vsay" aria-label="말씀 듣기">'+ic('mic',20)+'</button><button type="button" class="sqb t" id="h3vl">크게 보기</button></span></div></div>'+(w?'<div class="h3ex" id="h3ex" hidden>'+ex+(w.ko?'<br><span style="color:#5c6b63">'+esc(w.ko)+'</span>':'')+'</div>':'')
-+'<div class="airow"><button type="button" class="ai a1" id="h3i"><span class="aic"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/></svg></span><span class="ail">그림 기억</span></button><button type="button" class="ai a2" id="h3go"><span class="aic"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="14" rx="3"/><path d="M8 10h8M8 14h5"/></svg></span><span class="ail">Day <span id="h3day">1</span></span></button><button type="button" class="ai a3" id="h3rev"><span class="aic"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 3-6.2"/><path d="M4 4v4h4"/></svg></span><span class="ail">복습</span></button><button type="button" class="ai a4" id="h3p"><span class="aic"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l4-1 11-11-3-3L5 16z"/><path d="M14 6l3 3"/></svg></span><span class="ail">단어 연습</span></button><button type="button" class="ai a5" id="h3r"><span class="aic"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5h6a4 4 0 0 1 4 4v11a3 3 0 0 0-3-3H2zM22 5h-6a4 4 0 0 0-4 4v11a3 3 0 0 1 3-3h7z"/></svg></span><span class="ail">Reading+</span></button></div>'+'<button type="button" id="h3goods" hidden></button>'
++'<div class="airow"><button type="button" class="ai a1" id="h3i"><span class="aic"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/></svg></span><span class="ail">그림 기억</span></button><button type="button" class="ai a2" id="h3go"><span class="aic"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="14" rx="3"/><path d="M8 10h8M8 14h5"/></svg></span><span class="ail">Day <span id="h3day">1</span></span></button><button type="button" class="ai a3" id="h3rev"><span class="aic"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 3-6.2"/><path d="M4 4v4h4"/></svg></span><span class="ail">복습</span></button><button type="button" class="ai a5" id="h3r"><span class="aic"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5h6a4 4 0 0 1 4 4v11a3 3 0 0 0-3-3H2zM22 5h-6a4 4 0 0 0-4 4v11a3 3 0 0 1 3-3h7z"/></svg></span><span class="ail">Reading+</span></button></div>'+'<button type="button" id="h3goods" hidden></button>'
 
 +'<span hidden><b><span style="color:#9aa59f">›</span></button>';
 sc.insertBefore(box,sc.firstChild);var dc=home.querySelector('.ios-day-card');if(dc){var tp=box.querySelector('.h3top');tp.parentNode.insertBefore(dc,tp.nextSibling)}
@@ -7110,7 +7110,7 @@ function click(id){var e=$(id);if(e)e.click()}
 if(w){$('h3say').onclick=function(){speak(w.word)};$('h3exb').onclick=function(){var e=$('h3ex');e.hidden=!e.hidden;this.textContent=e.hidden?'예문':'닫기';if(!e.hidden&&w.example)speak(String(w.example).replace(/\{([^}]*)\}(\([A-Z]\))?/g,'$1'))}}
 $('h3go').onclick=function(){click('iosStartWords')};
 $('h3rev').onclick=function(){click('jwTilePractice')};
-$('h3p').onclick=function(){click('jwTilePractice')};$('h3r').onclick=function(){click('jwTileReadP')};$('h3i').onclick=function(){click('iosOpenPhoto')};
+$('h3r').onclick=function(){click('jwTileReadP')};$('h3i').onclick=function(){click('iosOpenPhoto')};
 $('h3goods').onclick=function(){goods()};
 function vs(){var t=$('iosVerseText'),r=$('iosVerseRef'),l=$('iosVerseLink');if($('h3vt')&&t){$('h3vt').textContent=t.textContent;$('h3vr').textContent=(r?r.textContent:'')+' · ESV';if(l)$('h3vl').href=l.href}}vs();setTimeout(vs,800);
 $('h3vsay').onclick=function(){speak(($('h3vt').textContent||'').replace(/[“”]/g,''))};$('h3vl').onclick=function(){var t=$('h3vt').textContent,r=$('h3vr').textContent;var v=$('jwVerse');if(!v){v=document.createElement('div');v.id='jwVerse';v.innerHTML='<div class="vbx"><p id="jwVt"></p><b id="jwVr"></b><div class="vrow"><button type="button" id="jwVs">듣기</button><button type="button" id="jwVb">성경 읽기</button><button type="button" id="jwVx">닫기</button></div></div>';document.body.appendChild(v);v.addEventListener('click',function(e){if(e.target===v)v.hidden=true});$('jwVx').onclick=function(){v.hidden=true};$('jwVs').onclick=function(){speak($('jwVt').textContent.replace(/[“”]/g,''))};$('jwVb').onclick=function(){v.hidden=true;var b=$('homeTabBible');if(b)b.click()}}$('jwVt').textContent=t;$('jwVr').textContent=r;v.hidden=false};
@@ -7123,7 +7123,7 @@ var os=document.getElementById('homeTabOs');if(os){var sm=os.querySelector('smal
 }
 go();})();</script>
 <script id="jw-fix3-js">(function(){
-var BUILD='1798028309';
+var BUILD='1798028501';
 function mv(){var o=document.getElementById('osOv');if(o&&o.parentNode!==document.body)document.body.appendChild(o)}
 function tb(){var t=document.querySelector('#iosHome .ios-home-tabbar');if(!t)return setTimeout(tb,400);
  if(!document.getElementById('jwTbH')){var h=document.createElement('button');h.type='button';h.id='jwTbH';h.setAttribute('aria-label','아래 메뉴 접기/펴기');h.innerHTML='<i></i><b>원스토리 · 성경 ▲</b>';t.appendChild(h);
@@ -7149,6 +7149,58 @@ w.innerHTML='<img src="./onestory'+(L.en?'_en':'')+L.b+'.jpg" alt=""><span class
 w.onclick=function(){location.href='./onestory.html?b='+L.b+(L.en?'&lang=en':'')}}
 go();window.addEventListener('pageshow',function(){setTimeout(go,100)});document.addEventListener('visibilitychange',function(){if(!document.hidden)go()});
 })();</script>
+<style id="sc-apple-css">
+#scanOv:not(#x){background:radial-gradient(120% 50% at 0% 0%,#e3f1ea 0%,rgba(227,241,234,0) 60%),#f5f5f2!important;font-family:-apple-system,"SF Pro Text","Apple SD Gothic Neo",system-ui,sans-serif!important}
+#scanOv .sc-head:not(#x){padding:14px 18px 6px!important;align-items:center}
+#scanOv .sc-head h2{display:none!important}
+#scanOv .sc-doc b{font-size:26px!important;font-weight:800!important;letter-spacing:-.03em;color:#111!important}
+#scanOv .sc-doc small{font-size:13px!important;color:#8a8a8e!important}
+#scanOv .sc-mini:not(#x){border:0!important;background:rgba(118,118,128,.12)!important;border-radius:999px!important;padding:6px 12px!important;font:600 13px/1 -apple-system,sans-serif!important;color:#2c765e!important;box-shadow:none!important}
+#scanOv .sc-x:not(#x){width:36px!important;height:36px!important;border:0!important;border-radius:50%!important;background:rgba(118,118,128,.12)!important;box-shadow:none!important;font-size:15px!important;color:#3c3c43!important;display:grid;place-items:center}
+#scanOv .sc-x .ui-emoji{filter:grayscale(1) contrast(1.2);font-size:16px}
+#scanOv .sc-tabs:not(#x){margin:8px 16px 4px!important;padding:3px!important;background:rgba(118,118,128,.12)!important;border-radius:12px!important;display:flex!important;gap:0!important;overflow-x:auto;scrollbar-width:none}
+#scanOv .sc-tabs::-webkit-scrollbar{display:none}
+#scanOv .sc-tabs button:not(#x){flex:1 0 auto!important;border:0!important;background:transparent!important;border-radius:9px!important;padding:8px 10px!important;min-height:34px!important;font:600 14px/1 -apple-system,sans-serif!important;color:#3c3c43!important;box-shadow:none!important;white-space:nowrap}
+#scanOv .sc-tabs button.on:not(#x){background:#fff!important;color:#111!important;box-shadow:0 3px 8px rgba(0,0,0,.08),0 1px 1px rgba(0,0,0,.04)!important}
+#scanOv .sc-body:not(#x){padding:10px 16px 40px!important}
+#scanOv .sc-row:not(#x){gap:10px!important}
+#scanOv .sc-btn:not(#x){border:0!important;border-radius:14px!important;min-height:50px!important;font:600 16px/1 -apple-system,sans-serif!important;box-shadow:none!important;background:#fff!important;color:#2c765e!important}
+#scanOv .sc-btn.pri:not(#x){background:#2c765e!important;color:#fff!important}
+#scanOv .sc-btn.on:not(#x){background:#1f5a43!important;color:#fff!important}
+#scanOv .sc-msg:not(#x){font-size:13px!important;color:#8a8a8e!important;margin:8px 4px 12px!important;line-height:1.45}
+#scanOv .sc-chk:not(#x){background:#fff;margin:0!important;padding:10px 14px!important;min-height:50px;display:flex!important;align-items:center;justify-content:space-between;gap:10px;font:500 16px/1.2 -apple-system,sans-serif!important;color:#111!important;border-radius:0}
+#scanOv .sc-chk small{display:none!important}
+#scanOv div.sc-chk:not(#x){border-radius:14px 14px 0 0;border-bottom:.5px solid rgba(60,60,67,.18)}
+#scanOv label.sc-chk:not(#x){border-radius:0 0 14px 14px;margin-bottom:10px!important}
+#scanOv .sc-spd:not(#x){border:0!important;background:rgba(44,118,94,.12)!important;color:#2c765e!important;border-radius:999px!important;min-width:64px;height:34px;font:700 15px/1 -apple-system,sans-serif!important;box-shadow:none!important}
+#scanOv .sc-chk select:not(#x){border:0!important;background:transparent!important;font:500 16px/1.2 -apple-system,sans-serif!important;color:#8a8a8e!important;text-align:right;text-align-last:right;max-width:62%;box-shadow:none!important;-webkit-appearance:none;appearance:none;padding-right:16px!important;background-image:linear-gradient(45deg,transparent 50%,#c4c4c7 50%),linear-gradient(135deg,#c4c4c7 50%,transparent 50%)!important;background-position:right 6px center,right 1px center!important;background-size:5px 5px!important;background-repeat:no-repeat!important}
+#scanOv details#scEdit:not(#x){background:#fff;border-radius:14px;padding:0 14px;margin:0 0 12px}
+#scanOv details#scEdit summary{list-style:none;min-height:50px;display:flex;align-items:center;font:500 16px/1 -apple-system,sans-serif;color:#2c765e}
+#scanOv details#scEdit summary::-webkit-details-marker{display:none}
+#scanOv .sc-vcgo:not(#x){width:100%;margin:0 0 14px!important;background:#fff!important;color:#2c765e!important}
+#scanOv .sc-sen:not(#x){background:#fff!important;border:0!important;border-radius:20px!important;padding:18px 18px 14px!important;margin:0 0 12px!important;box-shadow:0 1px 2px rgba(0,0,0,.04),0 6px 18px rgba(0,0,0,.04)!important}
+#scanOv .sc-en:not(#x){font:400 21px/1.45 "New York",ui-serif,Georgia,serif!important;color:#111!important;letter-spacing:-.005em}
+#scanOv .sc-en b{font:700 13px/1 -apple-system,sans-serif!important;color:#2c765e!important;background:rgba(44,118,94,.1);border-radius:999px;padding:4px 8px;margin-right:8px;vertical-align:4px}
+#scanOv .sc-ko:not(#x){font:400 15px/1.55 -apple-system,"Apple SD Gothic Neo",sans-serif!important;color:#6e6e73!important;margin-top:8px!important}
+#scanOv .sc-jd:not(#x){margin-top:12px!important;padding-top:10px!important;border-top:.5px solid rgba(60,60,67,.15)!important;border-top-style:solid!important}
+#scanOv .sc-jd h4{font:700 12px/1 -apple-system,sans-serif!important;letter-spacing:.04em;text-transform:uppercase;color:#8a8a8e!important}
+#scanOv .sc-jl span{font:400 16px/1.4 "New York",ui-serif,Georgia,serif!important;color:#111}
+#scanOv .sc-jl em{font-size:14.5px!important;color:#2c765e!important}
+#scanOv .sc-jl{border-bottom:.5px solid rgba(60,60,67,.1)!important}
+#scanOv .sc-empty:not(#x){color:#8a8a8e!important;font-size:15px!important}
+html[data-theme="dark"] #scanOv:not(#x){background:#000!important}
+html[data-theme="dark"] #scanOv .sc-chk:not(#x),html[data-theme="dark"] #scanOv details#scEdit,html[data-theme="dark"] #scanOv .sc-sen:not(#x),html[data-theme="dark"] #scanOv .sc-btn:not(.pri):not(#x),html[data-theme="dark"] #scanOv .sc-tabs button.on:not(#x){background:#1c1c1e!important;color:#f2f2f7!important}
+html[data-theme="dark"] #scanOv .sc-en:not(#x),html[data-theme="dark"] #scanOv .sc-doc b,html[data-theme="dark"] #scanOv .sc-jl span{color:#f2f2f7!important}
+#scanOv .sc-doc:not(#x){flex:1;min-width:0;display:flex!important;flex-wrap:wrap;align-items:center;gap:4px 8px}
+#scanOv .sc-doc b:not(#x){width:100%;white-space:normal!important;overflow:visible!important;text-overflow:clip!important;line-height:1.15}
+#scanOv label.sc-chk:not(#x){border-radius:0!important;margin-bottom:0!important;border-bottom:.5px solid rgba(60,60,67,.18)}
+#scanOv label.sc-chk:has(#scKo):not(#x){border-radius:0 0 14px 14px!important;border-bottom:0;margin-bottom:12px!important}
+#scanOv .sc-head{align-items:flex-start!important}
+#scanOv .sc-head:not(#x){flex-wrap:wrap!important;justify-content:flex-end!important;gap:8px!important}
+#scanOv .sc-head .sc-doc:not(#x){order:2;flex:1 0 100%!important}
+#scanOv .sc-head .sc-x{order:1}
+</style>
+<script id="sc-apple-js">(function(){function tidy(){var m={scPick:'사진 찍기 · 고르기',scRead:'▶︎ 전체 읽기',scVcGo:'이 본문으로 낭독 연습'};for(var k in m){var e=document.getElementById(k);if(e&&e.textContent!==m[k]&&!e.classList.contains('on'))e.textContent=m[k]}var ed=document.querySelector('#scEdit summary');if(ed&&/✎/.test(ed.textContent))ed.textContent='본문 글자 고치기 · 붙여 넣기'}setInterval(tidy,1500);tidy()})();</script>
 <script id="os-shelf2-js">(function(){
 function go(){var ov=document.getElementById('osOv');if(!ov||ov.querySelector('.os-tabs'))return;var g=ov.querySelector('.os-grid');var h=ov.querySelector('.os-h3');if(!g||!h)return;
 h.textContent='원스토리 (쉬운 버전)';
