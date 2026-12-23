@@ -7125,7 +7125,7 @@ var os=document.getElementById('homeTabOs');if(os){var sm=os.querySelector('smal
 }
 go();})();</script>
 <script id="jw-fix3-js">(function(){
-var BUILD='1798033848';
+var BUILD='1798035642';
 function mv(){var o=document.getElementById('osOv');if(o&&o.parentNode!==document.body)document.body.appendChild(o)}
 function tb(){var t=document.querySelector('#iosHome .ios-home-tabbar');if(!t)return setTimeout(tb,400);
  if(!document.getElementById('jwTbH')){var h=document.createElement('button');h.type='button';h.id='jwTbH';h.setAttribute('aria-label','아래 메뉴 접기/펴기');h.innerHTML='<i></i><b>원스토리 · 성경 ▲</b>';t.appendChild(h);
@@ -7228,6 +7228,26 @@ function go(){var ov=document.getElementById('scanOv');if(!ov)return setTimeout(
  var ss=document.getElementById('scSens');ov.classList.toggle('has-sens',!!(ss&&ss.querySelector('.sc-sen')));
 }
 setInterval(go,1000);go();})();</script>
+<style id="cv-css">
+#scanOv .cv{display:flex;flex-direction:column;align-items:center;min-height:calc(100dvh - 300px);padding:10px 6px 20px}
+#scanOv .cv-dots{display:flex;align-items:center;gap:22px;margin-top:6px}
+#scanOv .cv-d{display:grid;place-items:center;border-radius:50%;border:2.5px solid #b9b9be;color:#2fae5b;font:800 12px/1 -apple-system,sans-serif;font-style:normal}
+#scanOv .cv-d.s{width:20px;height:20px;border-width:2px}#scanOv .cv-d.m{width:34px;height:34px;border-width:3px;font-size:16px}#scanOv .cv-d.l{width:52px;height:52px;border:4px solid #0a84ff}
+#scanOv .cv-d.ok{border-color:#2fae5b}#scanOv .cv-d.e{visibility:hidden}
+#scanOv .cv-cnt{margin-top:12px;font:500 15px/1 -apple-system,sans-serif;color:#8a8a8e}
+#scanOv .cv-s{flex:1;display:flex;align-items:center;justify-content:center;text-align:left;padding:16px 8px;font:800 28px/1.25 -apple-system,"SF Pro Display",sans-serif;letter-spacing:-.02em;color:#111;max-width:560px}
+#scanOv .cv-s .pv-w.bad{color:#ff3b30}#scanOv .cv-s .pv-w.ok{color:#111}
+#scanOv .cv-stw{min-height:70px;display:flex;flex-direction:column;align-items:center;gap:10px}
+#scanOv .cv-st{font:500 16px/1.4 -apple-system,sans-serif;color:#3c3c43;text-align:center}#scanOv .cv-st.ok{color:#1f8f4b}
+#scanOv .cv-wave{display:flex;gap:4px;align-items:center;height:30px}
+#scanOv .cv-wave b{width:5px;border-radius:3px;background:#0a84ff;animation:cvw 1s ease-in-out infinite}
+#scanOv .cv-wave b:nth-child(3n){animation-delay:.2s}#scanOv .cv-wave b:nth-child(3n+1){animation-delay:.45s}#scanOv .cv-wave b:nth-child(4n){animation-delay:.7s}
+@keyframes cvw{0%,100%{height:6px;opacity:.5}50%{height:28px;opacity:1}}
+#scanOv .cv-rec{margin-top:18px;width:84px;height:84px;border-radius:50%;border:5px solid #c7c7cc;background:transparent;display:grid;place-items:center;padding:0}
+#scanOv .cv-rec i{width:66px;height:66px;border-radius:50%;background:#ff3b30;transition:.2s}
+#scanOv .cv-rec.on i{width:36px;height:36px;border-radius:9px}
+html[data-theme="dark"] #scanOv .cv-s,html[data-theme="dark"] #scanOv .cv-s .pv-w.ok{color:#f2f2f7}html[data-theme="dark"] #scanOv .cv-st{color:#d1d1d6}
+</style>
 <script id="os-shelf2-js">(function(){
 function go(){var ov=document.getElementById('osOv');if(!ov||ov.querySelector('.os-tabs'))return;var g=ov.querySelector('.os-grid');var h=ov.querySelector('.os-h3');if(!g||!h)return;
 h.textContent='원스토리 (쉬운 버전)';
@@ -10037,29 +10057,27 @@ html[data-theme="dark"] #scanOv .sc-v span{background:#2b2b2e}
  function vcFill(){vcLoad();return true}
  function vcLoad(){var p=ov.querySelector('.sc-pane[data-p="vc"]');if(!p)return;var S=sens();
   if(!S.length){p.innerHTML='<div class="sc-empty">먼저 본문·읽기 탭에서 사진을 찍어 주세요.<br>본문이 생기면 문장마다 듣고 따라 읽으며 점수를 받을 수 있어요.</div>';return}
-  if(PV.i>=S.length)PV.i=0;var B=pvBest(),s=S[PV.i],R=PV.res&&PV.res.s===s?PV.res:null;
-  var done=S.filter(function(x){return B[x]!=null}),avg=done.length?Math.round(done.reduce(function(a,x){return a+B[x]},0)/done.length):0;
-  var dots=S.map(function(x,k){var v=B[x];return '<button type="button" class="pv-dot'+(k===PV.i?' cur':'')+(v==null?'':v>=90?' g':v>=70?' y':' r')+'" data-pv="go" data-k="'+k+'">'+(k+1)+'</button>'}).join('');
-  p.innerHTML='<div class="pv">'
-   +'<div class="pv-top"><b>문장 '+(PV.i+1)+' / '+S.length+'</b><span>연습한 문장 '+done.length+(done.length?' · 평균 '+avg+'점':'')+'</span></div>'
-   +'<div class="pv-dots">'+dots+'</div>'
-   +'<div class="pv-card'+(PV.on?' rec':'')+'"><div class="pv-s">'+(R?pvMarked(s,R):esc(s))+'</div>'
-   +(R?'<div class="pv-score '+(R.score>=90?'g':R.score>=70?'y':'r')+'">'+R.score+'점<small>'+(R.score>=90?'아주 좋아요!':R.score>=70?'조금만 더!':'빨간 단어를 눌러 다시 들어 보세요')+'</small></div><div class="pv-heard">내가 읽은 말: '+esc(R.heard||'(알아듣지 못했어요)')+'</div>':'')
-   +(PV.on?'<div class="pv-live">🎙 듣는 중… '+esc(PV.heard)+'</div>':'')+'</div>'
-   +'<div class="pv-btns"><button type="button" class="sc-btn" data-pv="listen">▶ 원어민 듣기</button><button type="button" class="sc-btn pri pv-mic'+(PV.on?' on':'')+'" data-pv="rec">'+(PV.on?'■ 다 읽었어요':'🎙 따라 읽기')+'</button></div>'
-   +'<div class="pv-btns"><button type="button" class="sc-btn" data-pv="prev">‹ 이전</button><button type="button" class="sc-btn'+(PV.auto?' pv-mic on':'')+'" data-pv="shadow">'+(PV.auto?'■ 자동 멈춤':'🔁 듣고 바로 따라 읽기')+'</button><button type="button" class="sc-btn" data-pv="next">다음 ›</button></div>'
-   +'<div class="sc-msg">🔁를 누르면 원어민 음성 → 내 차례 → 채점 → 다음 문장으로 자동으로 이어져요. 빨간 단어는 빠뜨리거나 다르게 읽은 단어예요. 단어를 누르면 그 단어만 들려줘요. 문장마다 가장 좋은 점수가 저장돼요.'+(SRc?'':' <b>이 브라우저는 음성 인식을 지원하지 않아요. Safari로 열고 설정 → 일반 → 키보드 → 받아쓰기를 켜 주세요.</b>')+'</div>'
-   +'<div class="pv-btns"><button type="button" class="sc-mini" data-pv="ext">↗ 본문 전체 녹음 코치 (새 창)</button></div></div>'}
+  if(PV.i>=S.length)PV.i=0;var B=pvBest(),s=S[PV.i],R=PV.res&&PV.res.s===s?PV.res:null,n=S.length,i=PV.i,ph=PV.auto?(PV.phase||'listen'):'idle';
+  var dot=function(k,sz){if(k<0||k>=n)return '<i class="cv-d '+sz+' e"></i>';var v=B[S[k]];return '<i class="cv-d '+sz+(k===i?' cur':v!=null?' ok':'')+'"'+(k===i?'':' data-pv="go" data-k="'+k+'"')+'>'+(k!==i&&v!=null?'✓':'')+'</i>'};
+  var st=ph==='listen'?'<span class="cv-st">원어민 듣는 중…</span>':ph==='rec'?'<span class="cv-wave">'+new Array(26).join('<b></b>')+'</span><span class="cv-st">따라 읽어 보세요 · 듣는 중…</span>':ph==='next'?'<span class="cv-st ok">✓ '+(R?R.score+'점 · ':'')+'다음 문구로 이동 중…</span>':'<span class="cv-st">빨간 버튼을 누르면 처음부터 끝까지<br>듣고 → 따라 읽기가 계속 이어져요</span>';
+  p.innerHTML='<div class="cv">'
+   +'<div class="cv-dots">'+dot(i-2,'s')+dot(i-1,'m')+dot(i,'l')+dot(i+1,'m')+dot(i+2,'s')+'</div>'
+   +'<div class="cv-cnt">'+n+'개 중 '+(i+1)+'개</div>'
+   +'<div class="cv-s" data-pv="listen">'+(R?pvMarked(s,R):esc(s))+'</div>'
+   +'<div class="cv-stw">'+st+'</div>'
+   +'<button type="button" class="cv-rec'+(PV.auto?' on':'')+'" data-pv="shadow" aria-label="'+(PV.auto?'멈춤':'연속 시작')+'"><i></i></button>'
+   +(SRc?'':'<div class="sc-msg">이 브라우저는 음성 인식이 안 돼요. Safari에서 설정 → 일반 → 키보드 → 받아쓰기를 켜 주세요.</div>')
+   +'</div>'}
  function pvScore(){var S=sens(),s=S[PV.i]||'',T=pvWords(s),ok=pvAlign(T,pvWords(PV.heard).map(function(x){return x.n})),n=ok.filter(Boolean).length;return {s:s,ok:ok,score:T.length?Math.round(n*100/T.length):0,heard:PV.heard}}
  function pvStop(grade){var r=PV.rec;PV.rec=null;clearTimeout(PV.t);if(r){try{r.onresult=r.onend=r.onerror=null;r.stop()}catch(_){}}
   if(!PV.on)return;PV.on=false;
   if(grade!==false){var R=pvScore();PV.res=R;var B=pvBest();if(B[R.s]==null||R.score>B[R.s]){B[R.s]=R.score;save()}
-   if(PV.auto){var my=PV.cyc;setTimeout(function(){if(!PV.auto||my!==PV.cyc||ov.hidden)return;var n=sens().length;if(PV.i<n-1){PV.i++;pvCycle()}else{PV.auto=false;vcLoad();tst('끝까지 연습했어요 👏')}},2300)}}
-  else if(PV.auto){PV.auto=false}
+   if(PV.auto){PV.phase='next';var my=PV.cyc;setTimeout(function(){if(!PV.auto||my!==PV.cyc||ov.hidden)return;var n=sens().length;if(PV.i<n-1){PV.i++;pvCycle()}else{PV.auto=false;vcLoad();tst('끝까지 연습했어요 👏')}},1600)}}
+  else if(PV.auto){PV.phase='next';var my2=PV.cyc;setTimeout(function(){if(!PV.auto||my2!==PV.cyc||ov.hidden)return;if(PV.i<sens().length-1){PV.i++;pvCycle()}else{PV.auto=false;PV.phase='idle';vcLoad()}},1200)}
   vcLoad()}
  function pvStart(){if(!SRc){tst('이 브라우저는 음성 인식을 지원하지 않아요. Safari로 열어 주세요.');PV.auto=false;vcLoad();return}
   stopRead();var r;try{r=new SRc()}catch(e){tst('음성 인식을 시작하지 못했어요');PV.auto=false;return}
-  r.lang='en-US';r.continuous=true;r.interimResults=true;r.maxAlternatives=1;PV.rec=r;PV.on=true;PV.heard='';PV.res=null;var tries=0;
+  r.lang='en-US';r.continuous=true;r.interimResults=true;r.maxAlternatives=1;PV.rec=r;PV.on=true;PV.phase='rec';PV.heard='';PV.res=null;var tries=0;
   var quiet=function(ms){clearTimeout(PV.t);PV.t=setTimeout(function(){if(PV.rec===r)pvStop(PV.heard?undefined:false)},ms)};
   r.onresult=function(e){if(PV.rec!==r)return;if(ov.hidden){pvHalt();return}var t='';for(var i=0;i<e.results.length;i++)t+=' '+e.results[i][0].transcript;PV.heard=t.replace(/\s+/g,' ').trim();
    var lv=ov.querySelector('.pv-live');if(lv)lv.textContent='🎙 듣는 중… '+PV.heard;
@@ -10068,9 +10086,9 @@ html[data-theme="dark"] #scanOv .sc-v span{background:#2b2b2e}
   r.onend=function(){if(PV.rec!==r)return;if(PV.heard){pvStop();return}if(++tries<3){try{r.start();return}catch(_){}}pvStop(false)};
   try{r.start()}catch(e){PV.on=false;PV.rec=null;PV.auto=false;tst('음성 인식을 시작하지 못했어요');vcLoad();return}
   quiet(15000);vcLoad()}
- function pvHalt(){PV.auto=false;PV.cyc++;if(PV.on)pvStop(false);stopRead()}
+ function pvHalt(){PV.auto=false;PV.phase='idle';PV.cyc++;if(PV.on)pvStop(false);stopRead()}
  async function pvCycle(){var my=++PV.cyc,S=sens();if(!S.length){PV.auto=false;return}PV.res=null;vcLoad();
-  stopRead();var t=++rtok;await sayR(S[PV.i],'en',t);if(my!==PV.cyc||!PV.auto||ov.hidden)return;await zz(250);if(my!==PV.cyc||!PV.auto)return;pvStart()}
+  PV.phase='listen';vcLoad();stopRead();var t=++rtok;await sayR(S[PV.i],'en',t);if(my!==PV.cyc||!PV.auto||ov.hidden)return;await zz(250);if(my!==PV.cyc||!PV.auto)return;pvStart()}
  ov.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-pv]');if(!b)return;var a=b.dataset.pv,S=sens();if(!S.length)return;
   if(a==='go'){pvHalt();PV.i=+b.dataset.k;PV.res=null;vcLoad();return}
   if(a==='prev'||a==='next'){pvHalt();PV.i=Math.max(0,Math.min(S.length-1,PV.i+(a==='next'?1:-1)));PV.res=null;vcLoad();return}
