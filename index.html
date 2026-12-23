@@ -7123,7 +7123,7 @@ var os=document.getElementById('homeTabOs');if(os){var sm=os.querySelector('smal
 }
 go();})();</script>
 <script id="jw-fix3-js">(function(){
-var BUILD='1798028789';
+var BUILD='1798029078';
 function mv(){var o=document.getElementById('osOv');if(o&&o.parentNode!==document.body)document.body.appendChild(o)}
 function tb(){var t=document.querySelector('#iosHome .ios-home-tabbar');if(!t)return setTimeout(tb,400);
  if(!document.getElementById('jwTbH')){var h=document.createElement('button');h.type='button';h.id='jwTbH';h.setAttribute('aria-label','아래 메뉴 접기/펴기');h.innerHTML='<i></i><b>원스토리 · 성경 ▲</b>';t.appendChild(h);
@@ -7146,7 +7146,7 @@ var L=null;try{L=JSON.parse(localStorage.getItem('jw.os.last')||'null')}catch(e)
 if(!L){L={b:1,en:0,c:0,n:34,h:'들어가며: 아빠의 성경',t:'떠나는 길',fresh:1}}
 var pct=Math.round(((L.c||0)+1)/(L.n||1)*100);
 w.innerHTML='<img src="./onestory'+(L.en?'_en':'')+L.b+'.jpg" alt=""><span class="ct"><small>'+(L.fresh?'원스토리 시작하기':(L.en?'이어 읽기 · English':'이어 읽기'))+'</small><b>'+(L.en?'Book ':'제')+L.b+(L.en?'':'권')+' · '+String(L.t).replace(/</g,'')+'</b><em>'+String(L.h).replace(/</g,'')+'</em><i><u style="width:'+pct+'%"></u></i></span><span class="cp">'+(L.fresh?'▶':pct+'%')+'</span>';
-w.onclick=function(){location.href='./onestory.html?b='+L.b+(L.en?'&lang=en':'')}}
+w.onclick=function(){location.href='./onestory.html?b='+L.b+(L.en?'&lang=en':'')+'&t='+Date.now()}}
 go();window.addEventListener('pageshow',function(){setTimeout(go,100)});document.addEventListener('visibilitychange',function(){if(!document.hidden)go()});
 })();</script>
 <style id="sc-apple-css">
