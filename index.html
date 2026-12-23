@@ -9737,7 +9737,7 @@ html[data-theme="dark"] #scanOv .sc-v span{background:#2b2b2e}
  +'<div class="sc-doc"><b id="scTitle">새 본문</b><small id="scDate"></small><button type="button" class="sc-mini" id="scRename">✎ 제목</button></div>'
  +'<div class="sc-tabs"><button type="button" data-t="txt" class="on">본문·읽기</button><button type="button" data-t="sum">요약</button><button type="button" data-t="ana">구문 분석</button><button type="button" data-t="wd">단어장</button><button type="button" data-t="vc">낭독 연습</button></div>'
  +'<div class="sc-body">'
- +'<div class="sc-pane" data-p="txt"><input type="file" id="scFile" accept="image/*" hidden>'
+ +'<div class="sc-pane" data-p="txt"><input type="file" id="scFile" accept="image/*" multiple hidden>'
  +'<div class="sc-row"><button type="button" class="sc-btn pri" id="scPick">📷 사진 찍기·고르기</button><button type="button" class="sc-btn" id="scRead">▶ 전체 읽기</button></div>'
  +'<div class="sc-prog" id="scProgW" hidden><i id="scProg"></i></div>'
  +'<div class="sc-msg" id="scMsg">영어 본문 페이지를 찍으면 글자를 읽어 와서 제목·날짜별로 저장해요. 문장을 누르면 그 문장만 읽어 줘요.</div>'
@@ -9915,27 +9915,34 @@ html[data-theme="dark"] #scanOv .sc-v span{background:#2b2b2e}
  function loadTess(){if(window.Tesseract)return Promise.resolve();if(tessP)return tessP;tessP=new Promise(function(res,rej){var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';s.onload=function(){window.Tesseract?res():rej(new Error('x'))};s.onerror=function(){tessP=null;rej(new Error('x'))};document.head.appendChild(s)});return tessP}
  function prep(file){return new Promise(function(res){var url=URL.createObjectURL(file),img=new Image();img.onload=function(){try{var M=2200,w=img.naturalWidth,h=img.naturalHeight,k=Math.min(1,M/Math.max(w,h)),c=document.createElement('canvas');c.width=Math.round(w*k);c.height=Math.round(h*k);var x=c.getContext('2d');x.drawImage(img,0,0,c.width,c.height);var dd=x.getImageData(0,0,c.width,c.height),p=dd.data;for(var i=0;i<p.length;i+=4){var g=.299*p[i]+.587*p[i+1]+.114*p[i+2];p[i]=p[i+1]=p[i+2]=g}x.putImageData(dd,0,0);c.toBlob(function(b){URL.revokeObjectURL(url);res(b||file)},'image/jpeg',.92)}catch(_){URL.revokeObjectURL(url);res(file)}};img.onerror=function(){URL.revokeObjectURL(url);res(file)};img.src=url})}
  function toDataURL(b){return new Promise(function(res){var r=new FileReader();r.onload=function(){res(r.result)};r.onerror=function(){res(null)};r.readAsDataURL(b)})}
- var OCRP='이 사진은 영어 시험지나 책의 한 페이지다. 읽기 지문 본문만 정확히 옮겨 적어라. 쪽번호, 머리말, "READING PASSAGE", 문제 지시문(You should spend... 등), 문제 번호와 보기, 손글씨·낙서, 깨진 기호는 모두 빼라. 문단은 빈 줄로 구분하고, 줄 끝 하이픈으로 끊긴 단어는 이어 붙여라. 지문 제목이 있으면 title에 넣어라. JSON만 출력해라: {"title":"지문 제목(없으면 빈 문자열)","text":"본문"}';
- async function ocr(file){var blob=await prep(file);
-  if(signedIn()){try{msg('AI가 사진에서 본문만 골라 읽는 중… (10~30초)');var du=await toDataURL(blob);if(du){var j=await ask(OCRP,du);if(j&&j.text&&/[A-Za-z]{3}/.test(j.text))return {text:j.text,title:j.title||'',clean:true}}}catch(_){}}
-  var raw='';
-  try{await loadTess();msg('글자를 읽는 중… (처음 한 번은 인식 엔진을 내려받아 조금 걸려요)');var r=await Tesseract.recognize(blob,'eng',{logger:function(m){if(m&&m.status==='recognizing text')prog(m.progress||0)}});raw=r&&r.data&&r.data.text||''}catch(_){}
-  if(!raw.trim()&&hasP()&&puter.ai.img2txt){try{msg('다른 인식 엔진으로 다시 읽는 중…');raw=String(await puter.ai.img2txt(blob)||'')}catch(_){}}
-  if(!raw.trim())throw new Error('ocr');
-  return {text:raw,title:'',clean:false}}
+ var OCRP='이 사진은 영어 시험지나 책의 한 페이지다. 인쇄된 읽기 지문 본문만 한 글자도 바꾸지 말고 정확히 옮겨 적어라. 연필·펜 손글씨, 밑줄, 동그라미, 쪽번호, 머리말, 문제 지시문, 문제 번호와 보기는 모두 빼라. 안 보이는 부분은 지어내지 마라. 문단은 빈 줄로 구분하고 줄 끝 하이픈으로 끊긴 단어는 이어 붙여라. title에는 지문 제목을 넣되 이 페이지에 제목이 없으면 빈 문자열. page에는 종이에 인쇄된 쪽번호(숫자), 없으면 0. cont에는 앞 페이지에서 이어지는 지문이면 true. 지문이 없는 문제 페이지면 text는 빈 문자열. JSON만 출력해라: {"title":"","page":0,"cont":false,"text":""}';
+ function lim(p,ms){return Promise.race([p,new Promise(function(_,no){setTimeout(function(){no(new Error('시간 초과'))},ms)})])}
+ function shrink(file){return new Promise(function(res){var u=URL.createObjectURL(file),im=new Image();im.onload=function(){var k=Math.min(1,2600/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(im.naturalWidth*k);c.height=Math.round(im.naturalHeight*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c.toDataURL('image/jpeg',.9))};im.onerror=function(){URL.revokeObjectURL(u);res(null)};im.src=u})}
+ async function ocr(file){
+  if(gkey()){var du=await shrink(file);if(!du)throw new Error('사진을 열 수 없어요');var j=await lim(ask(OCRP,du),150000);return {text:String(j.text||''),title:String(j.title||'').trim(),page:parseInt(j.page,10)||0,cont:!!j.cont,clean:true}}
+  var blob=await prep(file);await lim(loadTess(),30000);var r=await lim(Tesseract.recognize(blob,'eng',{logger:function(m){if(m&&m.status==='recognizing text')prog(m.progress||0)}}),90000);
+  return {text:r&&r.data&&r.data.text||'',title:'',page:0,cont:false,clean:false}}
 /*OLD  async function ocr(file){var blob=await prep(file);
   try{await loadTess();msg('글자를 읽는 중… (처음 한 번은 인식 엔진을 내려받아 조금 걸려요)');var r=await Tesseract.recognize(blob,'eng',{logger:function(m){if(m&&m.status==='recognizing text')prog(m.progress||0)}});var t=r&&r.data&&r.data.text||'';if(t.trim())return t}catch(_){}
   if(hasP()&&puter.ai.img2txt){msg('다른 인식 엔진으로 다시 읽는 중…');var t2=await puter.ai.img2txt(blob);if(t2&&String(t2).trim())return String(t2)}
   throw new Error('ocr')}*/
  function pick(){$('scFile').value='';$('scFile').click()}
  $('scPick').onclick=pick;$('scLibNew').onclick=pick;
- $('scFile').onchange=async function(){var f=this.files&&this.files[0];if(!f)return;stopRead();setTab('txt');
-  try{$('scThumb').src=URL.createObjectURL(f);$('scThumb').hidden=false}catch(_){}
-  $('scPick').disabled=true;prog(0);msg('사진을 준비하는 중…');
-  try{var o=await ocr(f),t=cleanText(o.text);if(!/[A-Za-z]{2}/.test(t))throw new Error('empty');var d=newDoc(t,o.title||'');d.clean=o.clean;save();renderAll();
-   msg('“'+esc(d.title)+'” 으로 저장했어요 ('+sens().length+'문장). 틀린 글자는 “본문 글자 고치기”에서 고치고, ✎ 제목으로 이름을 바꿀 수 있어요.');autoRun(d)}
-  catch(_){msg('<span style="color:#b0473c">글자를 읽지 못했어요.</span> 글자가 크고 밝게, 정면에서 찍히도록 다시 찍어 보세요.')}
-  finally{prog(null);$('scPick').disabled=false}};
+ $('scFile').onchange=async function(){var fs=Array.prototype.slice.call(this.files||[]);if(!fs.length)return;stopRead();setTab('txt');
+  try{$('scThumb').src=URL.createObjectURL(fs[0]);$('scThumb').hidden=false}catch(_){}
+  $('scPick').disabled=true;$('scLibNew').disabled=true;var pages=[],bad=[],why='';
+  for(var i=0;i<fs.length;i++){prog(i/fs.length);msg(fs.length+'장 중 '+(i+1)+'번째 읽는 중… 화면을 켜 두세요');
+   try{var o=await ocr(fs[i]);o.text=cleanText(o.text);if(!/[A-Za-z]{2}/.test(o.text))throw new Error('지문 없음');o.n=i;pages.push(o)}
+   catch(e){bad.push(i+1);why=emsg(e)}}
+  try{if(!pages.length)throw new Error(why);
+   if(pages.every(function(p){return p.page}))pages.sort(function(a,b){return a.page-b.page||a.n-b.n});
+   var G=[],by={},last=null;pages.forEach(function(p){var k=p.title.toLowerCase().replace(/[^a-z0-9가-힣]/g,''),g=k?by[k]:(p.cont||!p.clean?last:null);
+    if(!g){g={title:p.title,list:[]};G.push(g);if(k)by[k]=g}g.list.push(p);last=g});
+   var made=G.map(function(g){var d=newDoc(g.list.map(function(p){return p.text}).join('\n\n'),g.title);d.id+='-'+G.indexOf(g);LIB.cur=d.id;d.clean=g.list.every(function(p){return p.clean});d.pages=g.list.map(function(p){return p.page}).filter(Boolean);return d});
+   LIB.cur=made[0].id;save();renderAll();
+   msg(fs.length+'장 → 본문 '+made.length+'개로 나눠 저장했어요. 📚에서 골라 보세요.<br>'+made.map(function(d){return '• '+esc(d.title)+(d.pages.length?' (p.'+d.pages.join(', ')+')':'')}).join('<br>')+(bad.length?'<br>못 읽은 사진: '+bad.join(', ')+'번째 ('+esc(why)+')':'')+(gkey()?'':'<br><b>API 키가 없어 정확도가 낮아요. 위의 “API 키 넣기”를 눌러 주세요.</b>'));autoRun(made[0])}
+  catch(e){msg('<span style="color:#b0473c">글자를 읽지 못했어요. '+esc(emsg(e))+'</span>')}
+  finally{prog(null);$('scPick').disabled=false;$('scLibNew').disabled=false}};
  $('scApply').onclick=function(){stopRead();var t=cleanText($('scText').value);if(!t){tst('본문이 비어 있어요');return}var d=doc();if(!d)d=newDoc(t);else{d.text=t;d.ana={};d.words={};d.wsel=false;save()}d.clean=true;save();renderAll();$('scEdit').open=false;msg('저장했어요 ('+sens().length+'문장).');autoRun(d)};
  $('scNewPaste').onclick=function(){stopRead();var t=cleanText($('scText').value);if(!t){tst('본문을 먼저 붙여 넣어 주세요');return}var d=newDoc(t);renderAll();$('scEdit').open=false;msg('“'+esc(d.title)+'” 새 본문으로 저장했어요.');d.clean=true;save();autoRun(d)};
  $('scLibPaste').onclick=function(){LIB.cur=null;setTab('txt');renderAll();$('scText').value='';$('scEdit').open=true;try{$('scText').focus()}catch(_){}};
@@ -9960,7 +9967,7 @@ html[data-theme="dark"] #scanOv .sc-v span{background:#2b2b2e}
  async function autoRun(d){if(!d||autoBusy)return;if(!signedIn()){updAuth();return}autoBusy=true;
   var stat=function(t,bad){$('scMsg').innerHTML=bad?'<span style="color:#b0473c">'+esc(t)+'</span>':esc(t);$('scAnaMsg').textContent=t;$('scWdMsg').textContent=t};
   try{
-   if(!d.clean){stat('AI가 본문의 깨진 글자·머리말을 정리하는 중…');try{var j=await ask(CLEANP+String(d.text).slice(0,6000));if(j&&j.text&&/[A-Za-z]{3}/.test(j.text)){d.text=cleanText(j.text);d.ana={};if(j.title&&d.autoT!==false){d.title=j.title;d.autoT=false}}}catch(_){}d.clean=true;save();if(LIB.cur===d.id)renderAll()}
+   if(!d.clean&&d.text.length<=6000){stat('AI가 본문의 깨진 글자·머리말을 정리하는 중…');try{var j=await ask(CLEANP+String(d.text).slice(0,6000));if(j&&j.text&&/[A-Za-z]{3}/.test(j.text)){d.text=cleanText(j.text);d.ana={};if(j.title&&d.autoT!==false){d.title=j.title;d.autoT=false}}}catch(_){}d.clean=true;save();if(LIB.cur===d.id)renderAll()}
    var S=splitSent(d.text),todo=S.filter(function(s){return !d.ana[s]||d.ana[s].err});
    for(var b=0;b<todo.length;b+=6){stat('구문 분석·직독직해 하는 중… '+b+'/'+todo.length+' (문장이 많으면 1~2분 걸려요)');await anaPart(d,todo.slice(b,b+6));if(LIB.cur===d.id){renderSens();if(tab==='ana')renderAna()}}
    if(!d.wsel){stat('IELTS 5.5 이상 단어만 골라 정리하는 중…');await fillWords(d)}
@@ -10103,7 +10110,7 @@ html[data-theme="dark"] #scanOv .sc-v span{background:#2b2b2e}
  async function autoRun(d){if(!d||autoBusy)return;if(!signedIn()){updAuth();return}autoBusy=true;
   var stat=function(t,bad){$('scMsg').innerHTML=bad?'<span style="color:#b0473c">'+esc(t)+'</span>':esc(t);$('scAnaMsg').textContent=t;$('scWdMsg').textContent=t};
   try{
-   if(!d.clean){stat('AI가 본문의 깨진 글자·머리말을 정리하는 중…');try{var j=await ask(CLEANP+String(d.text).slice(0,6000));if(j&&j.text&&/[A-Za-z]{3}/.test(j.text)){d.text=cleanText(j.text);d.ana={};if(j.title&&d.autoT!==false){d.title=j.title;d.autoT=false}}}catch(_){}d.clean=true;save();if(LIB.cur===d.id)renderAll()}
+   if(!d.clean&&d.text.length<=6000){stat('AI가 본문의 깨진 글자·머리말을 정리하는 중…');try{var j=await ask(CLEANP+String(d.text).slice(0,6000));if(j&&j.text&&/[A-Za-z]{3}/.test(j.text)){d.text=cleanText(j.text);d.ana={};if(j.title&&d.autoT!==false){d.title=j.title;d.autoT=false}}}catch(_){}d.clean=true;save();if(LIB.cur===d.id)renderAll()}
    if(!d.wsel){stat('IELTS 5.5 이상 단어를 먼저 골라 정리하는 중…');try{await fillWords(d)}catch(e){stat('단어 정리를 잠시 못 했어요: '+emsg(e),true)}}
    var S=splitSent(d.text),todo=S.filter(function(s){return !d.ana[s]||d.ana[s].err});
    for(var b=0;b<todo.length;b+=6){stat('구문 분석·직독직해 하는 중… '+b+'/'+todo.length+' (단어장은 지금 바로 볼 수 있어요)');await anaPart(d,todo.slice(b,b+6));if(LIB.cur===d.id){renderSens();if(tab==='ana')renderAna()}}
@@ -10218,7 +10225,7 @@ html[data-theme="dark"] #scanOv .sc-v span{background:#2b2b2e}
  async function autoRun(d){if(!d||autoBusy)return;if(!signedIn()){updAuth();return}autoBusy=true;
   var stat=function(t,bad){$('scMsg').innerHTML=bad?'<span style="color:#b0473c">'+esc(t)+'</span>':esc(t);$('scAnaMsg').textContent=t;$('scWdMsg').textContent=t};
   try{
-   if(!d.clean){stat('AI가 본문의 깨진 글자·머리말을 정리하는 중…');try{var j=await ask(CLEANP+String(d.text).slice(0,6000));if(j&&j.text&&/[A-Za-z]{3}/.test(j.text)){d.text=cleanText(j.text);d.ana={};if(j.title&&d.autoT!==false){d.title=j.title;d.autoT=false}}}catch(_){}d.clean=true;save();if(LIB.cur===d.id)renderAll()}
+   if(!d.clean&&d.text.length<=6000){stat('AI가 본문의 깨진 글자·머리말을 정리하는 중…');try{var j=await ask(CLEANP+String(d.text).slice(0,6000));if(j&&j.text&&/[A-Za-z]{3}/.test(j.text)){d.text=cleanText(j.text);d.ana={};if(j.title&&d.autoT!==false){d.title=j.title;d.autoT=false}}}catch(_){}d.clean=true;save();if(LIB.cur===d.id)renderAll()}
    if(!d.wsel){stat('IELTS 5.5 이상 단어를 먼저 골라 정리하는 중…');try{await fillWords(d)}catch(e){stat('단어 정리를 잠시 못 했어요: '+emsg(e),true)}}
    if(!d.idm){stat('숙어·구동사를 골라 단어장에 넣는 중…');try{await fillIdioms(d)}catch(e){stat('숙어 정리를 잠시 못 했어요: '+emsg(e),true)}}
    var S=splitSent(d.text),todo=S.filter(function(s){return !d.ana[s]||d.ana[s].err});
