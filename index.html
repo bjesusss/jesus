@@ -2886,7 +2886,7 @@ window.fitStudy=function(){try{window.__HCF&&window.__HCF.touch('study',1)}catch
  let HC=null;
  function load(){
   if(HC)return HC;
-  try{var x=new XMLHttpRequest();x.open('GET','./hc-data.json?v=1',false);x.send(null);HC=JSON.parse(x.responseText)}catch(e){HC=null;return {cards:[],map:{},icons:{}}}
+  try{var x=new XMLHttpRequest();x.open('GET','./hc-idx.json?v=1',false);x.send(null);var I=JSON.parse(x.responseText);var CC={};HC={map:I.map,icons:I.icons,cards:new Proxy([],{get:function(t,k){if(typeof k==='string'&&/^\d+$/.test(k)){if(CC[k])return CC[k];try{var y=new XMLHttpRequest();y.open('GET','./hc/c'+k+'.json?v=1',false);y.send(null);CC[k]=JSON.parse(y.responseText);var ks=Object.keys(CC);if(ks.length>40)delete CC[ks[0]];return CC[k]}catch(e){return null}}if(k==='length')return I.n;return t[k]}})}}catch(e){HC=null;return {cards:[],map:{},icons:{}}}
   return HC;
  }
  const esc=t=>String(t==null?'':t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -7123,7 +7123,7 @@ var os=document.getElementById('homeTabOs');if(os){var sm=os.querySelector('smal
 }
 go();})();</script>
 <script id="jw-fix3-js">(function(){
-var BUILD='1798029311';
+var BUILD='1798029563';
 function mv(){var o=document.getElementById('osOv');if(o&&o.parentNode!==document.body)document.body.appendChild(o)}
 function tb(){var t=document.querySelector('#iosHome .ios-home-tabbar');if(!t)return setTimeout(tb,400);
  if(!document.getElementById('jwTbH')){var h=document.createElement('button');h.type='button';h.id='jwTbH';h.setAttribute('aria-label','아래 메뉴 접기/펴기');h.innerHTML='<i></i><b>원스토리 · 성경 ▲</b>';t.appendChild(h);
@@ -7135,9 +7135,9 @@ function en(){if(y0==null)return;y0=null;t.style.transition='';t.style.transform
 [h].forEach(function(el){el.addEventListener('touchstart',st,{passive:true});el.addEventListener('touchmove',mvv,{passive:false});el.addEventListener('touchend',en);el.addEventListener('mousedown',function(e){st(e);var m=function(ev){mvv(ev)},u=function(){document.removeEventListener('mousemove',m);document.removeEventListener('mouseup',u);en()};document.addEventListener('mousemove',m);document.addEventListener('mouseup',u)})});
 t.addEventListener('touchstart',function(e){if(e.target.closest('button:not(#jwTbH)'))return;st(e)},{passive:true});t.addEventListener('touchmove',function(e){if(y0!=null)mvv(e)},{passive:false});t.addEventListener('touchend',function(e){if(y0!=null&&Math.abs(dy)>=8)en();else y0=null});
   try{if(localStorage.getItem('jw.tbmin'))set(true)}catch(_){}}}
-function upd(){try{fetch('./version.json?nc='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){var m=[0,String(j.b)];if(j.b&&m[1]!==BUILD){var k='jw.upd.'+m[1];if(!sessionStorage.getItem(k)){sessionStorage.setItem(k,'1');location.replace(location.pathname+'?v='+m[1]+location.hash)}}}).catch(function(){})}catch(_){}}
-mv();setTimeout(mv,500);setTimeout(mv,1500);tb();setTimeout(upd,2500);
-document.addEventListener('visibilitychange',function(){if(!document.hidden)upd()});
+function upd(){try{fetch('./version.json?nc='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){var m=[0,String(j.b)];if(j.b&&m[1]!==BUILD){var k='jw.upd.'+m[1];if(!TOUCHED&&!sessionStorage.getItem(k)){sessionStorage.setItem(k,'1');location.replace(location.pathname+'?v='+m[1]+location.hash)}}}).catch(function(){})}catch(_){}}
+mv();setTimeout(mv,500);setTimeout(mv,1500);tb();setTimeout(upd,300);
+var TOUCHED=false;['touchstart','mousedown','keydown'].forEach(function(ev){document.addEventListener(ev,function(){TOUCHED=true},{capture:true,passive:true,once:true})});var HID=0;document.addEventListener('visibilitychange',function(){if(document.hidden)HID=Date.now();else if(HID&&Date.now()-HID>10*60*1000){TOUCHED=false;upd()}});
 })();</script>
 <script id="jw-apple-js">(function(){function go(){var os=document.getElementById('homeTabOs');if(!os)return setTimeout(go,400);if(os.querySelector('.covs'))return;var c=document.createElement('span');c.className='covs';for(var i=1;i<=5;i++){var im=document.createElement('img');im.src='./onestory'+i+'.jpg';im.alt='';c.appendChild(im)}os.insertBefore(c,os.firstChild);var sm=os.querySelector('small');if(sm)sm.textContent='원스토리 책';var tb=os.parentNode;if(!document.getElementById('jwBibGoods')){var b=document.createElement('button');b.type='button';b.id='jwBibGoods';b.innerHTML='<span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M8 4l-4 3 2 4 2-1v10h8V10l2 1 2-4-4-3c-.5 1.5-2 2.5-4 2.5S8.5 5.5 8 4z"/></svg></span><small>굿즈</small>';b.onclick=function(e){e.preventDefault();e.stopPropagation();if(window.__jwGoods)window.__jwGoods()};tb.appendChild(b)}}go()})();</script>
 <script id="jw-cont-js">(function(){
