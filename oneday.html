@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>하루 원스토리</title>
+<script>try{if(localStorage.getItem("ielts-study-theme")==="dark")document.documentElement.setAttribute("data-theme","dark")}catch(e){}</script>
+<style>
+:root{--c:#8a5a3b;--c2:#f6efe6;--bg:#f5f2ec;--card:#fff;--tx:#111;--t2:#48484a;--ln:#ece6dc}
+html[data-theme="dark"]{--bg:#000;--card:#1c1c1e;--tx:#f5f5f7;--t2:#aeaeb2;--ln:#2c2c2e;--c2:#2b2118}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font-family:-apple-system,"SF Pro Text","Apple SD Gothic Neo",system-ui,sans-serif;-webkit-text-size-adjust:100%}
+button{font-family:inherit;-webkit-tap-highlight-color:transparent;cursor:pointer}
+.top{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:8px;padding:calc(env(safe-area-inset-top,0px) + 10px) 16px 10px;background:var(--bg)}
+.top b{flex:1;font-size:22px;font-weight:800;letter-spacing:-.02em}
+.ic{width:40px;height:40px;border:0;border-radius:50%;background:rgba(118,118,128,.14);color:var(--tx);display:grid;place-items:center;font-size:18px;text-decoration:none}
+main{padding:4px 16px calc(env(safe-area-inset-bottom,0px) + 40px);max-width:640px;margin:0 auto}
+.card{background:var(--card);border-radius:22px;padding:16px;margin:0 0 12px;box-shadow:0 1px 2px rgba(0,0,0,.04),0 8px 20px rgba(0,0,0,.05)}
+.hero{background:linear-gradient(160deg,#a36b45,#6e442b);color:#fff}
+.hero .k{font-size:13px;font-weight:800;opacity:.85}.hero h1{margin:4px 0 2px;font-size:26px;letter-spacing:-.02em}.hero .s{font-size:14px;opacity:.9}
+.chs{margin:10px 0 0;padding:0;list-style:none}.chs li{font-size:14px;padding:3px 0;opacity:.95}.chs li.on{font-weight:800}.chs li.on::before{content:"▶ "}
+.prog{height:5px;border-radius:3px;background:rgba(255,255,255,.3);margin:14px 0 6px;overflow:hidden}.prog i{display:block;height:100%;width:0;background:#fff}
+.tm{display:flex;justify-content:space-between;font:600 12px ui-monospace,Menlo,monospace;opacity:.9}
+.ctl{display:flex;align-items:center;justify-content:center;gap:26px;margin:10px 0 4px}
+.ctl button{border:0;background:none;color:#fff;font-size:15px;font-weight:800}
+.play{width:72px;height:72px;border-radius:50%;background:#fff!important;color:#6e442b!important;display:grid;place-items:center;box-shadow:0 8px 20px rgba(0,0,0,.25)}
+.opts{display:flex;gap:8px;justify-content:center;margin-top:8px;flex-wrap:wrap}.opts button{border:0;border-radius:999px;background:rgba(255,255,255,.18);color:#fff;font-size:13px;font-weight:700;padding:7px 12px}.opts button.on{background:#fff;color:#6e442b}
+h2{font-size:17px;margin:0 0 10px}
+.q{margin:0 0 12px}.q label{display:block;font-size:14.5px;font-weight:700;margin:0 0 6px}
+.q textarea{width:100%;border:0;border-radius:14px;background:var(--c2);color:var(--tx);padding:12px;font:16px/1.5 -apple-system,"Apple SD Gothic Neo",sans-serif;resize:vertical;min-height:70px}
+.done{width:100%;height:54px;border:0;border-radius:16px;background:var(--c);color:#fff;font-size:17px;font-weight:800}.done.ok{background:#34c759}
+.txt p{font-size:17px;line-height:1.75;margin:0 0 12px}.txt h3{font-size:16px;color:var(--c);margin:18px 0 8px}
+details summary{list-style:none;font-weight:800;font-size:16px;min-height:30px;display:flex;align-items:center}details summary::-webkit-details-marker{display:none}
+.list{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.list button{height:46px;border:0;border-radius:12px;background:var(--c2);color:var(--tx);font-weight:800;font-size:14px;position:relative}
+.list button.ok{background:#e3f7e8;color:#126b32}.list button.cur{box-shadow:inset 0 0 0 2px var(--c)}
+html[data-theme="dark"] .list button.ok{background:#173d22;color:#7de39b}
+.list .bk{grid-column:1/-1;font-size:13px;font-weight:800;color:var(--t2);margin:8px 0 2px}
+.stat{display:flex;gap:8px;margin:0 0 12px}.stat div{flex:1;background:var(--card);border-radius:16px;padding:10px;text-align:center}.stat b{display:block;font-size:22px}.stat small{font-size:12px;color:var(--t2);font-weight:700}
+.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 24px);transform:translateX(-50%);background:rgba(28,28,30,.92);color:#fff;font-weight:700;font-size:14px;padding:12px 16px;border-radius:14px;opacity:0;transition:.25s;pointer-events:none;max-width:88vw;text-align:center}.toast.on{opacity:1}
+.note{font-size:12.5px;color:var(--t2);line-height:1.5;margin:8px 0 0}
+.vtag{display:inline-block;font-size:11.5px;font-weight:800;border-radius:6px;padding:2px 7px;background:rgba(255,255,255,.2);margin-left:6px}
+</style></head><body>
+<div class="top"><a class="ic" href="./" aria-label="홈">‹</a><b>하루 원스토리</b><button class="ic" id="bList" aria-label="전체 목록">☰</button></div>
+<main id="m"></main>
+<div class="toast" id="toast"></div>
+<audio id="au" preload="auto" playsinline></audio>
+<script>
+(function(){'use strict';
+var $=function(i){return document.getElementById(i)};
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function lsg(k,d){try{var v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}}
+function lss(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+function toast(t){var e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(function(){e.classList.remove('on')},2600)}
+function fmt(s){s=Math.max(0,Math.round(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
+function today(){var t=new Date();return t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0')}
+var D=null,BK={},ST=lsg('jw.od',{done:{},cur:1,pos:{ch:0,t:0},notes:{},rate:1,dates:{}}),AU=$('au'),VIEW='day';if(!isFinite(ST.rate)||!ST.rate)ST.rate=1;ST.dates=ST.dates||{};ST.notes=ST.notes||{};ST.done=ST.done||{};
+try{AU.preservesPitch=true;AU.webkitPreservesPitch=true}catch(e){}
+function save(){lss('jw.od',ST)}
+function day(){return D.days[ST.cur-1]}
+function nextUndone(){for(var i=0;i<D.days.length;i++)if(!ST.done[i+1])return i+1;return D.days.length}
+function bookText(b){if(BK[b])return Promise.resolve(BK[b]);return fetch('./onestory'+b+'.json').then(function(r){return r.json()}).then(function(j){BK[b]=j;return j})}
+var PL={on:false,ch:0};
+function setSrc(){var d=day(),b=D.books[d.b],f=b.f[d.chs[PL.ch]];if(AU.getAttribute('data-f')!==f){AU.src='./'+f+'?v=4';AU.setAttribute('data-f',f)}AU.defaultPlaybackRate=ST.rate;AU.playbackRate=ST.rate}
+function total(){var d=day(),b=D.books[d.b];return d.chs.reduce(function(a,i){return a+b.s[i]},0)}
+function elapsed(){var d=day(),b=D.books[d.b],e=0;for(var k=0;k<PL.ch;k++)e+=b.s[d.chs[k]];return e+(AU.currentTime||0)}
+function paintProg(){var p=$('pg'),t=$('tt');if(!p)return;if(NAT.on){var f=NAT.list.length?(NAT.i+(AU.duration?AU.currentTime/AU.duration:0))/NAT.list.length:0;p.style.width=f*100+'%';t.innerHTML='<span id="nst">자연 음성</span><span>'+Math.round(f*100)+'%</span>';var pb0=$('bPlay');if(pb0)pb0.innerHTML=PL.on?'<svg viewBox="0 0 24 24" width="32" height="32"><rect x="6" y="5" width="4" height="14" rx="1.2" fill="currentColor"/><rect x="14" y="5" width="4" height="14" rx="1.2" fill="currentColor"/></svg>':'<svg viewBox="0 0 24 24" width="34" height="34"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg>';return}var e=elapsed(),T=total();p.style.width=Math.min(100,e/T*100)+'%';t.innerHTML='<span>'+fmt(e)+'</span><span>-'+fmt(T-e)+'</span>';var L=document.querySelectorAll('.chs li');[].forEach.call(L,function(x,i){x.classList.toggle('on',i===PL.ch&&PL.on)});var pb=$('bPlay');if(pb)pb.innerHTML=PL.on?'<svg viewBox="0 0 24 24" width="32" height="32"><rect x="6" y="5" width="4" height="14" rx="1.2" fill="currentColor"/><rect x="14" y="5" width="4" height="14" rx="1.2" fill="currentColor"/></svg>':'<svg viewBox="0 0 24 24" width="34" height="34"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg>'}
+function play(){if(NAT.on){if(!NAT.list.length){natList().then(function(L){NAT.list=L;NAT.i=0;natPlay()});PL.on=true;paintProg();return}return natPlay()}setSrc();var go=function(){var p=AU.play();if(p&&p.catch)p.catch(function(){PL.on=false;paintProg();toast('▶를 한 번 더 눌러 주세요')})};PL.on=true;if(ST.pos&&ST.pos.day===ST.cur&&ST.pos.ch===PL.ch&&ST.pos.t>0&&!AU._seeked){AU._seeked=1;var t=ST.pos.t;var f=function(){AU.removeEventListener('loadedmetadata',f);try{AU.currentTime=t}catch(e){}go()};if(AU.readyState>=1){try{AU.currentTime=t}catch(e){}go()}else AU.addEventListener('loadedmetadata',f)}else go();paintProg()}
+function pause(){PL.on=false;AU.pause();paintProg()}
+AU.addEventListener('timeupdate',function(){paintProg();if(NAT.on)return;if(Math.floor(AU.currentTime)%5===0){ST.pos={day:ST.cur,ch:PL.ch,t:AU.currentTime};save()}});
+AU.addEventListener('ended',function(){if(NAT.on){if(NAT.i<NAT.list.length-1){NAT.i++;natPlay()}else{PL.on=false;NAT.i=0;paintProg();toast('오늘 이야기를 다 들었어요. 아래에 생각을 적어 보세요')}return}var d=day();if(PL.ch<d.chs.length-1){PL.ch++;AU._seeked=1;setSrc();AU.currentTime=0;var p=AU.play();if(p&&p.catch)p.catch(function(){PL.on=false;paintProg()});paintProg()}else{PL.on=false;ST.pos={day:ST.cur,ch:0,t:0};save();paintProg();toast('오늘 이야기를 다 들었어요. 아래에 생각을 적어 보세요');var q=document.querySelector('.q textarea');if(q)q.scrollIntoView({behavior:'smooth',block:'center'})}});
+AU.addEventListener('error',function(){if(PL.on){PL.on=false;paintProg();toast('음성을 불러오지 못했어요. 인터넷을 확인해 주세요')}});
+
+/* ===== 자연 음성 (Gemini, 베타): 본문 글로 사람 같은 한국어 목소리를 만들어 이 폰에 저장 ===== */
+var NAT={on:lsg('jw.od.nat',false),list:[],i:0,urls:{}};
+function gk(){try{return localStorage.getItem('jw.gemini.key')||''}catch(e){return ''}}
+var IDB=null;function idb(){if(IDB)return IDB;IDB=new Promise(function(r){try{var q=indexedDB.open('jw-od-audio',1);q.onupgradeneeded=function(){q.result.createObjectStore('a')};q.onsuccess=function(){r(q.result)};q.onerror=function(){r(null)}}catch(e){r(null)}});return IDB}
+function ig(k){return idb().then(function(db){if(!db)return null;return new Promise(function(r){try{var q=db.transaction('a').objectStore('a').get(k);q.onsuccess=function(){r(q.result||null)};q.onerror=function(){r(null)}}catch(e){r(null)}})})}
+function ip(k,v){idb().then(function(db){try{db&&db.transaction('a','readwrite').objectStore('a').put(v,k)}catch(e){}})}
+function hsh(s){var h=5381;for(var i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))|0;return (h>>>0).toString(36)+'_'+s.length}
+function wav(u8,rate){var n=u8.length&~1,h=new ArrayBuffer(44),v=new DataView(h);function w(o,s){for(var i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i))}w(0,'RIFF');v.setUint32(4,36+n,true);w(8,'WAVE');w(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,rate,true);v.setUint32(28,rate*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n,true);return new Blob([h,u8.subarray(0,n)],{type:'audio/wav'})}
+var TM=['gemini-2.5-flash-preview-tts','gemini-2.5-flash-tts','gemini-flash-tts-latest','gemini-2.5-pro-preview-tts'],tq=Promise.resolve();
+function tts(text){var p=tq.then(function(){return tts0(text)});tq=p.catch(function(){});return p}
+async function tts0(text){var key=gk();if(!key)throw new Error('KEY');var last='';
+ for(var i=0;i<TM.length;i++){for(var t=0;t<2;t++){var r,x='';try{r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+TM[i]+':generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},body:JSON.stringify({contents:[{role:'user',parts:[{text:(t?'':'다음 한국어 글을 따뜻하고 차분한 목소리로, 오디오북 낭독자처럼 자연스럽게 그대로 읽어 주세요.\n\n')+text}]}],generationConfig:{responseModalities:['AUDIO'],speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:'Kore'}}}}})});x=await r.text()}catch(e){last='net';continue}
+  if(r.status===429){last='quota';break}if(r.status===400){continue}if(r.status===404){break}if(!r.ok){last='http';continue}
+  try{var j=JSON.parse(x),P=((((j.candidates||[])[0]||{}).content||{}).parts)||[],d=null,mt='';P.forEach(function(q){var id=q.inlineData||q.inline_data;if(id&&id.data){d=id.data;mt=id.mimeType||''}});if(d)return {b64:d,rate:+((mt.match(/rate=(\d+)/)||[])[1]||24000)}}catch(e){}}}
+ throw new Error(last||'tts')}
+function natList(){var d=day();return bookText(d.b).then(function(j){var L=[];d.chs.forEach(function(ci){var c=j.c[ci];if(!c)return;var buf=c.h+'.';(c.p||[]).forEach(function(p){if((buf+' '+p).length>700&&buf){L.push(buf);buf=p}else buf=buf?buf+'\n'+p:p});if(buf)L.push(buf)});return L})}
+function natGet(i){var t=NAT.list[i];if(!t)return Promise.resolve(null);if(NAT.urls[i])return Promise.resolve(NAT.urls[i]);var k=hsh('Kore|'+t);
+ return ig(k).then(function(c){return c||tts(t).then(function(r){ip(k,r);return r})}).then(function(c){var s=atob(c.b64),u=new Uint8Array(s.length);for(var q=0;q<s.length;q++)u[q]=s.charCodeAt(q);NAT.urls[i]=URL.createObjectURL(wav(u,c.rate));return NAT.urls[i]})}
+function natPlay(){PL.on=true;paintProg();var i=NAT.i;var lab=$('nst');if(lab&&!NAT.urls[i])lab.textContent='자연 음성 만드는 중… ('+(i+1)+'/'+NAT.list.length+')';
+ natGet(i).then(function(u){if(!PL.on||NAT.i!==i)return;if(lab)lab.textContent='자연 음성 '+(i+1)+' / '+NAT.list.length;AU.src=u;AU.setAttribute('data-f','nat'+i);AU.defaultPlaybackRate=ST.rate;AU.playbackRate=ST.rate;var p=AU.play();if(p&&p.catch)p.catch(function(){PL.on=false;paintProg();toast('▶를 한 번 더 눌러 주세요')});natGet(i+1).catch(function(){});natGet(i+2).catch(function(){})})
+ .catch(function(e){var m=String(e&&e.message);toast(m==='KEY'?'Gemini 키가 없어 원본 음성으로 들어요':m==='quota'?'오늘 자연 음성 사용량이 찼어요. 원본 음성으로 들어요':'자연 음성을 만들지 못해 원본 음성으로 들어요');NAT.on=false;lss('jw.od.nat',false);PL.on=false;rDay();play()})}
+var QS=['오늘 마음에 남은 한 문장(장면)은 무엇인가요?','이 이야기에서 만난 하나님은 어떤 분이신가요?','오늘 나의 삶에서 무엇을 기억하고 따라 살까요?'];
+function rDay(){var d=day(),b=D.books[d.b],T=total(),dn=!!ST.done[ST.cur],nt=ST.notes[ST.cur]||{};
+ var nDone=Object.keys(ST.done).length,streak=0;for(var i=0;i<400;i++){var dt=new Date();dt.setDate(dt.getDate()-i);var k=dt.getFullYear()+'-'+String(dt.getMonth()+1).padStart(2,'0')+'-'+String(dt.getDate()).padStart(2,'0');if(ST.dates[k])streak++;else if(i>0)break}
+ var h='<div class="stat"><div><b>'+nDone+' / '+D.days.length+'</b><small>들은 날</small></div><div><b>'+streak+'일</b><small>연속</small></div><div><b>'+Math.round(T/60)+'분</b><small>오늘 길이</small></div></div>';
+ h+='<section class="card hero"><div class="k">DAY '+ST.cur+' · 제'+d.b+'권 '+esc(b.t)+(dn?' · ✓ 완료':'')+'</div><h1>'+esc(b.h[d.chs[0]])+'</h1><div class="s">'+d.chs.length+'개 이야기 · 약 '+Math.round(T/60)+'분</div><ul class="chs">'+d.chs.map(function(i){return '<li>'+esc(b.h[i])+'</li>'}).join('')+'</ul>'
+ +'<div class="prog"><i id="pg"></i></div><div class="tm" id="tt"></div>'
+ +'<div class="ctl"><button id="bBack">−15초</button><button class="play" id="bPlay"></button><button id="bFwd">+15초</button></div>'
+ +'<div class="opts"><button id="bV0" class="'+(NAT.on?'':'on')+'">원본 음성</button><button id="bV1" class="'+(NAT.on?'on':'')+'">자연 음성 (베타)</button></div><div class="opts">'+[0.8,1,1.2,1.4].map(function(r){return '<button data-r="'+r+'" class="'+(ST.rate===r?'on':'')+'">'+r+'x</button>'}).join('')+'</div></section>';
+ h+='<section class="card"><h2>✍️ 생각 적기</h2>'+QS.map(function(q,i){return '<div class="q"><label>'+(i+1)+'. '+q+'</label><textarea data-q="'+i+'" placeholder="짧게 적어도 좋아요">'+esc(nt[i]||'')+'</textarea></div>'}).join('')
+ +'<button class="done'+(dn?' ok':'')+'" id="bDone">'+(dn?'✓ 오늘 완료 · 다음 날로':'오늘 묵상 완료')+'</button><p class="note">적은 생각은 이 폰에만 저장돼요.</p></section>';
+ h+='<section class="card"><details id="dtx"><summary>📖 오늘 본문 함께 읽기</summary><div class="txt" id="tx"><p class="note">불러오는 중…</p></div></details></section>';
+ h+='<div style="display:flex;gap:8px"><button class="done" style="background:var(--card);color:var(--c)" id="bPrev">‹ 이전 날</button><button class="done" style="background:var(--card);color:var(--c)" id="bNext">다음 날 ›</button></div>';
+ $('m').innerHTML=h;paintProg();
+ $('bPlay').onclick=function(){if(PL.on)pause();else play()};
+ $('bV0').onclick=function(){if(!NAT.on)return;pause();NAT.on=false;lss('jw.od.nat',false);AU.removeAttribute('data-f');rDay()};
+ $('bV1').onclick=function(){if(NAT.on)return;if(!gk()){toast('Reading+에서 Gemini 키를 먼저 넣어 주세요');return}pause();NAT.on=true;NAT.list=[];NAT.i=0;NAT.urls={};lss('jw.od.nat',true);rDay();toast('본문 글로 사람 같은 목소리를 만들어요. 처음 한 부분은 몇 초 걸리고, 한 번 만든 음성은 폰에 저장돼요')};
+ $('bBack').onclick=function(){AU.currentTime=Math.max(0,AU.currentTime-15);paintProg()};
+ $('bFwd').onclick=function(){AU.currentTime=Math.min(AU.duration||1e9,AU.currentTime+15);paintProg()};
+ [].forEach.call(document.querySelectorAll('.opts button[data-r]'),function(x){x.onclick=function(){ST.rate=+x.dataset.r;AU.defaultPlaybackRate=ST.rate;AU.playbackRate=ST.rate;save();[].forEach.call(document.querySelectorAll('.opts button[data-r]'),function(y){y.classList.toggle('on',y===x)})}});
+ [].forEach.call(document.querySelectorAll('.q textarea'),function(t){t.oninput=function(){ST.notes[ST.cur]=ST.notes[ST.cur]||{};ST.notes[ST.cur][t.dataset.q]=t.value;save()}});
+ $('bDone').onclick=function(){if(!ST.done[ST.cur]){ST.done[ST.cur]=today();ST.dates[today()]=(ST.dates[today()]||0)+1;save();toast('🌿 Day '+ST.cur+' 완료!');rDay();return}go(Math.min(D.days.length,ST.cur+1))};
+ $('bPrev').onclick=function(){go(Math.max(1,ST.cur-1))};$('bNext').onclick=function(){go(Math.min(D.days.length,ST.cur+1))};
+ $('dtx').addEventListener('toggle',function(){if(!this.open)return;bookText(d.b).then(function(j){var o='';d.chs.forEach(function(i){var c=j.c[i];if(!c)return;o+='<h3>'+esc(c.h)+'</h3>'+(c.p||[]).map(function(p){return '<p>'+esc(p)+'</p>'}).join('')});$('tx').innerHTML=o||'<p class="note">본문이 없어요.</p>'}).catch(function(){$('tx').innerHTML='<p class="note">본문을 불러오지 못했어요.</p>'})});
+}
+function go(n){pause();NAT.list=[];NAT.i=0;NAT.urls={};ST.cur=n;PL.ch=(ST.pos&&ST.pos.day===n)?ST.pos.ch:0;AU._seeked=0;AU.removeAttribute('data-f');save();VIEW='day';rDay();scrollTo(0,0)}
+function rList(){var h='<section class="card"><h2>전체 '+D.days.length+'일 (하루 10~20분)</h2><div class="list">',lastB=0;D.days.forEach(function(d,i){if(d.b!==lastB){lastB=d.b;h+='<div class="bk">제'+d.b+'권 '+esc(D.books[d.b].t)+'</div>'}h+='<button data-d="'+(i+1)+'" class="'+(ST.done[i+1]?'ok ':'')+(ST.cur===i+1?'cur':'')+'">'+(i+1)+'</button>'});h+='</div></section>';$('m').innerHTML=h;[].forEach.call(document.querySelectorAll('.list button[data-d]'),function(b){b.onclick=function(){go(+b.dataset.d)}})}
+$('bList').onclick=function(){if(VIEW==='list'){VIEW='day';rDay()}else{VIEW='list';rList()}scrollTo(0,0)};
+fetch('./os_days.json?v=1').then(function(r){return r.json()}).then(function(j){D=j;var q=new URLSearchParams(location.search).get('d');if(q)ST.cur=Math.max(1,Math.min(D.days.length,+q));else if(ST.done[ST.cur])ST.cur=nextUndone();PL.ch=(ST.pos&&ST.pos.day===ST.cur)?ST.pos.ch:0;save();rDay()}).catch(function(){$('m').innerHTML='<p class="note">목록을 불러오지 못했어요. 인터넷을 확인해 주세요.</p>'});
+if('mediaSession' in navigator){try{navigator.mediaSession.setActionHandler('play',function(){play()});navigator.mediaSession.setActionHandler('pause',function(){pause()})}catch(e){}}
+})();
+</script></body></html>
