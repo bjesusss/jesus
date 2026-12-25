@@ -113,3 +113,44 @@ html.rp-open #jwTop,html.rp-open #jwBottom,html.rp-open .jw-bar,html.rp-open .ta
 .fl-play{width:66px;height:66px;border:0;border-radius:50%;background:#fff;color:#0d1517;display:grid;place-items:center;box-shadow:0 6px 18px rgba(0,0,0,.3)}.fl-play:active{transform:scale(.94)}
 .fl-opt{display:flex;gap:8px;justify-content:center}.fl-opt button{border:0;border-radius:999px;background:rgba(255,255,255,.1);color:rgba(235,235,245,.85);font-size:13px;font-weight:700;padding:8px 14px;min-width:62px}.fl-opt button.on{background:rgba(232,196,107,.2);color:#e8c46b}
 .rp-vo{width:100%;border:0;text-align:left}
+/* ===== 가독성: 글자 진하게 ===== */
+#rp{color:#000}
+#rp .rp-t small,#rp .rp-note,#rp .rp-sec,#rp .rp-src summary,#rp .rp-wt small,#rp .rp-ppn{color:#48484a}
+#rp .rp-pt{font:500 18px/1.6 -apple-system,"SF Pro Text",system-ui,sans-serif;color:#000}
+#rp .rp-en{font:600 18px/1.55 -apple-system,"SF Pro Text",system-ui,sans-serif;color:#000}
+#rp .rp-ko,#rp .rp-intro,#rp .rp-q,#rp .rp-wk,#rp .rp-why,#rp .rp-ppr>div{color:#1c1c1e}
+#rp .rp-ser{font-family:-apple-system,"SF Pro Text",system-ui,sans-serif!important}
+#rp .rp-wex{font:500 14px/1.45 -apple-system,sans-serif;color:#3a3a3c}
+#rp .rp-tabs button{color:#1c1c1e}
+#rp .rp-ch span{font:600 15px/1.35 -apple-system,sans-serif;color:#000}#rp .rp-ch em{color:#1d6b52;font-weight:600}#rp .rp-ch u{color:#48484a}
+#rp .rp-b{color:#1d6b52}#rp .rp-b.pri{color:#fff;background:#1d6b52}
+/* 요약 메모 */
+.rp-memo{background:#fffbe8;border:1px solid #efe2a8;border-radius:14px;padding:10px 12px;margin-top:4px}
+.rp-memo.ko{background:#f2f7ff;border-color:#d4e2f7;margin-top:8px}
+.rp-ml{font:700 16.5px/1.5 ui-monospace,"SF Mono",Menlo,monospace;color:#000;padding:3px 0;letter-spacing:-.01em}
+.rp-memo.ko .rp-ml{font:700 15.5px/1.5 -apple-system,"Apple SD Gothic Neo",sans-serif}
+.rp-ml::before{content:"– ";color:#8e8e93}
+.rp-hd{color:#1d6b52!important;font-size:15px!important}
+/* 구문 문법 */
+#rp mark.gp{background:rgba(255,204,0,.35);border-radius:4px;padding:0 2px;color:inherit}
+#rp mark sup{font-size:10px;font-weight:800;margin-left:1px;color:#1d6b52}
+.rp-pat{display:inline-block;margin-top:10px;font-size:13.5px;font-weight:700;color:#0a5bd6;background:rgba(10,132,255,.1);border-radius:8px;padding:5px 9px}
+.rp-gps{margin-top:10px;display:flex;flex-direction:column;gap:6px}
+.rp-gp{display:flex;gap:10px;background:#f6f6f8;border-radius:12px;padding:10px 12px}
+.rp-gp>b{color:#1d6b52;font-size:17px;line-height:1.2}
+.rp-gpt{font-weight:700;color:#000;margin-right:6px}.rp-gpn{display:inline-block;font-size:12.5px;font-weight:800;color:#fff;background:#1d6b52;border-radius:6px;padding:2px 7px}
+.rp-gp p{margin:4px 0 0;font-size:14.5px;line-height:1.5;color:#1c1c1e}
+.rp-kol{display:inline-block;font-size:12px;font-weight:800;color:#48484a;background:#ececef;border-radius:6px;padding:2px 6px;margin-right:6px}
+#rp .rp-ko{margin-top:10px;font-size:15.5px;font-weight:500}
+/* 패러프레이징 짝 */
+.rp-pph{display:flex;align-items:center;justify-content:space-between;margin-bottom:4px}.rp-ppn{font-size:15px;font-weight:800;color:#000!important}
+.rp-ans{font-size:13px;font-weight:800;color:#fff;background:#000;border-radius:999px;padding:4px 10px}
+#rp .rp-pp mark{border-radius:5px;padding:0 3px;color:#000;font-weight:700}
+#rp mark.c0,.rp-pq.c0,.rp-pp2.c0{background:#ffe08a}#rp mark.c1,.rp-pq.c1,.rp-pp2.c1{background:#b9e8c6}#rp mark.c2,.rp-pq.c2,.rp-pp2.c2{background:#c7dcff}#rp mark.c3,.rp-pq.c3,.rp-pp2.c3{background:#ffcfd6}#rp mark.c4,.rp-pq.c4,.rp-pp2.c4{background:#e3d2ff}
+.rp-pairs{background:#f6f6f8!important;gap:10px!important}
+.rp-pr{display:grid;grid-template-columns:24px 1fr;gap:4px 8px;align-items:center}
+.rp-no{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:800;color:#000}
+.rp-no.c0{background:#ffe08a}.rp-no.c1{background:#b9e8c6}.rp-no.c2{background:#c7dcff}.rp-no.c3{background:#ffcfd6}.rp-no.c4{background:#e3d2ff}
+.rp-prm{display:flex;flex-wrap:wrap;align-items:center;gap:6px}.rp-prm i{font-style:normal;color:#48484a;font-weight:800}
+.rp-pq,.rp-pp2{font-size:15px;font-weight:700;color:#000;border-radius:8px;padding:3px 8px}
+.rp-prs{grid-column:2;font-size:13.5px;color:#1c1c1e}.rp-ty{display:inline-block;font-size:11.5px;font-weight:800;color:#fff;background:#3a3a3c;border-radius:5px;padding:1px 6px;margin-right:6px}
