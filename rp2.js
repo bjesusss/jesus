@@ -63,7 +63,7 @@ function say(t){var my=++sayTok;return new Promise(function(res){try{speechSynth
 
 /* ---------- 화면 ---------- */
 var ov=document.createElement('div');ov.id='rp';ov.hidden=true;
-ov.innerHTML='<header class="rp-h"><div class="rp-t"><b id="rpTitle">Reading+</b><small id="rpDate"></small></div><button type="button" class="rp-ic" id="rpLib" aria-label="본문 목록">'+icon('lib')+'</button><button type="button" class="rp-ic" id="rpX" aria-label="닫기">'+icon('x')+'</button></header>'
+ov.innerHTML='<header class="rp-h"><div class="rp-t"><b id="rpTitle">Reading+</b><small id="rpDate"></small><button type="button" id="rpVoice" class="rp-vchip" data-a="vretry"></button></div><button type="button" class="rp-ic" id="rpLib" aria-label="본문 목록">'+icon('lib')+'</button><button type="button" class="rp-ic" id="rpX" aria-label="닫기">'+icon('x')+'</button></header>'
 +'<nav class="rp-tabs" id="rpTabs">'+[['txt','본문'],['sum','요약'],['ana','구문'],['wd','단어'],['pp','패러프레이징'],['vc','낭독']].map(function(t){return '<button type="button" data-t="'+t[0]+'">'+t[1]+'</button>'}).join('')+'</nav>'
 +'<div class="rp-key" id="rpKey" hidden><p>사진 읽기·요약·구문·단어·패러프레이징은 구글 Gemini <b>무료</b> API 키가 있어야 해요.<br><a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> → Create API key → 복사</p><button type="button" class="rp-b pri" id="rpKeyBtn">키 넣기</button></div>'
 +'<main class="rp-body" id="rpBody"></main>'
@@ -74,6 +74,7 @@ document.body.appendChild(ov);
 function icon(n){var P={lib:'<path d="M5 4h4v16H5zM10 4h4v16h-4zM15.5 4.5l3.8 1 -3.6 14.5 -3.8-1z"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>',play:'<path d="M8 5v14l11-7z" fill="currentColor"/>',stop:'<rect x="7" y="7" width="10" height="10" rx="2" fill="currentColor"/>',cam:'<path d="M4 8h3l2-2h6l2 2h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',plus:'<path d="M12 5v14M5 12h14"/>',spk:'<path d="M4 10v4h4l5 4V6L8 10z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/>',retry:'<path d="M4 12a8 8 0 1 0 3-6.2"/><path d="M4 4v4h4"/>'};return '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+(P[n]||'')+'</svg>'}
 var TAB=lsg('jw.rp2.tab','txt');if(TAB==='fl')TAB='txt';
 function toast(t){var d=$('rpToast');d.textContent=t;d.classList.add('on');clearTimeout(d._t);d._t=setTimeout(function(){d.classList.remove('on')},2400)}
+function hdrVoice(){var e=$('rpVoice');if(!e)return;var nat=natOn()&&Date.now()>=TTSOFF&&VS.ok!==false;e.className='rp-vchip '+(tVoice()==='dev'?'dev':nat?'nat':'dev');e.textContent=tVoice()==='dev'?'🔊 기기 목소리':!gkey()?'🔊 기기 목소리 · 키 없음':nat?'🔊 원어민 목소리':'🔊 기기 목소리 · '+(VS.why||'준비 실패')+' · 다시 시도'}
 function placeTop(){var t=document.getElementById('jwTop'),top=0;try{if(t){var r=t.getBoundingClientRect(),cs=getComputedStyle(t);if(cs.display!=='none'&&cs.visibility!=='hidden'&&r.height>0&&r.top<60)top=Math.round(r.bottom)}}catch(e){}ov.style.top=top+'px';ov.classList.toggle('rp-under',top>0)}
 window.addEventListener('resize',function(){if(!ov.hidden)placeTop()});
 document.addEventListener('click',function(e){if(ov.hidden)return;if(e.target.closest&&e.target.closest('#jwHome')){close()}},true);
@@ -87,7 +88,7 @@ $('rpFile').onchange=function(){var fs=Array.prototype.slice.call(this.files||[]
 function pick(addTo){ov._addTo=addTo||null;$('rpFile').click()}
 
 function render(){var d=doc();$('rpTitle').textContent=d?d.title:'Reading+';$('rpDate').textContent=d?fmtDate(d.date)+' · 문단 '+d.paras.length+'개'+(d.qs&&d.qs.length?' · 문제 '+d.qs.length+'묶음':''):'';
- $('rpKey').hidden=!!gkey();ov.classList.toggle('rp-dark',TAB==='fl');var dk=$('flDock');if(dk)dk.hidden=!(TAB==='fl'&&d);
+ $('rpKey').hidden=!!gkey();try{hdrVoice()}catch(e){}ov.classList.toggle('rp-dark',TAB==='fl');var dk=$('flDock');if(dk)dk.hidden=!(TAB==='fl'&&d);
  [].forEach.call($('rpTabs').children,function(b){b.classList.toggle('on',b.dataset.t===TAB)});
  var B=$('rpBody');
  if(!d&&TAB!=='txt'){B.innerHTML=emptyHTML();return}
@@ -156,6 +157,7 @@ ov.addEventListener('click',function(e){var b=e.target.closest('[data-a]');var s
  if(a==='ppgo')return ppRun(d);
  if(a&&a.indexOf('vc')===0)return vcAct(a,b);
  if(a&&a.indexOf('fl')===0)return flAct(a,b);
+ if(a==='vretry'){if(tVoice()==='dev'||!gkey()){toast('본문 탭의 목소리 설정은 낭독 탭에서 바꿀 수 있어요');return}TTSOFF=0;VS.ok=null;VS.why='';for(var kk in PREP)delete PREP[kk];vsSet.__=0;Object.keys(vsSet).forEach(function(q){if(q.charAt(0)==='_')delete vsSet[q]});hdrVoice();toast('원어민 목소리를 다시 만들어요');prepVoice(d);return}
  if(a&&a.indexOf('sh')===0)return shAct(a,b);
  if(a==='glset'||a==='glcal'||a==='calmv')return glAct(a,b);
  if(a==='vcm'){shStop();vcStop();VCM=b.dataset.v;lss('jw.rp2.vcm',VCM);render();return}
@@ -327,7 +329,8 @@ async function vcPump(){MX.busy=true;while(MX.q.length){var it=MX.q.shift(),idx=
  MX.busy=false}
 
 /* ================= 자연 음성 (Gemini TTS) + 따라 읽기 ================= */
-var TTSM=['gemini-2.5-flash-preview-tts','gemini-2.5-flash-tts','gemini-flash-tts-latest','gemini-2.5-pro-preview-tts'];
+var TTSM=['gemini-2.5-flash-preview-tts','gemini-2.5-flash-tts','gemini-flash-tts-latest','gemini-3-flash-preview-tts','gemini-2.5-pro-preview-tts','gemini-2.5-pro-tts'];
+var VS={ok:null,why:''};function vsSet(ok,why){var ch=VS.ok!==ok||VS.why!==why;VS.ok=ok;VS.why=why||'';if(ch){try{if(!ov.hidden)hdrVoice()}catch(e){}if(ok===false&&why&&!vsSet['_'+why]){vsSet['_'+why]=1;toast('원어민 목소리를 쓸 수 없어 기기 목소리로 읽어요: '+why)}}}
 var VOICES=[['Kore','여성 · 차분하고 또렷함'],['Aoede','여성 · 밝고 부드러움'],['Leda','여성 · 젊고 산뜻함'],['Charon','남성 · 낮고 안정감'],['Puck','남성 · 경쾌함'],['dev','기기 목소리 (인터넷 없이)']];
 function tVoice(){return lsg('jw.rp2.voice','Kore')}
 function natOn(){return tVoice()!=='dev'&&!!gkey()}
@@ -346,15 +349,17 @@ async function ttsCall(text,voice){var key=gkey();if(!key)throw new Error('NOKEY
    try{var ctl=window.AbortController?new AbortController():null,to=setTimeout(function(){try{ctl&&ctl.abort()}catch(e){}},150000);
     r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+m+':generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},body:body,signal:ctl?ctl.signal:undefined});clearTimeout(to);txt=await r.text()}
    catch(e){last='net';await zz(1500);continue}
-   if(r.status===429){if(++q429>=2){TTSOFF=Date.now()+10*60000;throw new Error('QUOTA')}flNote('자연 음성 사용량이 잠깐 찼어요. 30초 뒤 이어서 만들어요…');await zz(30000);t--;continue}
+   if(r.status===429){q429++;last='quota';break}
+   if(r.status===403||(r.status===400&&/api[_ ]?key/i.test(txt))){vsSet(false,'API 키 확인 필요');throw new Error('KEY')}
    if(r.status===404||r.status===400){last='model';break}
    if(r.status>=500){await zz(3000);continue}
    if(!r.ok){last='http'+r.status;break}
    try{var j=JSON.parse(txt),P=((((j.candidates||[])[0]||{}).content||{}).parts)||[],dat=null,mt='';
     P.forEach(function(x){var id=x.inlineData||x.inline_data;if(id&&id.data){dat=id.data;mt=id.mimeType||id.mime_type||''}});
     if(!dat){last='empty';continue}
-    lss('jw.rp2.ttsm',m);return {b64:dat,rate:+((mt.match(/rate=(\d+)/)||[])[1]||24000)}}catch(e){last='parse';continue}}}
- throw new Error(last||'TTS')}
+    lss('jw.rp2.ttsm',m);vsSet(true,'');return {b64:dat,rate:+((mt.match(/rate=(\d+)/)||[])[1]||24000)}}catch(e){last='parse';continue}}}
+ if(last==='quota'){TTSOFF=Date.now()+30*60000;vsSet(false,'오늘 무료 사용량 초과 (오후 5시쯤 다시 채워져요)');throw new Error('QUOTA')}
+ vsSet(false,last==='net'?'인터넷 연결 불안정':'음성 모델 응답 없음');throw new Error(last||'TTS')}
 function b64u8(b){var s=atob(b),u=new Uint8Array(s.length);for(var i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u}
 function wav(u8,rate){var n=u8.length&~1,h=new ArrayBuffer(44),v=new DataView(h);function w(o,s){for(var i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i))}w(0,'RIFF');v.setUint32(4,36+n,true);w(8,'WAVE');w(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,rate,true);v.setUint32(28,rate*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n,true);return new Blob([h,u8.subarray(0,n)],{type:'audio/wav'})}
 /* 소리 사이 쉼을 찾아 문장 구간 나누기 */
