@@ -389,6 +389,10 @@ async function vcPump(){MX.busy=true;while(MX.q.length){var it=MX.q.shift(),idx=
  MX.busy=false}
 
 /* ================= 자연 음성 (Gemini TTS) + 따라 읽기 ================= */
+/* 이 키로 쓸 수 있는 음성(TTS) 모델을 구글에 직접 물어봐서 고르기 */
+var TTSD=null;function ttsModels(key){if(TTSD)return TTSD;TTSD=(async function(){var found=[];try{var url='https://generativelanguage.googleapis.com/v1beta/models?pageSize=1000',tok='';for(var pg=0;pg<5;pg++){var r=await fetch(url+(tok?'&pageToken='+encodeURIComponent(tok):''),{headers:{'x-goog-api-key':key}});if(!r.ok)break;var j=await r.json();(j.models||[]).forEach(function(m){var n=String(m.name||'').replace(/^models\//,'');if(/tts/i.test(n)&&(!m.supportedGenerationMethods||m.supportedGenerationMethods.indexOf('generateContent')>=0))found.push(n)});tok=j.nextPageToken;if(!tok)break}}catch(e){}
+ var sc=function(n){return (/flash/.test(n)?0:10)+(/preview/.test(n)?1:0)+(/lite/.test(n)?3:0)-(parseFloat((n.match(/(\d+(?:\.\d+)?)/)||[])[1])||0)};found.sort(function(a,b){return sc(a)-sc(b)});return found})();TTSD.then(function(L){if(!L.length)TTSD=null});return TTSD}
+var TTSERR='';
 var TTSM=['gemini-2.5-flash-preview-tts','gemini-2.5-flash-tts','gemini-flash-tts-latest','gemini-3-flash-preview-tts','gemini-2.5-pro-preview-tts','gemini-2.5-pro-tts'];
 var VS={ok:null,why:''};function vsSet(ok,why){var ch=VS.ok!==ok||VS.why!==why;VS.ok=ok;VS.why=why||'';if(ch){try{if(!ov.hidden)hdrVoice()}catch(e){}if(ok===false&&why&&!vsSet['_'+why]){vsSet['_'+why]=1;toast('원어민 목소리를 쓸 수 없어 기기 목소리로 읽어요: '+why)}}}
 var VOICES=[['Kore','여성 · 차분하고 또렷함'],['Aoede','여성 · 밝고 부드러움'],['Leda','여성 · 젊고 산뜻함'],['Charon','남성 · 낮고 안정감'],['Puck','남성 · 경쾌함'],['dev','기기 목소리 (인터넷 없이)']];
@@ -402,7 +406,7 @@ var TTSOFF=0,tChain=Promise.resolve(),CL={},CLR={},PREP={};
 function prepVoice(d){if(!d||!natOn()||Date.now()<TTSOFF)return;var key=d.id+'|'+tVoice()+'|'+d.paras.join('').length;if(PREP[key])return;PREP[key]=1;chunks(d).forEach(function(ch){clip(ch).catch(function(){delete PREP[key]})})}
 function ttsQ(t,v){var p=tChain.then(function(){return ttsCall(t,v)});tChain=p.catch(function(){});return p}
 async function ttsCall(text,voice){var key=gkey();if(!key)throw new Error('NOKEY');
- var good=lsg('jw.rp2.ttsm',null),order=good?[good].concat(TTSM.filter(function(m){return m!==good})):TTSM.slice(),last='',q429=0,plain=false;
+ var disc=await ttsModels(key),base=disc.length?disc.concat(TTSM.filter(function(m){return disc.indexOf(m)<0})):TTSM.slice(),good=lsg('jw.rp2.ttsm',null),order=good&&base.indexOf(good)>=0?[good].concat(base.filter(function(m){return m!==good})):base,last='',q429=0,plain=false;
  var body=JSON.stringify({contents:[{role:'user',parts:[{text:'Read the following text aloud exactly as written, like a native English audiobook narrator: warm, clear, natural and expressive, at a moderate pace, with a natural short pause after every sentence.\n\n'+text}]}],generationConfig:{responseModalities:['AUDIO'],speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:voice}}}}});
  for(var i=0;i<order.length;i++){var m=order[i];
   for(var t=0;t<3;t++){var r,txt='';
@@ -412,6 +416,7 @@ async function ttsCall(text,voice){var key=gkey();if(!key)throw new Error('NOKEY
    if(r.status===429){q429++;last='quota';break}
    if(r.status===403||(r.status===400&&/api[_ ]?key/i.test(txt))){vsSet(false,'API 키 확인 필요');throw new Error('KEY')}
    if(r.status===400&&!plain&&!/not found|not supported|unknown/i.test(txt)){plain=true;body=JSON.stringify({contents:[{role:'user',parts:[{text:text}]}],generationConfig:{responseModalities:['AUDIO'],speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:voice}}}}});t--;continue}
+   if(!r.ok){try{TTSERR=r.status+' '+(((JSON.parse(txt)||{}).error||{}).message||'').slice(0,90)}catch(_){TTSERR=String(r.status)}}
    if(r.status===404||r.status===400){last='model';break}
    if(r.status>=500){await zz(3000);continue}
    if(!r.ok){last='http'+r.status;break}
@@ -420,7 +425,7 @@ async function ttsCall(text,voice){var key=gkey();if(!key)throw new Error('NOKEY
     if(!dat){last='empty';continue}
     lss('jw.rp2.ttsm',m);vsSet(true,'');return {b64:dat,rate:+((mt.match(/rate=(\d+)/)||[])[1]||24000)}}catch(e){last='parse';continue}}}
  if(last==='quota'){TTSOFF=Date.now()+30*60000;vsSet(false,'오늘 무료 사용량 초과 (오후 5시쯤 다시 채워져요)');throw new Error('QUOTA')}
- vsSet(false,last==='net'?'인터넷 연결 불안정':'음성 모델 응답 없음');throw new Error(last||'TTS')}
+ vsSet(false,last==='net'?'인터넷 연결 불안정':'음성 모델 거절'+(TTSERR?' ('+TTSERR+')':''));throw new Error(last||'TTS')}
 function b64u8(b){var s=atob(b),u=new Uint8Array(s.length);for(var i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u}
 function wav(u8,rate){var n=u8.length&~1,h=new ArrayBuffer(44),v=new DataView(h);function w(o,s){for(var i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i))}w(0,'RIFF');v.setUint32(4,36+n,true);w(8,'WAVE');w(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,rate,true);v.setUint32(28,rate*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n,true);return new Blob([h,u8.subarray(0,n)],{type:'audio/wav'})}
 /* 소리 사이 쉼을 찾아 문장 구간 나누기 */
@@ -754,6 +759,11 @@ function tmText(){var m=Math.floor(TM.left/60),s=TM.left%60;return '⏱ '+m+':'+
 function tmPaint(){var e=$('rpTimer');if(e){e.textContent=tmText();e.classList.toggle('on',TM.on);e.classList.toggle('low',TM.left<=180)}}
 function tmToggle(){if(TM.on){TM.on=false;clearInterval(TM.iv)}else{if(TM.left<=0)TM.left=lsg('jw.rp2.tmset',20)*60;TM.on=true;TM.iv=setInterval(function(){TM.left--;if(TM.left<=0){TM.left=0;TM.on=false;clearInterval(TM.iv);toast('시간 끝! 실제 시험에서는 지문 하나에 20분이에요')}tmPaint()},1000)}tmPaint()}
 
+
+/* 본문 위주: 아래로 내리면 위쪽 메뉴를 숨기고, 위로 올리면 다시 보여 줌 */
+(function(){var last=0,busy=false;var B=document.getElementById('rpBody');B.addEventListener('scroll',function(){if(busy)return;var y=B.scrollTop,dy=y-last;if(Math.abs(dy)<10)return;last=y;var f=ov.classList.contains('rp-focus');
+ if(dy>0&&y>90&&!f){busy=true;ov.classList.add('rp-focus');ov.style.top='0px';setTimeout(function(){busy=false;last=B.scrollTop},250)}
+ else if((dy<0||y<40)&&f){busy=true;ov.classList.remove('rp-focus');placeTop();setTimeout(function(){busy=false;last=B.scrollTop},250)}},{passive:true})})();
 /* ---------- 열기 연결 ---------- */
 window.RP2={open:open,close:close};
 function RPOPEN(ev){if(ev){ev.preventDefault();ev.stopImmediatePropagation()}open()}

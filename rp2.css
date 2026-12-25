@@ -340,3 +340,6 @@ html[data-theme="dark"] #rp .rp-tm2{background:#2c2c2e;color:#fff}
 .ovbar{background:#f5f5f2!important}html[data-theme="dark"] #rp .ovbar{background:#000!important}
 .ovbar .lk{background:none!important;box-shadow:none!important;color:#1d6b52!important;padding:8px 6px!important}
 html[data-theme="dark"] #rp .ovbar .lk{color:#6fe0ad!important}
+#rp.rp-focus .rp-h,#rp.rp-focus .rp-key{display:none}
+#rp.rp-focus .ovbar{display:none}
+#rp.rp-focus .rp-body{padding-top:calc(env(safe-area-inset-top,0px) + 8px)}
