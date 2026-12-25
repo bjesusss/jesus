@@ -79,7 +79,7 @@ html.rp-open,html.rp-open body{overflow:hidden}
 @media (prefers-color-scheme:dark){html[data-theme="dark"] #rp{background:#000;color:#f2f2f7}}
 body.night #rp{background:#000;color:#f2f2f7}body.night #rp .rp-p,body.night #rp .rp-w,body.night #rp .rp-pp,body.night #rp .rp-b:not(.pri),body.night #rp .rp-q,body.night #rp .rp-intro,body.night #rp .rp-li,body.night #rp .rp-tabs button.on,body.night #rp .rp-prog,body.night #rp .rp-key,body.night #rp .rp-edit{background:#1c1c1e;color:#f2f2f7}
 body.night #rp .rp-pt,body.night #rp .vc-s span,body.night #rp .rp-en{color:#f2f2f7}body.night #rp .rp-notes li,body.night #rp .rp-ch,body.night #rp .rp-pairs{background:#2c2c2e}
-html.rp-open #jwTop,html.rp-open #jwBottom,html.rp-open .jw-bar,html.rp-open .tabbar,html.rp-open #h3tab{visibility:hidden!important}
+html.rp-open #jwBottom,html.rp-open .tabbar,html.rp-open #h3tab{visibility:hidden!important}
 /* ===== 따라 읽기 (다크 포커스 화면) ===== */
 #rp.rp-dark{background:radial-gradient(120% 50% at 50% 0%,#1d3a36 0%,rgba(29,58,54,0) 70%),#0d1517;color:#f2f2f7}
 #rp.rp-dark .rp-t b{color:#fff}#rp.rp-dark .rp-t small{color:rgba(235,235,245,.5)}
@@ -154,3 +154,58 @@ html.rp-open #jwTop,html.rp-open #jwBottom,html.rp-open .jw-bar,html.rp-open .ta
 .rp-prm{display:flex;flex-wrap:wrap;align-items:center;gap:6px}.rp-prm i{font-style:normal;color:#48484a;font-weight:800}
 .rp-pq,.rp-pp2{font-size:15px;font-weight:700;color:#000;border-radius:8px;padding:3px 8px}
 .rp-prs{grid-column:2;font-size:13.5px;color:#1c1c1e}.rp-ty{display:inline-block;font-size:11.5px;font-weight:800;color:#fff;background:#3a3a3c;border-radius:5px;padding:1px 6px;margin-right:6px}
+.rp-seg.big{margin:0 0 12px}.rp-seg.big button{padding:10px 6px;font-size:14.5px}
+.rp-main{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.rp-main span{font-size:14px;font-weight:700;color:#000;background:#f2f2f7;border-radius:8px;padding:4px 8px;border-left:3px solid #c7c7cc}.rp-main u{text-decoration:none;font-size:11px;font-weight:800;color:#48484a;margin-right:5px}
+.rp-main .r-S{border-left-color:#0a84ff}.rp-main .r-V{border-left-color:#ff3b30}.rp-main .r-O{border-left-color:#34c759}.rp-main .r-C{border-left-color:#af52de}
+/* 목표 카드 */
+.gl{display:flex;align-items:center;gap:14px;background:#fff;border-radius:20px;padding:14px;margin:0 0 12px;box-shadow:0 1px 2px rgba(0,0,0,.04),0 6px 18px rgba(0,0,0,.04)}
+.gl-ring{--p:0deg;width:62px;height:62px;border-radius:50%;flex:none;display:grid;place-items:center;background:conic-gradient(#34c759 var(--p),#e5e5ea 0)}
+.gl-ring span{width:48px;height:48px;border-radius:50%;background:#fff;display:grid;place-items:center;font:800 19px/1 -apple-system,sans-serif;color:#000}
+.gl-t{flex:1;min-width:0}.gl-t b{display:block;font-size:17px;color:#000}.gl-t small{display:block;font-size:12.5px;color:#48484a;margin:2px 0 6px}
+.gl-ch{display:flex;gap:6px}.gl-ch button{border:0;border-radius:999px;background:#f2f2f7;color:#1c1c1e;font-size:13px;font-weight:700;padding:6px 11px}.gl-ch button.on{background:#000;color:#fff}
+.gl-cal{border:0;background:#f2f2f7;border-radius:14px;width:54px;height:58px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;flex:none}.gl-cal span{font-size:22px}.gl-cal small{font-size:11px;font-weight:700;color:#1c1c1e}
+.cal-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}.cal-h b{font-size:19px}.cal-h button{width:40px;height:40px;border:0;border-radius:50%;background:#fff;font-size:22px;font-weight:700}
+.cal-g{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}.cal-g i{font-style:normal;text-align:center;font-size:12px;font-weight:700;color:#48484a}
+.cal-g span{aspect-ratio:1/1;background:#fff;border-radius:12px;position:relative;display:flex;align-items:center;justify-content:center}
+.cal-g span em{position:absolute;top:4px;left:6px;font-style:normal;font-size:11px;font-weight:700;color:#48484a}
+.cal-g span b{font-size:26px;line-height:1;animation:stk .4s ease}.cal-g span small{font-size:11px;font-weight:700;color:#1d6b52;margin-top:8px}
+.cal-g span.t{box-shadow:inset 0 0 0 2px #0a84ff}.cal-g span.st{background:#fff7d6}
+.cal-g span:empty{background:none}
+@keyframes stk{from{transform:scale(.3) rotate(-20deg)}to{transform:none}}
+.cal-sum{text-align:center;font-size:15px;margin:14px 0 4px;color:#000}
+.rp-cele{position:fixed;inset:0;z-index:2147483300;display:grid;place-items:center;background:rgba(0,0,0,.25);transition:opacity .4s}.rp-cele.out{opacity:0}
+.rp-cele>div{background:#fff;border-radius:28px;padding:26px 30px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.25);animation:cel .5s cubic-bezier(.2,1.4,.4,1)}
+.rp-cele span{display:block;font-size:72px;line-height:1.1}.rp-cele b{display:block;font-size:21px;margin-top:8px;color:#000}.rp-cele small{font-size:14px;color:#48484a}
+@keyframes cel{from{transform:scale(.5);opacity:0}to{transform:none;opacity:1}}
+/* 따라 말하기 */
+.sh-play{width:84px;height:84px;border-radius:50%;border:0;background:#1d6b52;color:#fff;display:grid;place-items:center;margin:6px 0 14px;box-shadow:0 8px 20px rgba(29,107,82,.35)}.sh-play.on{background:#1c1c1e}.sh-play:active{transform:scale(.95)}
+.sh-bar{width:220px;height:5px;border-radius:3px;background:#e5e5ea;overflow:hidden;visibility:hidden}.sh-bar.on{visibility:visible}.sh-bar i{display:block;height:100%;width:0;background:#34c759}
+.vc-seg.sm button{padding:7px 11px;font-size:13px}
+.sw{width:52px;height:31px;border-radius:16px;border:0;background:#e5e5ea;position:relative;padding:0;transition:background .2s}.sw i{position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 2px 4px rgba(0,0,0,.2);transition:left .2s}.sw.on{background:#34c759}.sw.on i{left:23px}
+#rp .vc-st{color:#000;font-weight:600}#rp .vc-cnt{color:#48484a;font-weight:600}#rp .vc-row{color:#000}
+
+#rp.rp-under .rp-h{padding-top:10px}
+.vc-seg.sm button{white-space:nowrap}#rp .vc-row>span{min-width:92px}
+/* ===== 밤 모드 (상단 낮/밤 버튼) ===== */
+html[data-theme="dark"] #rp{background:#000;color:#f5f5f7}
+html[data-theme="dark"] #rp .rp-t b{color:#fff}html[data-theme="dark"] #rp .rp-t small,html[data-theme="dark"] #rp .rp-note,html[data-theme="dark"] #rp .rp-sec,html[data-theme="dark"] #rp .rp-src summary,html[data-theme="dark"] #rp .rp-wt small,html[data-theme="dark"] #rp .gl-t small,html[data-theme="dark"] #rp .vc-cnt,html[data-theme="dark"] #rp .rp-main u,html[data-theme="dark"] #rp .rp-ch u{color:#aeaeb2}
+html[data-theme="dark"] #rp .rp-ic{background:#2c2c2e;color:#fff}
+html[data-theme="dark"] #rp .rp-tabs,html[data-theme="dark"] #rp .rp-seg,html[data-theme="dark"] #rp .vc-seg{background:#1c1c1e}
+html[data-theme="dark"] #rp .rp-tabs button,html[data-theme="dark"] #rp .rp-seg button,html[data-theme="dark"] #rp .vc-seg button{color:#d1d1d6}
+html[data-theme="dark"] #rp .rp-tabs button.on,html[data-theme="dark"] #rp .rp-seg button.on,html[data-theme="dark"] #rp .vc-seg button.on{background:#3a3a3c;color:#fff}
+html[data-theme="dark"] #rp .rp-p,html[data-theme="dark"] #rp .rp-w,html[data-theme="dark"] #rp .rp-pp,html[data-theme="dark"] #rp .rp-q,html[data-theme="dark"] #rp .rp-intro,html[data-theme="dark"] #rp .rp-edit,html[data-theme="dark"] #rp .rp-prog,html[data-theme="dark"] #rp .rp-key,html[data-theme="dark"] #rp .gl,html[data-theme="dark"] #rp .rp-b:not(.pri),html[data-theme="dark"] #rp .rp-li,html[data-theme="dark"] #rp .vc-grid,html[data-theme="dark"] #rp .cal-g span:not(:empty),html[data-theme="dark"] #rp .cal-h button{background:#1c1c1e;color:#f5f5f7;box-shadow:none}
+html[data-theme="dark"] #rp .rp-sh{background:#000}
+html[data-theme="dark"] #rp .rp-pt,html[data-theme="dark"] #rp .rp-en,html[data-theme="dark"] #rp .rp-ko,html[data-theme="dark"] #rp .rp-intro,html[data-theme="dark"] #rp .rp-q,html[data-theme="dark"] #rp .rp-wk,html[data-theme="dark"] #rp .rp-why,html[data-theme="dark"] #rp .rp-ppr>div,html[data-theme="dark"] #rp .rp-wt b,html[data-theme="dark"] #rp .gl-t b,html[data-theme="dark"] #rp .vc-s span,html[data-theme="dark"] #rp .vc-st,html[data-theme="dark"] #rp .vc-row,html[data-theme="dark"] #rp .rp-ppn,html[data-theme="dark"] #rp .rp-gp p,html[data-theme="dark"] #rp .rp-gpt,html[data-theme="dark"] #rp .rp-prs,html[data-theme="dark"] #rp .cal-sum,html[data-theme="dark"] #rp .rp-shh b,html[data-theme="dark"] #rp .cal-h b{color:#f5f5f7}
+html[data-theme="dark"] #rp .rp-ch,html[data-theme="dark"] #rp .rp-gp,html[data-theme="dark"] #rp .rp-main span,html[data-theme="dark"] #rp .rp-pairs,html[data-theme="dark"] #rp .rp-notes li,html[data-theme="dark"] #rp .rp-mk button,html[data-theme="dark"] #rp .gl-ch button,html[data-theme="dark"] #rp .gl-cal,html[data-theme="dark"] #rp .rp-kol,html[data-theme="dark"] #rp .rp-edit textarea,html[data-theme="dark"] #rp .rp-empty textarea,html[data-theme="dark"] #rp .vc-row button:not(.sw),html[data-theme="dark"] #rp .rp-mini{background:#2c2c2e!important;color:#f5f5f7}
+html[data-theme="dark"] #rp .rp-ch span,html[data-theme="dark"] #rp .rp-main span{color:#fff}html[data-theme="dark"] #rp .rp-ch em,html[data-theme="dark"] #rp .rp-wsyn,html[data-theme="dark"] #rp .rp-hd{color:#6fe0ad!important}
+html[data-theme="dark"] #rp .rp-memo{background:#2b2612;border-color:#4a4120}html[data-theme="dark"] #rp .rp-memo.ko{background:#14223a;border-color:#24395e}html[data-theme="dark"] #rp .rp-ml{color:#fff}
+html[data-theme="dark"] #rp .rp-pat{background:rgba(10,132,255,.22);color:#8cc4ff}
+html[data-theme="dark"] #rp .gl-ring span{background:#1c1c1e;color:#fff}html[data-theme="dark"] #rp .gl-ch button.on,html[data-theme="dark"] #rp .rp-mk button.on{background:#fff!important;color:#000}
+html[data-theme="dark"] #rp .rp-b:not(.pri){color:#6fe0ad}html[data-theme="dark"] #rp .rp-wex{color:#c7c7cc}
+html[data-theme="dark"] #rp .vc-rec,html[data-theme="dark"] #rp .vc-d{border-color:#48484a}html[data-theme="dark"] #rp .vc-d.l{border-color:#0a84ff}
+html[data-theme="dark"] #rp .sh-play.on{background:#fff;color:#000}html[data-theme="dark"] #rp .sh-bar{background:#3a3a3c}
+html[data-theme="dark"] #rp .cal-g span.st{background:#3a3214!important}html[data-theme="dark"] #rp .cal-g span em,html[data-theme="dark"] #rp .cal-g i{color:#aeaeb2}
+html[data-theme="dark"] .rp-cele>div{background:#1c1c1e}html[data-theme="dark"] .rp-cele b{color:#fff}
+html[data-theme="dark"] #rp .rp-pp mark,html[data-theme="dark"] #rp .rp-pq,html[data-theme="dark"] #rp .rp-pp2{color:#000}
+html[data-theme="dark"] #rp mark.gp{background:rgba(255,204,0,.3)}html[data-theme="dark"] #rp mark sup{color:#6fe0ad}
+html[data-theme="dark"] #rp .rp-key p,html[data-theme="dark"] #rp .gl-cal small{color:#e5e5ea}html[data-theme="dark"] #rp .rp-key a{color:#64b5ff}
