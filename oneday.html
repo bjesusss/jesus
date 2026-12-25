@@ -49,7 +49,7 @@ html[data-theme="dark"] .list button.ok{background:#173d22;color:#7de39b}
 .mini .prog{margin:10px 0 4px}.mini .tm{font-size:11px}
 .mopt{display:flex;align-items:center;gap:6px;margin-top:8px}.mopt .sp{flex:1}.mopt button,.mopt select{border:0;border-radius:999px;background:rgba(255,255,255,.18);color:#fff;font:700 12.5px -apple-system,sans-serif;padding:6px 10px;-webkit-appearance:none;appearance:none}.mopt button.on{background:#fff;color:#6e442b}.mopt select option{color:#000}
 .txt p{font-size:18px;line-height:1.8}
-</style></head><body>
+.nprep{font-size:11.5px;font-weight:700;opacity:.9;margin-top:4px}</style></head><body>
 <div class="top"><a class="ic" href="./" aria-label="홈">‹</a><b>하루 원스토리</b><button class="ic" id="bList" aria-label="전체 목록">☰</button></div>
 <main id="m"></main>
 <div class="toast" id="toast"></div>
@@ -90,15 +90,17 @@ function hsh(s){var h=5381;for(var i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i
 function wav(u8,rate){var n=u8.length&~1,h=new ArrayBuffer(44),v=new DataView(h);function w(o,s){for(var i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i))}w(0,'RIFF');v.setUint32(4,36+n,true);w(8,'WAVE');w(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,rate,true);v.setUint32(28,rate*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n,true);return new Blob([h,u8.subarray(0,n)],{type:'audio/wav'})}
 var TM=['gemini-2.5-flash-preview-tts','gemini-2.5-flash-tts','gemini-flash-tts-latest','gemini-2.5-pro-preview-tts'],tq=Promise.resolve(),TERR='',TD=null;
 function tms(key){if(TD)return TD;TD=(async function(){var f=[];try{var r=await fetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=1000',{headers:{'x-goog-api-key':key}});if(r.ok){var j=await r.json();(j.models||[]).forEach(function(m){var n=String(m.name||'').replace(/^models\//,'');if(/tts/i.test(n))f.push(n)})}}catch(e){}f.sort(function(a,b){return (/flash/.test(a)?0:1)-(/flash/.test(b)?0:1)});return f.concat(TM.filter(function(m){return f.indexOf(m)<0}))})();return TD}
-function tts(text){var p=tq.then(function(){return tts0(text)});tq=p.catch(function(){});return p}
+var TQ=[],TRUN=0;function tpump(){while(TRUN<3&&TQ.length){var j=TQ.shift();TRUN++;tts0(j.t).then(j.res,j.rej).then(function(){TRUN--;tpump()})}}
+function tts(text){return new Promise(function(res,rej){TQ.push({t:text,res:res,rej:rej});tpump()})}
 async function tts0(text){var key=gk();if(!key)throw new Error('KEY');var last='',ML=await tms(key);
  for(var i=0;i<ML.length;i++){for(var t=0;t<2;t++){var r,x='';try{r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+ML[i]+':generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},body:JSON.stringify({contents:[{role:'user',parts:[{text:(t?'':'다음 한국어 글을 따뜻하고 차분한 목소리로, 오디오북 낭독자처럼 자연스럽게 그대로 읽어 주세요.\n\n')+text}]}],generationConfig:{responseModalities:['AUDIO'],speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:'Kore'}}}}})});x=await r.text()}catch(e){last='net';continue}
   if(!r.ok){try{TERR=r.status+' '+(((JSON.parse(x)||{}).error||{}).message||'').slice(0,80)}catch(_){TERR=String(r.status)}}if(r.status===429){last='quota';break}if(r.status===400){continue}if(r.status===404){break}if(!r.ok){last='http';continue}
   try{var j=JSON.parse(x),P=((((j.candidates||[])[0]||{}).content||{}).parts)||[],d=null,mt='';P.forEach(function(q){var id=q.inlineData||q.inline_data;if(id&&id.data){d=id.data;mt=id.mimeType||''}});if(d)return {b64:d,rate:+((mt.match(/rate=(\d+)/)||[])[1]||24000)}}catch(e){}}}
  throw new Error(last||'tts')}
-function natList(){var d=day();return bookText(d.b).then(function(j){var L=[];d.chs.forEach(function(ci){var c=j.c[ci];if(!c)return;var buf=c.h+'.';(c.p||[]).forEach(function(p){if((buf+' '+p).length>450&&buf){L.push(buf);buf=p}else buf=buf?buf+'\n'+p:p});if(buf)L.push(buf)});return L})}
-function natGet(i){var t=NAT.list[i];if(!t)return Promise.resolve(null);if(NAT.urls[i])return Promise.resolve(NAT.urls[i]);var k=hsh('Kore|'+t);
- return ig(k).then(function(c){return c||tts(t).then(function(r){ip(k,r);return r})}).then(function(c){var s=atob(c.b64),u=new Uint8Array(s.length);for(var q=0;q<s.length;q++)u[q]=s.charCodeAt(q);NAT.urls[i]=URL.createObjectURL(wav(u,c.rate));return NAT.urls[i]})}
+function natList(){var d=day();return bookText(d.b).then(function(j){var L=[];d.chs.forEach(function(ci){var c=j.c[ci];if(!c)return;if(!L.length){L.push(c.h+'.')}var buf='';(c.p||[]).forEach(function(p){if((buf+' '+p).length>450&&buf){L.push(buf);buf=p}else buf=buf?buf+'\n'+p:p});if(buf)L.push(buf)});return L})}
+function natGet(i){var t=NAT.list[i];if(!t)return Promise.resolve(null);if(NAT.urls[i])return Promise.resolve(NAT.urls[i]);NAT.pr=NAT.pr||{};if(NAT.pr[i])return NAT.pr[i];var k=hsh('Kore|'+t);NAT.pr[i]=ig(k).then(function(c){return c||tts(t).then(function(r){ip(k,r);return r})}).then(function(c){var s=atob(c.b64),u=new Uint8Array(s.length);for(var q=0;q<s.length;q++)u[q]=s.charCodeAt(q);NAT.urls[i]=URL.createObjectURL(wav(u,c.rate));natStat();return NAT.urls[i]});NAT.pr[i].catch(function(){delete NAT.pr[i]});return NAT.pr[i]}
+function natStat(){var e=$('nprep');if(!e||!NAT.list.length)return;var n=Object.keys(NAT.urls).length;e.textContent=n>=NAT.list.length?'✓ 자연 음성 준비 완료 · 바로 들을 수 있어요':'자연 음성 미리 준비 중 '+n+' / '+NAT.list.length}
+function natPrep(){if(!NAT.on||!gk())return;natList().then(function(L){if(!NAT.list.length)NAT.list=L;natStat();for(var i=0;i<NAT.list.length;i++)natGet(i).catch(function(){})})}
 function natPlay(){PL.on=true;paintProg();var i=NAT.i;var lab=$('nst');if(lab&&!NAT.urls[i])lab.textContent='자연 음성 만드는 중… ('+(i+1)+'/'+NAT.list.length+')';
  natGet(i).then(function(u){if(!PL.on||NAT.i!==i)return;if(lab)lab.textContent='자연 음성 '+(i+1)+' / '+NAT.list.length;AU.src=u;AU.setAttribute('data-f','nat'+i);AU.defaultPlaybackRate=ST.rate;AU.playbackRate=ST.rate;var p=AU.play();if(p&&p.catch)p.catch(function(){PL.on=false;paintProg();toast('▶를 한 번 더 눌러 주세요')});natGet(i+1).catch(function(){});natGet(i+2).catch(function(){})})
  .catch(function(e){var m=String(e&&e.message);toast(m==='KEY'?'Gemini 키가 없어 원본 음성으로 들어요':m==='quota'?'오늘 자연 음성 사용량이 찼어요. 원본 음성으로 들어요':'자연 음성을 만들지 못해 원본 음성으로 들어요'+(TERR?' ('+TERR+')':''));NAT.on=false;lss('jw.od.nat',false);PL.on=false;rDay();play()})}
@@ -106,7 +108,7 @@ var SEL=today();ST.j=ST.j||{};
 function dLabel(k){var p=k.split('-'),d=new Date(+p[0],+p[1]-1,+p[2]);return (+p[1])+'월 '+(+p[2])+'일 ('+'일월화수목금토'.charAt(d.getDay())+')'+(k===today()?' · 오늘':'')}
 function shiftDate(k,n){var p=k.split('-'),d=new Date(+p[0],+p[1]-1,+p[2]+n);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 function playerHTML(d,b,T){return '<section class="mini"><div class="mrow"><button class="play" id="bPlay"></button><div class="mt"><small>DAY '+ST.cur+' / '+D.days.length+' · 제'+d.b+'권 '+esc(b.t)+(ST.done[ST.cur]?' · ✓':'')+'</small><b>'+esc(b.h[d.chs[0]])+(d.chs.length>1?' 외 '+(d.chs.length-1)+'편':'')+'</b></div></div>'
- +'<div class="prog"><i id="pg"></i></div><div class="tm" id="tt"></div>'
+ +'<div class="prog"><i id="pg"></i></div><div class="tm" id="tt"></div>'+(NAT.on?'<div class="nprep" id="nprep">자연 음성 준비 중…</div>':'')
  +'<div class="mopt"><button id="bBack">−15</button><button id="bFwd">+15</button><span class="sp"></span><button id="bV0" class="'+(NAT.on?'':'on')+'">원본</button><button id="bV1" class="'+(NAT.on?'on':'')+'">자연 음성</button><select id="bRate">'+[0.8,1,1.2,1.4,1.6].map(function(r){return '<option value="'+r+'"'+(ST.rate===r?' selected':'')+'>'+r+'x</option>'}).join('')+'</select></div></section>'}
 function rDay(){var isT=SEL===today(),J=ST.j[SEL]||{},h='';
  h+='<div class="dsel"><button id="dPrev" aria-label="전날">‹</button><label><b>'+dLabel(SEL)+'</b><input type="date" id="dPick" value="'+SEL+'" max="'+today()+'"></label><button id="dNext" aria-label="다음날" '+(isT?'disabled':'')+'>›</button></div>';
@@ -125,17 +127,17 @@ function rDay(){var isT=SEL===today(),J=ST.j[SEL]||{},h='';
  [].forEach.call(document.querySelectorAll('.jl'),function(x){x.onclick=function(){SEL=x.dataset.k;rDay();scrollTo(0,0)}});
  var js=$('jSum'),jf=$('jFeel'),sv=function(){var o=ST.j[SEL]||{};o.sum=js.value;o.feel=jf.value;if(isT)o.day=ST.cur;ST.j[SEL]=o;save()};if(js){js.oninput=sv;jf.oninput=sv}
  if(!isT){var re=$('bRe');if(re)re.onclick=function(){SEL=today();go(J.day)};return}
- paintProg();
+ paintProg();natPrep();natStat();
  $('bPlay').onclick=function(){if(PL.on)pause();else play()};
  $('bV0').onclick=function(){if(!NAT.on)return;pause();NAT.on=false;lss('jw.od.nat',false);AU.removeAttribute('data-f');rDay()};
- $('bV1').onclick=function(){if(NAT.on)return;if(!gk()){toast('Reading+에서 Gemini 키를 먼저 넣어 주세요');return}pause();NAT.on=true;NAT.list=[];NAT.i=0;NAT.urls={};lss('jw.od.nat',true);rDay();toast('책 글을 사람 같은 목소리로 읽어요. 처음 한 부분은 몇 초 걸리고, 만든 음성은 폰에 저장돼요')};
+ $('bV1').onclick=function(){if(NAT.on)return;if(!gk()){toast('Reading+에서 Gemini 키를 먼저 넣어 주세요');return}pause();NAT.on=true;NAT.list=[];NAT.i=0;NAT.urls={};NAT.pr={};lss('jw.od.nat',true);rDay();toast('책 글을 사람 같은 목소리로 읽어요. 처음 한 부분은 몇 초 걸리고, 만든 음성은 폰에 저장돼요')};
  $('bBack').onclick=function(){AU.currentTime=Math.max(0,AU.currentTime-15);paintProg()};
  $('bFwd').onclick=function(){AU.currentTime=Math.min(AU.duration||1e9,AU.currentTime+15);paintProg()};
  $('bRate').onchange=function(){ST.rate=+this.value;AU.defaultPlaybackRate=ST.rate;AU.playbackRate=ST.rate;save()};
  $('bDone').onclick=function(){sv();if(!ST.done[ST.cur]){ST.done[ST.cur]=today();ST.dates[today()]=(ST.dates[today()]||0)+1;save();toast('저장했어요 · Day '+ST.cur+' 완료');rDay();return}go(Math.min(D.days.length,ST.cur+1))};
  var d0=day();bookText(d0.b).then(function(j){var o='';d0.chs.forEach(function(i){var c=j.c[i];if(!c)return;o+='<h3>'+esc(c.h)+'</h3>'+(c.p||[]).map(function(p){return '<p>'+esc(p)+'</p>'}).join('')});var t=$('tx');if(t)t.innerHTML=o||'<p class="note">본문이 없어요.</p>'}).catch(function(){var t=$('tx');if(t)t.innerHTML='<p class="note">본문을 불러오지 못했어요.</p>'});
 }
-function go(n){pause();SEL=today();NAT.list=[];NAT.i=0;NAT.urls={};ST.cur=n;PL.ch=(ST.pos&&ST.pos.day===n)?ST.pos.ch:0;AU._seeked=0;AU.removeAttribute('data-f');save();VIEW='day';rDay();scrollTo(0,0)}
+function go(n){pause();SEL=today();NAT.list=[];NAT.i=0;NAT.urls={};NAT.pr={};ST.cur=n;PL.ch=(ST.pos&&ST.pos.day===n)?ST.pos.ch:0;AU._seeked=0;AU.removeAttribute('data-f');save();VIEW='day';rDay();scrollTo(0,0)}
 function rList(){var h='<section class="card"><h2>전체 '+D.days.length+'일 (하루 10~20분)</h2><div class="list">',lastB=0;D.days.forEach(function(d,i){if(d.b!==lastB){lastB=d.b;h+='<div class="bk">제'+d.b+'권 '+esc(D.books[d.b].t)+'</div>'}h+='<button data-d="'+(i+1)+'" class="'+(ST.done[i+1]?'ok ':'')+(ST.cur===i+1?'cur':'')+'">'+(i+1)+'</button>'});h+='</div></section>';$('m').innerHTML=h;[].forEach.call(document.querySelectorAll('.list button[data-d]'),function(b){b.onclick=function(){go(+b.dataset.d)}})}
 $('bList').onclick=function(){if(VIEW==='list'){VIEW='day';rDay()}else{VIEW='list';rList()}scrollTo(0,0)};
 
