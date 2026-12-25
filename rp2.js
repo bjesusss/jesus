@@ -52,7 +52,7 @@ function shrink(file){return new Promise(function(res){var u=URL.createObjectURL
 var OCRP='This is a photo of one page of an English reading test or textbook (it may contain the reading passage, the questions, or both).\n'
 +'Transcribe the printed English text EXACTLY. Ignore handwriting, pencil marks, underlines, page numbers, headers/footers.\n'
 +'Return JSON only: {"title":"passage title or empty","passage":["paragraph 1","paragraph 2",...],"questions":["question block 1",...],"cont":true|false}\n'
-+'Rules: keep the paragraph breaks exactly as printed (one array item per printed paragraph; a paragraph label letter like A, B at the start is removed). Join words broken by end-of-line hyphens. "cont" is true if the first paragraph continues a sentence from the previous page. Put every question, instruction line, numbered item, statement, option list and summary-completion text into "questions", keeping question numbers. If the page has no passage, passage is []. If no questions, questions is [].';
++'Rules: keep the paragraph breaks exactly as printed (one array item per printed paragraph; a paragraph label letter like A, B at the start is removed). Join words broken by end-of-line hyphens. "cont" is true if the first paragraph continues a sentence from the previous page. Put ALL question text on the page (headers like "Questions 1-8", instructions, every numbered item, options, summary/table completion) into "questions" as ONE block per question set, keeping line breaks and question numbers (e.g. one item for the whole "Questions 1-8" set, another for "Questions 9-13"). If the page has no passage, passage is []. If no questions, questions is [].';
 
 /* ---------- 말하기 (TTS) ---------- */
 var VO=null;function pickVoice(){var vs=[];try{vs=speechSynthesis.getVoices().filter(function(v){return /^en/i.test(v.lang)})}catch(e){}if(!vs.length)return null;var sc=function(v){var k=v.name+' '+(v.voiceURI||'');return (/premium|프리미엄/i.test(k)?40:0)+(/enhanced|고품질|neural|natural/i.test(k)?25:0)+(/google/i.test(k)?15:0)+(/en[-_]US/i.test(v.lang)?5:0)+(/samantha|ava|zoe|allison|daniel/i.test(k)?3:0)-(/eloquence|novelty|albert|bahh|bells|boing|bubbles|cellos|zarvox|whisper|wobble|trinoids|jester|organ|superstar|fred|junior|ralph|kathy/i.test(k)?100:0)};vs.sort(function(a,b){return sc(b)-sc(a)});return vs[0]}
@@ -100,7 +100,7 @@ function rTxt(B,d){if(!d){B.innerHTML=emptyHTML();return}
  var h='<div class="rp-bar"><button type="button" class="rp-b pri" data-a="pick">'+icon('cam')+'<span>새 사진</span></button><button type="button" class="rp-b" data-a="add">'+icon('plus')+'<span>사진 더하기</span></button><button type="button" class="rp-b" data-a="readall">'+icon('play')+'<span>전체 듣기</span></button></div>'
  +'<div class="rp-prog" id="rpProg" hidden><i></i><span></span></div>';
  d.paras.forEach(function(p,i){h+='<article class="rp-p" data-i="'+i+'"><div class="rp-ph"><span class="rp-lab">'+LET[i%26]+'</span><button type="button" class="rp-mini" data-a="sayp" data-i="'+i+'">'+icon('spk')+'</button></div><div class="rp-pt">'+splitSent(p).map(function(s,k){return '<span class="rp-s" data-i="'+i+'" data-k="'+k+'">'+esc(s)+'</span>'}).join(' ')+'</div></article>'});
- if(d.qs&&d.qs.length)h+='<div class="rp-sec">문제</div>'+d.qs.map(function(q){return '<div class="rp-q">'+esc(q).replace(/\n/g,'<br>')+'</div>'}).join('');
+ if(d.qs&&d.qs.length){var G=groupQs(d.qs);if(G.length!==d.qs.length){d.qs=G;save()}h+='<div class="rp-sec">문제</div>'+G.map(function(q){var ls=q.split('\n');return '<div class="rp-q"><b class="rp-qh">'+esc(ls[0])+'</b>'+(ls.length>1?'<br>'+esc(ls.slice(1).join('\n')).replace(/\n/g,'<br>'):'')+'</div>'}).join('')}
  h+='<details class="rp-edit"><summary>본문 글자 고치기</summary><textarea id="rpEditT" rows="10">'+esc(d.paras.join('\n\n'))+'</textarea><p class="rp-note">문단 사이는 빈 줄로 나눠요.</p><button type="button" class="rp-b pri" data-a="saveedit">저장</button></details>';
  B.innerHTML=h}
 /* ----- 요약 ----- */
@@ -152,8 +152,8 @@ ov.addEventListener('click',function(e){var b=e.target.closest('[data-a]');var s
  if(a==='anaone')return anaOne(d,+b.dataset.i,true);
  if(a==='wf'){WF=b.dataset.f;lss('jw.rp2.wf',WF);render();return}
  if(a==='mk'){var w=b.dataset.w.toLowerCase();MK[w]=MK[w]===b.dataset.m?'':b.dataset.m;lss('jw.rp2.marks',MK);render();return}
- if(a==='saveqs'){var q=($('rpQs').value||'').trim();if(!q)return toast('문제를 붙여 넣어 주세요');d.qs=q.split(/\n\s*\n/).map(function(x){return x.trim()}).filter(Boolean);d.pp=null;save();render();return}
- if(a==='editqs'){var q2=prompt('문제를 고쳐 주세요 (묶음 사이는 빈 줄)',(d.qs||[]).join('\n\n'));if(q2==null)return;d.qs=q2.split(/\n\s*\n/).map(function(x){return x.trim()}).filter(Boolean);d.pp=null;save();render();return}
+ if(a==='saveqs'){var q=($('rpQs').value||'').trim();if(!q)return toast('문제를 붙여 넣어 주세요');d.qs=groupQs([q]);d.pp=null;save();render();return}
+ if(a==='editqs'){var q2=prompt('문제를 고쳐 주세요',(d.qs||[]).join('\n\n'));if(q2==null)return;d.qs=groupQs([q2]);d.pp=null;save();render();return}
  if(a==='ppgo')return ppRun(d);
  if(a&&a.indexOf('vc')===0)return vcAct(a,b);
  if(a&&a.indexOf('fl')===0)return flAct(a,b);
@@ -170,6 +170,9 @@ ov.addEventListener('click',function(e){var b=e.target.closest('[data-a]');var s
  if(a==='libnew'){closeSheet();pick(null);return}
  if(a==='libpaste'){closeSheet();var t2=prompt('영어 본문을 붙여 넣어 주세요 (문단 사이는 빈 줄)');if(t2&&/[A-Za-z]{3}/.test(t2)){newDoc(splitParas(t2),[],'');render()}return}
 });
+function groupQs(arr){var t=(arr||[]).map(function(x){return String(x||'').replace(/\r/g,'').trim()}).filter(Boolean).join('\n');if(!t)return [];
+ var L=t.split('\n'),out=[],cur=[],re=/^\s*(?:Questions?|문제)\s*\d+\s*(?:[-–—~]|to|and)\s*\d+/i;
+ L.forEach(function(l){if(re.test(l)&&cur.join('').trim()){out.push(cur.join('\n').trim());cur=[]}cur.push(l)});if(cur.join('').trim())out.push(cur.join('\n').trim());return out}
 function newDoc(paras,qs,title){var d={id:'r'+Date.now(),title:title||autoTitle(paras[0]||''),date:new Date().toISOString(),paras:paras,qs:qs||[],pa:{},pp:null,best:{}};DB.docs.unshift(d);DB.cur=d.id;save();return d}
 function prog(f,t){var w=$('rpProg');if(!w)return;if(f==null){w.hidden=true;return}w.hidden=false;w.querySelector('i').style.width=Math.round(f*100)+'%';w.querySelector('span').textContent=t||''}
 
@@ -186,7 +189,7 @@ async function readPhotos(fs,addTo){fs=fs.slice(0,15);if(!gkey()){toast('먼저 
    var P=(Array.isArray(j.passage)?j.passage:[]).map(function(x){return String(x||'').replace(/\s+/g,' ').trim()}).filter(function(x){return /[A-Za-z]{3}/.test(x)});
    var Q=(Array.isArray(j.questions)?j.questions:[]).map(function(x){return String(x||'').trim()}).filter(Boolean);
    if(P.length&&target.paras.length&&(j.cont||/^[a-z]/.test(P[0])||!/[.!?"”’)]$/.test(target.paras[target.paras.length-1]))){target.paras[target.paras.length-1]+=' '+P.shift()}
-   target.paras=target.paras.concat(P);target.qs=(target.qs||[]).concat(Q);
+   target.paras=target.paras.concat(P);target.qs=groupQs((target.qs||[]).concat(Q));
    if(j.title&&(!target.title||target.title==='새 본문'||target._autoT!==false)&&String(j.title).trim()){target.title=String(j.title).trim();target._autoT=false}
    if(!target.title||target.title==='새 본문')target.title=autoTitle(target.paras[0]||'');
    target.pa={};target.pp=null;target.kr=null;delete KRT[target.id];save();render();prog((i+1)/fs.length,(i+1)+'장 읽었어요')}

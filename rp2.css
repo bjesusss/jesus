@@ -212,3 +212,4 @@ html[data-theme="dark"] #rp .rp-key p,html[data-theme="dark"] #rp .gl-cal small{
 .rp-vchip{display:inline-block;margin-top:5px;border:0;border-radius:999px;padding:4px 10px;font-size:12px;font-weight:700;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rp-vchip.nat{background:rgba(52,199,89,.15);color:#1a7f3c}.rp-vchip.dev{background:rgba(255,149,0,.15);color:#a35a00}
 html[data-theme="dark"] #rp .rp-vchip.nat{color:#5fe08a}html[data-theme="dark"] #rp .rp-vchip.dev{color:#ffb347}
+.rp-qh{font-size:15px;color:#000}html[data-theme="dark"] #rp .rp-qh{color:#fff}.rp-q{white-space:normal}
