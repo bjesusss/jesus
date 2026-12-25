@@ -213,3 +213,16 @@ html[data-theme="dark"] #rp .rp-key p,html[data-theme="dark"] #rp .gl-cal small{
 .rp-vchip.nat{background:rgba(52,199,89,.15);color:#1a7f3c}.rp-vchip.dev{background:rgba(255,149,0,.15);color:#a35a00}
 html[data-theme="dark"] #rp .rp-vchip.nat{color:#5fe08a}html[data-theme="dark"] #rp .rp-vchip.dev{color:#ffb347}
 .rp-qh{font-size:15px;color:#000}html[data-theme="dark"] #rp .rp-qh{color:#fff}.rp-q{white-space:normal}
+/* 외울래요 / 알아요 표시를 확실하게 */
+#rp .rp-w{transition:background .25s,opacity .25s,box-shadow .25s}
+#rp .rp-w.m-u{background:#fff4e0!important;box-shadow:inset 5px 0 0 #ff9500,0 1px 2px rgba(0,0,0,.05)!important;opacity:1}
+#rp .rp-w.m-k{background:#ececef!important;opacity:.55;box-shadow:inset 5px 0 0 #8e8e93!important}
+#rp .rp-w.m-k .rp-wt b{text-decoration:line-through;text-decoration-color:rgba(0,0,0,.35)}
+#rp .rp-w.m-u .rp-wt b::after{content:"외울 단어";margin-left:8px;vertical-align:3px;font-size:11px;font-weight:800;color:#fff;background:#ff9500;border-radius:6px;padding:2px 6px}
+#rp .rp-w.m-k .rp-wt b::after{content:"✓ 아는 단어";margin-left:8px;vertical-align:3px;font-size:11px;font-weight:800;color:#fff;background:#8e8e93;border-radius:6px;padding:2px 6px;display:inline-block}
+#rp .rp-mk button{transition:background .2s,color .2s,transform .12s}#rp .rp-mk button:active{transform:scale(.94)}
+#rp .rp-mk button[data-m=u].on{background:#ff9500!important;color:#fff!important}
+#rp .rp-mk button[data-m=k].on{background:#636366!important;color:#fff!important}
+html[data-theme="dark"] #rp .rp-w.m-u{background:#3a2a10!important}
+html[data-theme="dark"] #rp .rp-w.m-k{background:#1c1c1e!important;opacity:.45}
+html[data-theme="dark"] #rp .rp-w.m-k .rp-wt b{text-decoration-color:rgba(255,255,255,.4)}
