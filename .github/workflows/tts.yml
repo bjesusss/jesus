@@ -1,0 +1,72 @@
+name: onestory-tts
+on:
+  push:
+    paths: ['tts/request.json']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: onestory-tts
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      mode: ${{ steps.r.outputs.mode }}
+      voice: ${{ steps.r.outputs.voice }}
+      steps: ${{ steps.r.outputs.steps }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: tts }
+      - id: r
+        run: |
+          echo "mode=$(jq -r '.mode' tts/request.json)" >> $GITHUB_OUTPUT
+          echo "voice=$(jq -r '.voice // "M1"' tts/request.json)" >> $GITHUB_OUTPUT
+          echo "steps=$(jq -r '.steps // 10' tts/request.json)" >> $GITHUB_OUTPUT
+  sample:
+    needs: plan
+    if: needs.plan.outputs.mode == 'sample'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: "tts\nonestory1.json", sparse-checkout-cone-mode: false }
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.11' }
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg && pip install -q onnxruntime numpy
+      - uses: actions/cache@v4
+        with: { path: ~/.cache/supertonic3, key: supertonic3-v1 }
+      - run: python tts/gen.py sample
+      - run: |
+          git config user.name "bjesusss"; git config user.email "bjesusss@users.noreply.github.com"
+          git add tts/samples && git commit -m "tts samples" && for i in 1 2 3; do git pull --rebase -q && git push && break; sleep 5; done
+  render:
+    needs: plan
+    if: needs.plan.outputs.mode == 'full'
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    strategy:
+      fail-fast: false
+      matrix: { book: [1, 2, 3, 4, 5] }
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: "tts\nonestory${{ matrix.book }}.json", sparse-checkout-cone-mode: false }
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.11' }
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg && pip install -q onnxruntime numpy
+      - uses: actions/cache@v4
+        with: { path: ~/.cache/supertonic3, key: supertonic3-v1 }
+      - run: python tts/gen.py book ${{ matrix.book }} ${{ needs.plan.outputs.voice }} ${{ needs.plan.outputs.steps }}
+      - uses: actions/upload-artifact@v4
+        with: { name: "nat-${{ matrix.book }}", path: audio_nat/ }
+  commit:
+    needs: [plan, render]
+    if: always() && needs.plan.outputs.mode == 'full'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: tts }
+      - uses: actions/download-artifact@v4
+        with: { path: dl }
+      - run: |
+          git sparse-checkout disable || true
+          mkdir -p audio_nat && find dl -name '*.mp3' -exec cp {} audio_nat/ \; && ls audio_nat | wc -l
+          git config user.name "bjesusss"; git config user.email "bjesusss@users.noreply.github.com"
+          git add audio_nat && git commit -m "OneStory natural voice (Supertonic 3, ${{ needs.plan.outputs.voice }})" && for i in 1 2 3; do git pull --rebase -q && git push && break; sleep 5; done
