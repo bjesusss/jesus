@@ -48,7 +48,7 @@ async function gemRun(parts,opt){var key=gkey();if(!key)throw new Error('NOKEY')
 function errText(e){var m=String(e&&e.message||e||'');return m==='NOKEY'?'API 키를 먼저 넣어 주세요 (위 "키 넣기").':m}
 
 /* ---------- 사진 ---------- */
-function shrink(file){return new Promise(function(res){var u=URL.createObjectURL(file),im=new Image();im.onload=function(){var k=Math.min(1,1900/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(im.naturalWidth*k);c.height=Math.round(im.naturalHeight*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c.toDataURL('image/jpeg',.86))};im.onerror=function(){URL.revokeObjectURL(u);res(null)};im.src=u})}
+function shrink(file){return new Promise(function(res){var u=URL.createObjectURL(file),im=new Image();im.onload=function(){var k=Math.min(1,1900/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(im.naturalWidth*k);c.height=Math.round(im.naturalHeight*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);var o=c.toDataURL('image/jpeg',.86);c.width=c.height=0;im.src='';res(o)};im.onerror=function(){URL.revokeObjectURL(u);res(null)};im.src=u})}
 var OCRP='This is a photo of one page of an English reading test or textbook (it may contain the reading passage, the questions, or both).\n'
 +'Transcribe the printed English text EXACTLY. Ignore handwriting, pencil marks, underlines, page numbers, headers/footers.\n'
 +'Return JSON only: {"title":"passage title or empty","passage":["paragraph 1","paragraph 2",...],"questions":["question block 1",...],"cont":true|false}\n'
@@ -78,8 +78,8 @@ function hdrVoice(){var e=$('rpVoice');if(!e)return;var nat=natOn()&&Date.now()>
 function placeTop(){var t=document.getElementById('jwTop'),top=0;try{if(t){var r=t.getBoundingClientRect(),cs=getComputedStyle(t);if(cs.display!=='none'&&cs.visibility!=='hidden'&&r.height>0&&r.top<60)top=Math.round(r.bottom)}}catch(e){}ov.style.top=top+'px';ov.classList.toggle('rp-under',top>0)}
 window.addEventListener('resize',function(){if(!ov.hidden)placeTop()});
 document.addEventListener('click',function(e){if(ov.hidden)return;if(e.target.closest&&e.target.closest('#jwHome')){close()}},true);
-function open(){ov.hidden=false;placeTop();setTimeout(placeTop,300);document.documentElement.classList.add('rp-open');render();try{prepVoice(doc())}catch(e){}}
-function close(){try{flStop()}catch(e){}stopSay();vcStop();ov.hidden=true;document.documentElement.classList.remove('rp-open')}
+function open(){try{sessionStorage.setItem('jw.rp2.open','1')}catch(e){}ov.hidden=false;placeTop();setTimeout(placeTop,300);document.documentElement.classList.add('rp-open');render();try{prepVoice(doc())}catch(e){}}
+function close(){try{sessionStorage.removeItem('jw.rp2.open')}catch(e){}try{flStop()}catch(e){}stopSay();vcStop();ov.hidden=true;document.documentElement.classList.remove('rp-open')}
 $('rpX').onclick=close;
 $('rpLib').onclick=function(){libSheet()};
 $('rpKeyBtn').onclick=function(){var k=prompt('Gemini API 키를 붙여 넣어 주세요 (AIza…로 시작)',gkey());if(k==null)return;k=k.trim();try{localStorage.setItem('jw.gemini.key',k)}catch(e){}render();if(k)toast('키를 넣었어요')};
@@ -151,7 +151,11 @@ ov.addEventListener('click',function(e){var b=e.target.closest('[data-a]');var s
  if(a==='anaall')return anaAll(d);
  if(a==='anaone')return anaOne(d,+b.dataset.i,true);
  if(a==='wf'){WF=b.dataset.f;lss('jw.rp2.wf',WF);render();return}
- if(a==='mk'){var w=b.dataset.w.toLowerCase();MK[w]=MK[w]===b.dataset.m?'':b.dataset.m;lss('jw.rp2.marks',MK);render();return}
+ if(a==='mk'){var w=b.dataset.w.toLowerCase();MK[w]=MK[w]===b.dataset.m?'':b.dataset.m;lss('jw.rp2.marks',MK);
+  var art=b.closest('.rp-w');if(art){art.classList.remove('m-u','m-k');if(MK[w])art.classList.add('m-'+MK[w]);[].forEach.call(art.querySelectorAll('.rp-mk button'),function(x){x.classList.toggle('on',x.dataset.m===MK[w])})}
+  var segs=ov.querySelectorAll('[data-a=wf]');if(segs.length){var arts=ov.querySelectorAll('.rp-w'),cu=0,ck=0;if(WF==='all'){[].forEach.call(arts,function(x){if(x.classList.contains('m-u'))cu++;if(x.classList.contains('m-k'))ck++})}else{return}
+   [].forEach.call(segs,function(x){if(x.dataset.f==='u')x.textContent='외울 단어 '+cu;if(x.dataset.f==='k')x.textContent='아는 단어 '+ck})}
+  return}
  if(a==='saveqs'){var q=($('rpQs').value||'').trim();if(!q)return toast('문제를 붙여 넣어 주세요');d.qs=groupQs([q]);d.pp=null;save();render();return}
  if(a==='editqs'){var q2=prompt('문제를 고쳐 주세요',(d.qs||[]).join('\n\n'));if(q2==null)return;d.qs=groupQs([q2]);d.pp=null;save();render();return}
  if(a==='ppgo')return ppRun(d);
@@ -581,5 +585,7 @@ window.RP2={open:open,close:close};
 function RPOPEN(ev){if(ev){ev.preventDefault();ev.stopImmediatePropagation()}open()}
 function hook(){['h3r','jwTileReadP'].forEach(function(id){var e=$(id);if(e&&e.onclick!==RPOPEN){e.onclick=RPOPEN}if(e&&!e._rp){e._rp=1;e.addEventListener('click',function(ev){ev.preventDefault();ev.stopImmediatePropagation();open()},true)}})}
 hook();setInterval(hook,1500);
+/* 아이폰이 페이지를 새로 고쳐도(사진 고르기 중 메모리 부족 등) 보던 Reading+ 화면으로 돌아오기 */
+try{if(sessionStorage.getItem('jw.rp2.open')==='1')setTimeout(function(){if(ov.hidden)open()},600)}catch(e){}
 document.addEventListener('visibilitychange',function(){if(document.hidden){stopSay();if(VC.auto){vcStop();if(!ov.hidden&&TAB==='vc')render()}}});
 })();
