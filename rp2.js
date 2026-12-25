@@ -73,7 +73,7 @@ document.body.appendChild(ov);
 function icon(n){var P={lib:'<path d="M5 4h4v16H5zM10 4h4v16h-4zM15.5 4.5l3.8 1 -3.6 14.5 -3.8-1z"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>',play:'<path d="M8 5v14l11-7z" fill="currentColor"/>',stop:'<rect x="7" y="7" width="10" height="10" rx="2" fill="currentColor"/>',cam:'<path d="M4 8h3l2-2h6l2 2h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',plus:'<path d="M12 5v14M5 12h14"/>',spk:'<path d="M4 10v4h4l5 4V6L8 10z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/>',retry:'<path d="M4 12a8 8 0 1 0 3-6.2"/><path d="M4 4v4h4"/>'};return '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+(P[n]||'')+'</svg>'}
 var TAB=lsg('jw.rp2.tab','txt');if(TAB==='fl')TAB='txt';
 function toast(t){var d=$('rpToast');d.textContent=t;d.classList.add('on');clearTimeout(d._t);d._t=setTimeout(function(){d.classList.remove('on')},2400)}
-function open(){ov.hidden=false;document.documentElement.classList.add('rp-open');render()}
+function open(){ov.hidden=false;document.documentElement.classList.add('rp-open');render();try{prepVoice(doc())}catch(e){}}
 function close(){try{flStop()}catch(e){}stopSay();vcStop();ov.hidden=true;document.documentElement.classList.remove('rp-open')}
 $('rpX').onclick=close;
 $('rpLib').onclick=function(){libSheet()};
@@ -157,7 +157,7 @@ ov.addEventListener('click',function(e){var b=e.target.closest('[data-a]');var s
  if(a==='readall')return readFrom(0,0);
  if(a==='sayp'){stopSay();return readFrom(+b.dataset.i,0,true)}
  if(a==='say'){stopSay();say(b.dataset.t);return}
- if(a==='saveedit'){var v=$('rpEditT').value;var P=splitParas(v);if(!P.length)return toast('본문이 비었어요');d.paras=P;d.pa={};d.pp=null;d.kr=null;delete KRT[d.id];save();render();toast('저장했어요');return}
+ if(a==='saveedit'){var v=$('rpEditT').value;var P=splitParas(v);if(!P.length)return toast('본문이 비었어요');d.paras=P;d.pa={};d.pp=null;d.kr=null;delete KRT[d.id];save();prepVoice(d);render();toast('저장했어요');return}
  if(a==='anaall')return anaAll(d);
  if(a==='anaone')return anaOne(d,+b.dataset.i,true);
  if(a==='wf'){WF=b.dataset.f;lss('jw.rp2.wf',WF);render();return}
@@ -167,7 +167,7 @@ ov.addEventListener('click',function(e){var b=e.target.closest('[data-a]');var s
  if(a==='ppgo')return ppRun(d);
  if(a&&a.indexOf('vc')===0)return vcAct(a,b);
  if(a&&a.indexOf('fl')===0)return flAct(a,b);
- if(a==='libopen'){DB.cur=b.dataset.id;save();closeSheet();vcStop();render();return}
+ if(a==='libopen'){DB.cur=b.dataset.id;save();closeSheet();vcStop();render();prepVoice(doc());return}
  if(a==='libdel'){if(!confirm('이 본문을 지울까요?'))return;DB.docs=DB.docs.filter(function(x){return x.id!==b.dataset.id});if(DB.cur===b.dataset.id)DB.cur=DB.docs[0]?DB.docs[0].id:null;save();libSheet();render();return}
  if(a==='libren'){var x=DB.docs.filter(function(y){return y.id===b.dataset.id})[0];var nt=prompt('제목',x.title);if(nt&&nt.trim()){x.title=nt.trim();save();libSheet();render()}return}
  if(a==='libnew'){closeSheet();pick(null);return}
@@ -196,7 +196,7 @@ async function readPhotos(fs,addTo){fs=fs.slice(0,15);if(!gkey()){toast('먼저 
   catch(e){bad.push(i+1);why=errText(e)}}
  prog(null);
  if(!target.paras.length&&!target.qs.length){DB.docs=DB.docs.filter(function(x){return x!==target});DB.cur=DB.docs[0]?DB.docs[0].id:null;save();render();toast('글자를 읽지 못했어요. '+why);return}
- render();toast(fs.length+'장 중 '+(fs.length-bad.length)+'장을 읽었어요'+(bad.length?' (못 읽은 사진: '+bad.join(', ')+'번 · '+why+')':'')+(target.qs&&target.qs.length&&target.paras.length?' · 문제를 찾아 패러프레이징을 준비해요':''));if(target.qs&&target.qs.length&&target.paras.length&&!(target.pp&&target.pp.items))ppRun(target)}
+ render();toast(fs.length+'장 중 '+(fs.length-bad.length)+'장을 읽었어요'+(bad.length?' (못 읽은 사진: '+bad.join(', ')+'번 · '+why+')':'')+(target.qs&&target.qs.length&&target.paras.length?' · 문제를 찾아 패러프레이징을 준비해요':''));prepVoice(target);if(target.qs&&target.qs.length&&target.paras.length&&!(target.pp&&target.pp.items))ppRun(target)}
 
 /* 문단 분석 (요약·구문·단어 한 번에) */
 var ANAP='You are an expert IELTS Reading teacher for Korean learners. Analyse this ONE paragraph and return JSON only:\n{"h":"short English heading (Matching Headings style, 3-7 words)","kw":["3-5 exam-style margin notes in English: keywords only, NO full sentences, use arrows and symbols (→ = ↑ ↓ ≠ +), like a student writes beside the passage during the test, e.g. \\"Leonardo = genius symbol\\", \\"ideal city → never built\\", \\"canals: transport + clean\\""],"kko":["the same notes as short Korean keyword memos, e.g. \\"다빈치 = 천재 상징\\""],"sents":[{"en":"the exact sentence","pat":"문장 형식과 뼈대 (예: 2형식 S+V+C / 주절 + 관계사절)","chunks":[{"t":"English chunk","r":"S|V|O|IO|DO|C|OC|M|CONJ","k":"직독직해"}],"gp":[{"t":"exact fragment from the sentence","name":"문법 이름 (예: 관계대명사 계속적 용법, to부정사 형용사적 용법, 수동태, 현재완료, 분사구문, 동명사 주어, 가주어-진주어, 도치, 비교급, 조동사+have p.p.)","n":"이 문장에서 어떤 역할인지 한국어로 한 줄"}],"ko":"자연스러운 한국어 해석"}],"words":[{"w":"word as in text","p":"품사","k":"한국어 뜻","syn":"1-2 IELTS paraphrase synonyms","ex":"short phrase from the paragraph"}]}\nRules: sents cover every sentence in order, copied exactly. gp: 1-4 most important grammar points per sentence, every fragment copied exactly. chunks: 3-8 units. words: only IELTS 5.5+ words in the paragraph, max 8. Paragraph:\n';
@@ -327,7 +327,8 @@ var IDB=null;function idb(){if(IDB)return IDB;IDB=new Promise(function(res){try{
 async function idbGet(k){var db=await idb();if(!db)return null;return new Promise(function(res){try{var q=db.transaction('a').objectStore('a').get(k);q.onsuccess=function(){res(q.result||null)};q.onerror=function(){res(null)}}catch(e){res(null)}})}
 async function idbPut(k,v){var db=await idb();if(!db)return;try{db.transaction('a','readwrite').objectStore('a').put(v,k)}catch(e){}}
 function hsh(s){var h=5381;for(var i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))|0;return (h>>>0).toString(36)+'_'+s.length}
-var TTSOFF=0,tChain=Promise.resolve(),CL={};
+var TTSOFF=0,tChain=Promise.resolve(),CL={},CLR={},PREP={};
+function prepVoice(d){if(!d||!natOn()||Date.now()<TTSOFF)return;var key=d.id+'|'+tVoice()+'|'+d.paras.join('').length;if(PREP[key])return;PREP[key]=1;chunks(d).forEach(function(ch){clip(ch).catch(function(){delete PREP[key]})})}
 function ttsQ(t,v){var p=tChain.then(function(){return ttsCall(t,v)});tChain=p.catch(function(){});return p}
 async function ttsCall(text,voice){var key=gkey();if(!key)throw new Error('NOKEY');
  var good=lsg('jw.rp2.ttsm',null),order=good?[good].concat(TTSM.filter(function(m){return m!==good})):TTSM.slice(),last='',q429=0;
@@ -358,11 +359,11 @@ function segs(u8,rate,S){var pcm=new Int16Array(u8.buffer,0,u8.length>>1),F=Math
   gaps.forEach(function(g){if(g.t<=prev+0.4)return;var dd=Math.abs(g.t-ex);if(dd>Math.max(2.5,(t1-t0)*0.15))return;var sc=dd-0.8*g.len;if(sc<bs){bs=sc;best=g}});
   var g=best||{s:ex,e:ex,t:ex};bd.push(g);prev=g.t}
  var out=[];for(i=0;i<S.length;i++)out.push([Math.max(0,i?bd[i-1].e-0.06:t0-0.08),i<S.length-1?bd[i].s+0.1:t1+0.2]);return out}
-function chunks(d){var out=[],cur=null;d.paras.forEach(function(p,pi){if(!cur||cur.len+p.length>1800){cur={ps:[],S:[],len:0};out.push(cur)}cur.ps.push(pi);cur.len+=p.length;splitSent(p).forEach(function(t,si){cur.S.push({p:pi,s:si,t:t})})});return out}
+function chunks(d){var out=[],cur=null,lim=280;d.paras.forEach(function(p,pi){splitSent(p).forEach(function(t,si){if(!cur||(cur.len+t.length>lim&&cur.S.length)){cur={ps:[],S:[],len:0};out.push(cur);if(out.length>1)lim=2000}cur.S.push({p:pi,s:si,t:t});cur.len+=t.length+1;if(cur.ps.indexOf(pi)<0)cur.ps.push(pi)})});return out}
 function clipKey(ch){return hsh(tVoice()+'|'+ch.ps.length+'|'+ch.S.map(function(x){return x.t}).join(' '))}
 function clip(ch){var k=clipKey(ch);if(CL[k])return CL[k];
- CL[k]=(async function(){var c=await idbGet(k);if(!c){if(Date.now()<TTSOFF)throw new Error('QUOTA');flNote('자연스러운 목소리를 만드는 중… (처음 한 번만 20~40초, 그다음부턴 바로)');var r=await ttsQ(ch.S.map(function(x){return x.t}).join(' '),tVoice());c=r;idbPut(k,c);flNote('')}
-  var u=b64u8(c.b64);return {url:URL.createObjectURL(wav(u,c.rate)),segs:segs(u,c.rate,ch.S.map(function(x){return x.t}))}})();
+ CL[k]=(async function(){var c=await idbGet(k);if(!c){if(Date.now()<TTSOFF)throw new Error('QUOTA');var r=await ttsQ(ch.S.map(function(x){return x.t}).join(' '),tVoice());c=r;idbPut(k,c);flNote('')}
+  var u=b64u8(c.b64),o={url:URL.createObjectURL(wav(u,c.rate)),segs:segs(u,c.rate,ch.S.map(function(x){return x.t}))};CLR[k]=o;return o})();
  CL[k].catch(function(){delete CL[k];flNote('')});return CL[k]}
 var AU=new Audio();AU.preload='auto';try{AU.setAttribute('playsinline','');AU.preservesPitch=true;AU.webkitPreservesPitch=true}catch(e){}
 var PL={tok:0},SIL=null;
@@ -379,10 +380,9 @@ function devSay(t,my,onProg){return new Promise(function(res){try{speechSynthesi
  u.onboundary=function(e){b=true;if(onProg&&e.charIndex!=null)onProg(e.charIndex/t.length+0.02)};u.onend=function(){fin(true)};u.onerror=function(){fin(my===PL.tok)};
  setTimeout(function(){fin(my===PL.tok)},Math.min(40000,4000+est*2));try{speechSynthesis.speak(u)}catch(e){fin(true)}})}
 async function speak(d,pi,si,onProg){var my=++PL.tok,S=splitSent(d.paras[pi]||''),t=S[si]||'';
- if(natOn()&&Date.now()>=TTSOFF){try{var C=chunks(d),ci=-1;for(var k=0;k<C.length;k++)if(C[k].ps.indexOf(pi)>=0){ci=k;break}
-   var ch=C[ci],ix=-1;for(k=0;k<ch.S.length;k++)if(ch.S[k].p===pi&&ch.S[k].s===si){ix=k;break}
-   var c=await clip(ch);if(my!==PL.tok)return false;if(C[ci+1])clip(C[ci+1]).catch(function(){});
-   return await segPlay(c,ix,my,onProg)}
+ if(natOn()&&Date.now()>=TTSOFF){try{var C=chunks(d),ch=null,ix=-1;for(var k=0;k<C.length&&!ch;k++)for(var m=0;m<C[k].S.length;m++)if(C[k].S[m].p===pi&&C[k].S[m].s===si){ch=C[k];ix=m;break}
+   if(ch){prepVoice(d);var c=CLR[clipKey(ch)];if(!c){var pr=clip(ch);pr.catch(function(){});c=await Promise.race([pr,zz(1200).then(function(){return null})])}
+    if(my!==PL.tok)return false;if(c)return await segPlay(c,ix,my,onProg)}}
   catch(e){if(my!==PL.tok)return false;var em=String(e&&e.message);if(em==='QUOTA'){TTSOFF=Math.max(TTSOFF,Date.now()+10*60000);toast('오늘 자연 음성 무료 사용량이 찼어요. 잠시 기기 목소리로 읽어요')}else if(!speak._w){speak._w=1;toast('자연 음성을 만들지 못해 기기 목소리로 읽어요')}}}
  return await devSay(t,my,onProg)}
 /* 모든 문장 재생을 자연 음성으로 */
