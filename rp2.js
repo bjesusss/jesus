@@ -407,7 +407,7 @@ function prepVoice(d){if(!d||!natOn()||Date.now()<TTSOFF)return;var key=d.id+'|'
 function ttsQ(t,v){var p=tChain.then(function(){return ttsCall(t,v)});tChain=p.catch(function(){});return p}
 async function ttsCall(text,voice){var key=gkey();if(!key)throw new Error('NOKEY');
  var disc=await ttsModels(key),base=disc.length?disc.concat(TTSM.filter(function(m){return disc.indexOf(m)<0})):TTSM.slice(),good=lsg('jw.rp2.ttsm',null),order=good&&base.indexOf(good)>=0?[good].concat(base.filter(function(m){return m!==good})):base,last='',q429=0,plain=false;
- var body=JSON.stringify({contents:[{role:'user',parts:[{text:'Read the following text aloud exactly as written, like a native English audiobook narrator: warm, clear, natural and expressive, at a moderate pace, with a natural short pause after every sentence.\n\n'+text}]}],generationConfig:{responseModalities:['AUDIO'],speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:voice}}}}});
+ var body=JSON.stringify({contents:[{role:'user',parts:[{text:text}]}],generationConfig:{responseModalities:['AUDIO'],speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:voice}}}}});
  for(var i=0;i<order.length;i++){var m=order[i];
   for(var t=0;t<3;t++){var r,txt='';
    try{var ctl=window.AbortController?new AbortController():null,to=setTimeout(function(){try{ctl&&ctl.abort()}catch(e){}},150000);
@@ -439,7 +439,7 @@ function segs(u8,rate,S){var pcm=new Int16Array(u8.buffer,0,u8.length>>1),F=Math
   var g=best||{s:ex,e:ex,t:ex};bd.push(g);prev=g.t}
  var out=[];for(i=0;i<S.length;i++)out.push([Math.max(0,i?bd[i-1].e-0.06:t0-0.08),i<S.length-1?bd[i].s+0.1:t1+0.2]);return out}
 function chunks(d){var out=[],cur=null,lim=280;d.paras.forEach(function(p,pi){splitSent(p).forEach(function(t,si){if(!cur||(cur.len+t.length>lim&&cur.S.length)){cur={ps:[],S:[],len:0};out.push(cur);if(out.length>1)lim=900}cur.S.push({p:pi,s:si,t:t});cur.len+=t.length+1;if(cur.ps.indexOf(pi)<0)cur.ps.push(pi)})});return out}
-function clipKey(ch){return hsh(tVoice()+'|'+ch.ps.length+'|'+ch.S.map(function(x){return x.t}).join(' '))}
+function clipKey(ch){return hsh('v2|'+tVoice()+'|'+ch.ps.length+'|'+ch.S.map(function(x){return x.t}).join(' '))}
 function clip(ch){var k=clipKey(ch);if(CL[k])return CL[k];
  CL[k]=(async function(){var c=await idbGet(k);if(!c){if(Date.now()<TTSOFF)throw new Error('QUOTA');var r=await ttsQ(ch.S.map(function(x){return x.t}).join(' '),tVoice());c=r;idbPut(k,c);flNote('')}
   var u=b64u8(c.b64),o={url:URL.createObjectURL(wav(u,c.rate)),segs:segs(u,c.rate,ch.S.map(function(x){return x.t}))};CLR[k]=o;return o})();

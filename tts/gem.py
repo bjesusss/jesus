@@ -32,7 +32,7 @@ def tts(text):
     q = 0
     for m in list(MODELS):
         for attempt in range(4):
-            body = {'contents': [{'role': 'user', 'parts': [{'text': (PROMPT if attempt < 2 else '') + text}]}],
+            body = {'contents': [{'role': 'user', 'parts': [{'text': text}]}],
                     'generationConfig': {'responseModalities': ['AUDIO'],
                                          'speechConfig': {'voiceConfig': {'prebuiltVoiceConfig': {'voiceName': VOICE}}}}}
             try:
