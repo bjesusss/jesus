@@ -342,7 +342,7 @@ VIEWS.home = function (v) {
   + '<div class="home">'
   +  '<div class="hello"><h2>오늘의 영어</h2><span>' + (now.getMonth() + 1) + '월 ' + now.getDate() + '일 ' + WD[now.getDay()] + '요일</span></div>'
   +  '<div class="duo">'
-  +   '<button class="wd" data-ex aria-label="오늘의 단어 ' + esc(w.word) + ', 예문 보기"><span class="kicker">오늘의 단어</span><b>' + esc(w.word) + '</b><small>' + esc(shortMean(w.meaning)) + '</small><span class="sp" data-say="word" role="button" aria-label="단어 듣기">' + icon('speaker') + '</span></button>'
+  +   '<button class="wd" data-ex aria-label="오늘의 단어 ' + esc(w.word) + ', 예문 보기"><span class="kicker">오늘의 단어</span><span class="day">Day ' + w.day + (w.pos ? ' · ' + esc(w.pos) : '') + '</span><b>' + esc(w.word) + '</b><small>' + esc(shortMean(w.meaning)) + '</small><span class="sp" data-say="word" role="button" aria-label="단어 듣기">' + icon('speaker') + '</span></button>'
   +   '<button class="vs" data-say="verse" aria-label="오늘의 말씀 듣기"><span class="kicker">오늘의 말씀</span><q>' + esc(vs[0]) + '</q><small>' + esc(vs[1]) + '</small><span class="sp">' + icon('speaker') + '</span></button>'
   +  '</div>'
   +  '<button class="cta" data-go="words"><span class="tx"><small>Day ' + pd + ' · ' + (pi + 1) + ' / ' + list.length + ' 단어</small><b>이어서 공부하기</b></span><span class="ring2" style="--p:' + pct + '"><i>' + icon('play') + '</i></span></button>'

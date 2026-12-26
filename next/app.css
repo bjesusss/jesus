@@ -439,3 +439,13 @@ html.framed #app{inset:auto;top:12px;left:12px;margin:0;max-width:none;outline:1
 .front .w{font-size:38px}
 .colls li{font-size:calc(15px * var(--scale));padding:8px 10px}
 }
+@media (max-width:520px){.rail{width:100px}.rail li button{font-size:calc(12.5px * var(--scale));letter-spacing:-.01em;padding:6px 6px}}
+.play{background:linear-gradient(150deg,var(--accent-2),var(--accent))!important;box-shadow:0 6px 14px rgba(31,107,79,.25)}
+/* 말씀 영역 화면(원스토리·통독·성경)은 금색 */
+[data-view=books] .cta,[data-view=plan] .hero{background:linear-gradient(135deg,var(--gold-2),var(--gold));box-shadow:0 8px 20px rgba(120,80,30,.22)}
+[data-view=books] .cta .ring2::before{background:var(--gold)}
+[data-view=books] .row .ic,[data-view=plan] .row .ic{background:var(--gold-soft);color:var(--gold)}
+[data-view=plan] .seg button.on,[data-view=bible] .seg button.on{color:var(--gold)}
+[data-view=plan] .btn.pri,[data-view=bible] .chip.on{background:var(--gold);border-color:var(--gold);color:#fff}
+[data-view=books] .shelf a{width:100px}[data-view=books] .shelf img{width:100px;height:138px}
+.wd .day{margin-top:2px;font-size:var(--t-cap);color:var(--ink-3);font-weight:500}
