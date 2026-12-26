@@ -205,6 +205,8 @@ ov.addEventListener('click',function(e){var b=e.target.closest('[data-a]');var s
  if(a==='lib3'){if(FL.on)flStop();vcStop();V3.scr='lib';v3save();render();return}
  if(a==='open3'){DB.cur=b.dataset.id;save();V3.scr='doc';v3save();render();prepVoice(doc());$('rpBody').scrollTop=0;return}
  if(a==='rm3'){V3.rm=b.dataset.v;v3save();render();return}
+ if(a==='rdt'){var Ro=rdOv();Ro[b.dataset.k]=!Ro[b.dataset.k];lss('jw.rp3.ov',Ro);render();return}
+ if(a==='go3'){V3.tab=b.dataset.t;v3save();render();$('rpBody').scrollTop=0;return}
  if(a==='dict3'){if(FL.on)flStop();V3.dict=true;DC.i=0;DC.inp='';DC.res=null;render();return}
  if(a==='dictx'){V3.dict=false;render();return}
  if(a&&a.indexOf('dc')===0)return dictAct(a);
@@ -492,7 +494,7 @@ function flMode(){return lsg('jw.rp2.flmode','c')}
 var KRP='Translate each numbered English sentence into natural, fluent Korean. Also choose up to 2 words or short phrases per sentence that an IELTS band 6 learner may not know, and give a very short Korean meaning.\nReturn JSON only: {"t":{"1.1":"한국어 번역",...},"g":[{"w":"word or phrase exactly as in the text","k":"짧은 뜻"}]}\nSentences:\n';
 async function krRun(d){if(KRT[d.id])return;KRT[d.id]=1;flNote('문장마다 한국어 해석을 붙이는 중…');var L=[];d.paras.forEach(function(p,pi){splitSent(p).forEach(function(t,si){L.push((pi+1)+'.'+(si+1)+' '+t)})});
  try{var j=await gem([{text:KRP+L.join('\n')}],{max:16384,timeout:150000});d.kr={t:(j&&j.t)||{},g:Array.isArray(j&&j.g)?j.g:[]};save()}catch(e){toast('해석을 붙이지 못했어요: '+errText(e))}
- flNote('');if((TAB==='fl'||TAB==='vc')&&doc()===d&&!ov.hidden&&!FL.on)render()}
+ flNote('');if((TAB==='fl'||TAB==='vc'||TAB==='txt')&&doc()===d&&!ov.hidden&&!FL.on)render()}
 function cw(w){return String(w).toLowerCase().replace(/[’]/g,"'").replace(/^[^a-z0-9']+|[^a-z0-9']+$/g,'')}
 function flG(d){return ((d.kr&&d.kr.g)||[]).map(function(x){return {w:String(x.w||'').split(/\s+/).map(cw).filter(Boolean),k:String(x.k||'')}}).filter(function(x){return x.w.length&&x.k}).sort(function(a,b){return b.w.length-a.w.length})}
 function wsp(w,i){return '<span class="fl-w" data-w="'+i+'">'+esc(w)+'</span>'}
@@ -732,8 +734,6 @@ function ppStudyAct(a,b){var d=doc();if(!d||!d.pp||!d.pp.items)return;var ix=PPS
 /* ================= 본문 한눈에 보기 (요약·해석·구문·단어·패러프레이징을 본문 위에) ================= */
 function ovGet(){return Object.assign({sum:true,ko:true,gr:false,wd:true,pp:true,rd:false},lsg('jw.rp2.ov',{}))}
 function ovSentKo(d,i,k,t){var g=d.gr&&d.gr[i];if(g&&g.v===2&&g.s[k]&&g.s[k].en===t&&g.s[k].ko)return g.s[k].ko;var a=d.pa[i];if(okA(a)){for(var j=0;j<(a.sents||[]).length;j++)if(nrm(a.sents[j].en)===nrm(t)&&a.sents[j].ko)return a.sents[j].ko}var kt=d.kr&&d.kr.t;return kt?kt[(i+1)+'.'+(k+1)]||'':''}
-function ovWords(d,i){var M={};var a=d.pa[i];if(okA(a))(a.words||[]).forEach(function(w){var P=String(w.w||'').split(/\s+/).map(cw).filter(Boolean);if(P.length)M[P.join(' ')]={P:P,k:w.k||''}});return Object.keys(M).map(function(k){return M[k]}).sort(function(a,b){return b.P.length-a.P.length})}
-function ovPP(d){var out=[];((d.pp&&d.pp.items)||[]).forEach(function(it,n){ppPairs(it).forEach(function(x){var P=String(x.p).split(/\s+/).map(cw).filter(Boolean);if(P.length)out.push({P:P,no:it.no||n+1,c:n%5})})});return out}
 function ovSentHTML(d,i,k,t,O,WL,PL){var W=t.split(/\s+/).filter(Boolean),N=W.length,C=W.map(cw),role=new Array(N),gl=new Array(N),pt=new Array(N),j,q;
  if(O.gr){var g=d.gr&&d.gr[i],s=g&&g.v===2&&g.s[k];if(s&&s.en===t&&(s.chunks||[]).length){var pos=0;s.chunks.forEach(function(c){var n=String(c.t).split(/\s+/).filter(Boolean).length;for(q=0;q<n&&pos<N;q++,pos++)role[pos]=String(c.r||'M').toUpperCase()})}}
  if(O.wd)WL.forEach(function(w){for(j=0;j+w.P.length<=N;j++){var ok=true;for(q=0;q<w.P.length;q++)if(C[j+q]!==w.P[q]||gl[j+q]){ok=false;break}if(ok){for(q=0;q<w.P.length;q++)gl[j+q]={k:q===w.P.length-1?w.k:'',first:q===0,last:q===w.P.length-1}}}});
@@ -777,15 +777,16 @@ function tmToggle(){if(TM.on){TM.on=false;clearInterval(TM.iv)}else{if(TM.left<=
 /* ===================== Reading+ v3: 앱 구조 (목록 → 지문 · 아래 탭 5개) ===================== */
 var V3={scr:lsg('jw.rp3.scr','lib'),tab:lsg('jw.rp3.tab','read'),rm:lsg('jw.rp3.rm','orig')};
 function v3save(){lss('jw.rp3.scr',V3.scr);lss('jw.rp3.tab',V3.tab);lss('jw.rp3.rm',V3.rm)}
-var TABS3=[['read','읽기','<path d="M4 5.5C6.5 4.5 9.5 4.5 12 6c2.5-1.5 5.5-1.5 8-.5V19c-2.5-1-5.5-1-8 .5-2.5-1.5-5.5-1.5-8-.5z"/><path d="M12 6v13.5"/>'],['listen','듣기','<path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3.5" y="13.5" width="4" height="6" rx="1.5"/><rect x="16.5" y="13.5" width="4" height="6" rx="1.5"/>'],['words','단어','<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 9h8M8 13h5"/>'],['para','패러프레이징','<path d="M4 8h12l-3-3M20 16H8l3 3"/>'],['test','시험','<path d="M9 4h6l1 2h3v14H5V6h3z"/><path d="M9 12l2 2 4-4"/>']];
+var TABS3_ALL=[['read','읽기','<path d="M4 5.5C6.5 4.5 9.5 4.5 12 6c2.5-1.5 5.5-1.5 8-.5V19c-2.5-1-5.5-1-8 .5-2.5-1.5-5.5-1.5-8-.5z"/><path d="M12 6v13.5"/>'],['listen','듣기','<path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3.5" y="13.5" width="4" height="6" rx="1.5"/><rect x="16.5" y="13.5" width="4" height="6" rx="1.5"/>'],['words','단어','<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 9h8M8 13h5"/>'],['para','패러프레이징','<path d="M4 8h12l-3-3M20 16H8l3 3"/>'],['test','시험','<path d="M9 4h6l1 2h3v14H5V6h3z"/><path d="M9 12l2 2 4-4"/>']];
+var TABS3=TABS3_ALL.filter(function(t){return ['read','listen','test'].indexOf(t[0])>=0});
 (function(){var nav=document.createElement('nav');nav.id='rpTab3';nav.className='tb3';nav.innerHTML=TABS3.map(function(t){return '<button type="button" data-a="t3" data-t="'+t[0]+'"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">'+t[2]+'</svg><span>'+t[1]+'</span></button>'}).join('');ov.appendChild(nav);
  var h=ov.querySelector('.rp-h'),bk=document.createElement('button');bk.type='button';bk.id='rpBack3';bk.className='rp-back3';bk.setAttribute('data-a','lib3');bk.innerHTML='‹ 목록';h.insertBefore(bk,h.firstChild)})();
-function v3TabSync(){TAB=V3.tab==='read'?(V3.rm==='sum'?'sum':V3.rm==='gr'?'ana':'txt'):V3.tab==='listen'?(V3.dict?'dict':'vc'):V3.tab==='words'?'wd':V3.tab==='para'?'pp':'test'}
+function v3TabSync(){TAB=V3.tab==='read'?'txt':V3.tab==='listen'?(V3.dict?'dict':'vc'):V3.tab==='words'?'wd':V3.tab==='para'?'pp':'test'}
 function render(){var d=doc();if(!d)V3.scr='lib';var lib=V3.scr==='lib';ov.classList.toggle('v3-lib',lib);ov.classList.add('v3');
  $('rpTitle').textContent=lib?'Reading+':d.title;$('rpKey').hidden=hasAI();try{hdrVoice();tmPaint()}catch(e){}
- [].forEach.call(ov.querySelectorAll('#rpTab3 button'),function(b){b.classList.toggle('on',b.dataset.t===V3.tab)});
+ [].forEach.call(ov.querySelectorAll('#rpTab3 button'),function(b){b.classList.toggle('on',b.dataset.t===V3.tab||(b.dataset.t==='read'&&(V3.tab==='words'||V3.tab==='para')))});
  var B=$('rpBody'),dk=$('flDock');if(dk)dk.hidden=lib||V3.tab!=='listen'||!!V3.dict;
- try{if(lib){TAB='lib';rLib(B)}else{v3TabSync();({read:rRead,listen:rListen,words:rWords3,para:rPP,test:rTest}[V3.tab]||rRead)(B,d)}}
+ try{if(lib){TAB='lib';rLib(B)}else{if(V3.tab==='read'&&(V3.rm==='gr'||V3.rm==='sum'||V3.rm==='ko'))V3.rm='orig';v3TabSync();({read:rRead,listen:rListen,words:rWords3,para:rPP,test:rTest}[V3.tab]||rRead)(B,d);if(V3.tab==='words'||V3.tab==='para')B.insertAdjacentHTML('afterbegin','<div class="rp-backrow"><button type="button" class="rp-back" data-a="go3" data-t="read">‹ 읽기</button><b>'+(V3.tab==='words'?'단어 외우기':'패러프레이징 직접 찾기')+'</b></div>')}}
  catch(e){try{console.error(e)}catch(_){}B.innerHTML='<div class="rp-err">화면을 그리다 문제가 생겼어요. 아래 탭을 다시 눌러 주세요.<br><small>'+esc(e&&e.message)+'</small></div>'}}
 /* --- 목록 --- */
 function rLib(B){var h='<div class="lib3-hero"><button type="button" class="rp-b pri wide" data-a="camsheet">'+icon('cam')+'<span>새 지문 넣기</span></button><p class="rp-note">지문과 문제 사진을 한 번에 15장까지 올릴 수 있어요.</p></div>';
@@ -793,15 +794,27 @@ function rLib(B){var h='<div class="lib3-hero"><button type="button" class="rp-b
  h+=DB.docs.map(function(x){var nw=(x.wds&&x.wds.w?x.wds.w.length:0),nq=(x.pp&&x.pp.items?x.pp.items.length:0),T=x.test;return '<div class="lib3-c"><button type="button" class="lib3-m" data-a="open3" data-id="'+x.id+'"><b>'+esc(x.title)+'</b><small>'+fmtDate(x.date)+' · 문단 '+x.paras.length+'개'+(nw?' · 단어 '+nw:'')+(nq?' · 문제 '+nq:'')+(T&&T.sub?' · 시험 '+T.score+'/'+T.total:'')+'</small></button><button type="button" class="rp-mini" data-a="libren" data-id="'+x.id+'">이름</button><button type="button" class="rp-mini del" data-a="libdel" data-id="'+x.id+'">삭제</button></div>'}).join('');
  h+='<div class="rp-keys">'+'<button type="button" class="rp-mini" data-a="gkey">Gemini 키 '+(gkey()?'✓':'넣기')+'</button><button type="button" class="rp-mini" data-a="ckey">Claude 키 '+(ckey()?'✓':'넣기')+'</button><small>Gemini가 안 될 때 Claude가 대신 분석해요</small></div>';B.innerHTML=h}
 /* --- 읽기 --- */
-function rRead(B,d){var h='<div class="rp-seg seg3">'+[['orig','원문'],['ko','해석'],['sum','요약'],['gr','구문']].map(function(x){return '<button type="button" data-a="rm3" data-v="'+x[0]+'" class="'+(V3.rm===x[0]?'on':'')+'">'+x[1]+'</button>'}).join('')+'</div>';
- if(V3.rm==='sum'){rSum(B,d);B.insertAdjacentHTML('afterbegin',h);return}
- if(V3.rm==='gr'){rAna(B,d);B.insertAdjacentHTML('afterbegin',h);return}
- var ko=V3.rm==='ko',need=ko&&!d.paras.some(function(p,i){return okA(d.pa[i])||(d.gr&&d.gr[i]&&d.gr[i].v===2)})&&!(d.kr&&Object.keys(d.kr.t||{}).length);
- if(ko&&need){h+='<div class="rp-wait"><i class="rp-spin"></i>문장마다 한국어 해석을 붙이는 중…</div>';if(hasAI())krRun(d)}
- d.paras.forEach(function(p,i){h+='<article class="rp-p rd3"><span class="rp-lab">'+LET[i%26]+'</span>'+splitSent(p).map(function(s,k){var t=ko?ovSentKo(d,i,k,s):'';return '<span class="rd3-s">'+esc(s)+'</span>'+(ko?(t?'<span class="rd3-k">'+esc(t)+'</span>':''):' ')}).join('')+'</article>'});
+/* --- 읽기: 본문 위에 해석·요약·단어·패러프레이징을 켜고 끄기 --- */
+function rdOv(){return Object.assign({ko:false,sum:false,wd:false,pp:false},lsg('jw.rp3.ov',{}))}
+function ovWords(d,i){var M={};docWords(d).forEach(function(w){if(w.para!=null&&+w.para!==i&&d.wds)return;var P=String(w.w||'').split(/\s+/).map(cw).filter(Boolean);if(P.length&&w.k)M[P.join(' ')]={P:P,k:w.k}});var a=d.pa[i];if(okA(a))(a.words||[]).forEach(function(w){var P=String(w.w||'').split(/\s+/).map(cw).filter(Boolean);if(P.length&&w.k&&!M[P.join(' ')])M[P.join(' ')]={P:P,k:w.k}});return Object.keys(M).map(function(k){return M[k]}).sort(function(a,b){return b.P.length-a.P.length})}
+function ovPP(d){var out=[];((d.pp&&d.pp.items)||[]).forEach(function(it,n){ppPairs(it).forEach(function(x,k){if(!x.p)return;var P=String(x.p).split(/\s+/).map(cw).filter(Boolean);if(P.length)out.push({P:P,no:(it.no||n+1)+'·'+(k+1),c:k%5})})});return out}
+function ppCard(it){var P=ppPairs(it);return '<div class="ppc3"><div class="ppc3-h"><b>Q'+esc(it.no||'')+'</b>'+(it.qtype?'<span>'+esc(it.qtype)+'</span>':'')+(it.a?'<em>정답 '+esc(it.a)+'</em>':'')+'</div><p>'+pmark(it.q,P,'q')+'</p>'
+ +'<div class="ppc3-l">'+P.map(function(x,k){return '<div><i class="rp-no c'+(k%5)+'">'+(k+1)+'</i><span class="rp-pq c'+(k%5)+'">'+esc(x.q)+'</span><b>⇄</b><span class="'+(x.p?'rp-pp2 c'+(k%5):'ppc3-none')+'">'+esc(x.p||'본문에 없음')+'</span><small>'+(x.role?esc(x.role)+' · ':'')+(x.type?esc(x.type)+' · ':'')+esc(x.k||'')+'</small></div>'}).join('')+'</div></div>'}
+function rRead(B,d){var O=rdOv(),need=[];
+ var has={ko:d.paras.some(function(p,i){return okA(d.pa[i])||(d.gr&&d.gr[i]&&d.gr[i].v===2)})||!!(d.kr&&Object.keys(d.kr.t||{}).length),sum:d.paras.some(function(p,i){return okA(d.pa[i])}),wd:!!(d.wds&&d.wds.w&&d.wds.w.length)||d.paras.some(function(p,i){return okA(d.pa[i])&&(d.pa[i].words||[]).length}),pp:!!(d.pp&&d.pp.items&&d.pp.v2)};
+ var h='<div class="ch3">'+[['ko','해석'],['sum','요약'],['wd','단어'],['pp','패러프레이징']].map(function(x){return '<button type="button" data-a="rdt" data-k="'+x[0]+'" class="'+(O[x[0]]?'on':'')+'">'+x[1]+'</button>'}).join('')+'</div>';
+ var L=[];if(O.sum&&has.sum)L.push('<button type="button" data-a="slangc">요약 '+({en:'EN',ko:'한',both:'EN+한'}[sumLang()])+' ⇄</button>');if(O.wd&&has.wd)L.push('<button type="button" data-a="go3" data-t="words">카드·퀴즈로 외우기 ›</button>');if(O.pp&&has.pp)L.push('<button type="button" data-a="go3" data-t="para">직접 찾기 연습 ›</button>');
+ if(L.length)h+='<div class="ln3">'+L.join('')+'</div>';
+ var wait=[];if(O.ko&&!has.ko)wait.push('해석');if(O.sum&&!has.sum)wait.push('요약');if(O.wd&&!has.wd)wait.push('단어');if(O.pp&&!has.pp)wait.push(d.qs&&d.qs.length?'패러프레이징':'');
+ wait=wait.filter(Boolean);if(wait.length)h+='<div class="rp-wait"><i class="rp-spin"></i>'+wait.join('·')+' 준비 중… 끝나면 본문에 바로 나타나요</div>';
+ if(O.pp&&!(d.qs&&d.qs.length))h+='<div class="rp-note">패러프레이징은 문제가 있어야 해요. 위쪽 📷에서 문제 사진을 더해 주세요.</div>';
+ var OO={ko:O.ko,gr:false,wd:O.wd,pp:O.pp},PL=O.pp?ovPP(d):[],I=O.pp?ppItems(d):[],byP={};I.forEach(function(it){var k=ppParaIx(d,it);(byP[k<0?d.paras.length-1:k]=byP[k<0?d.paras.length-1:k]||[]).push(it)});
+ d.paras.forEach(function(p,i){var a=d.pa[i],WL=O.wd?ovWords(d,i):[];h+='<article class="rp-p rd3"><div class="rd3-h"><span class="rp-lab">'+LET[i%26]+'</span>'+(O.sum&&okA(a)&&a.h?'<b class="rp-hd">'+esc(a.h)+'</b>':'')+'</div>'+(O.sum&&okA(a)?memoHTML(a,'ovm'):'')+'<div class="ovt">'+splitSent(p).map(function(s,k){return ovSentHTML(d,i,k,s,OO,WL,PL)}).join(' ')+'</div>'+((byP[i]||[]).map(ppCard).join(''))+'</article>'});
  if(d.qs&&d.qs.length)h+='<details class="rp-edit"><summary>문제 보기 ('+d.qs.length+'세트)</summary>'+d.qs.map(function(q){var ls=q.split('\n');return '<div class="rp-q"><b class="rp-qh">'+esc(ls[0])+'</b><br>'+esc(ls.slice(1).join('\n')).replace(/\n/g,'<br>')+'</div>'}).join('')+'</details>';
  h+='<details class="rp-edit"><summary>본문 글자 고치기</summary><textarea id="rpEditT" rows="10">'+esc(d.paras.join('\n\n'))+'</textarea><p class="rp-note">문단 사이는 빈 줄로 나눠요.</p><button type="button" class="rp-b pri" data-a="saveedit">저장</button></details>';
- B.innerHTML=h}
+ B.innerHTML=h;
+ if(hasAI()){if(O.ko&&!has.ko&&!KRT[d.id])krRun(d);if(O.sum&&!has.sum&&!ANARUN)anaAll(d).then(function(){if(V3.tab==='read')render()});if(O.wd&&!has.wd&&!WDB&&!d._wtry){d._wtry=1;wdRun(d).then(function(){if(V3.tab==='read')render()})}if(O.pp&&!has.pp&&d.qs&&d.qs.length&&!BUSY.pp&&!d._pptry2){d._pptry2=1;ppRun(d).then(function(){if(V3.tab==='read')render()})}}}
+
 /* --- 듣기 (전체 낭독 + 받아쓰기) --- */
 function rListen(B,d){if(V3.dict)return rDict(B,d);B.innerHTML='<div class="ls3-top">'+glHTML()+'<button type="button" class="rp-b wide" data-a="dict3">✍️ 받아쓰기 연습</button></div><div id="vcIn"></div>';rFl($('vcIn'),d)}
 var DC={i:0};
