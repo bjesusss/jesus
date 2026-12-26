@@ -7,7 +7,7 @@
 /* ================= 기본 도구 ================= */
 var CFG = window.JWM || {};
 var ASSET = CFG.assetBase || '';            /* 원스토리 페이지·PDF 위치 (배포 사이트에서는 빈 값) */
-var VERSION = '2.1.0';
+var VERSION = '2.1.1';
 function $(s, el) { return (el || document).querySelector(s); }
 function $$(s, el) { return Array.prototype.slice.call((el || document).querySelectorAll(s)); }
 function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -1059,6 +1059,8 @@ function boot() {
   app = document.getElementById('app');
   var fm = /[?&]frame=(\d+)x(\d+)/.exec(location.search); /* 점검용: 아이폰 크기 흉내 */
   if (fm) { document.documentElement.classList.add('framed'); app.style.width = fm[1] + 'px'; app.style.height = fm[2] + 'px'; }
+  var sf = /[?&]safe=(\d+)x(\d+)/.exec(location.search); /* 점검용: 홈 화면 앱의 위·아래 안전 영역 흉내 */
+  if (sf) { document.documentElement.style.setProperty('--safe-t', sf[1] + 'px'); document.documentElement.style.setProperty('--safe-b', sf[2] + 'px'); }
   applyLook();
   loadData().then(function () {
     if (S.pos.day > maxDay() || S.pos.day < 1) S.pos = { day: 1, i: 0 };
