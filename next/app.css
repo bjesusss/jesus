@@ -453,3 +453,16 @@ html.framed #app{inset:auto;top:12px;left:12px;margin:0;max-width:none;outline:1
 .home{justify-content:space-between;gap:clamp(11px,1.9dvh,20px)}
 .duo{max-height:310px}
 @media (min-height:780px){.wd b{font-size:calc(34px * var(--scale))}.vs q{font-size:calc(16px * var(--scale));-webkit-line-clamp:7}.cta{min-height:72px}.app .ai{width:62px;height:62px;border-radius:18px}.faith{min-height:92px}}
+.wd em{display:none}
+@media (min-height:780px){.wd em{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;margin-top:10px;padding-top:10px;border-top:.5px solid var(--line);font-style:normal;font-size:var(--t-cap);line-height:1.45;color:var(--ink-3)}}
+/* 단어 연습: 세 가지 연습이 화면을 채우는 큰 카드 */
+[data-view=practice] .fill{gap:12px;padding-top:4px;overflow:hidden}
+[data-view=practice] .modes{flex:1 1 auto;grid-template-rows:repeat(3,minmax(78px,1fr));max-height:450px;gap:12px}
+[data-view=practice] .mode{min-height:0;border-radius:22px;padding:16px 18px;gap:16px}
+[data-view=practice] .mode .ic{width:54px;height:54px;border-radius:16px;box-shadow:0 6px 14px rgba(31,107,79,.22)}
+[data-view=practice] .mode .ic svg{width:28px;height:28px}
+[data-view=practice] .mode b{font-size:calc(19px * var(--scale));letter-spacing:-.01em}
+[data-view=practice] .setrow{border-radius:18px}
+/* 말씀 영역(성경·통독·원스토리)은 강조색 전체를 금색으로 */
+[data-view=plan],[data-view=bible],[data-view=books],[data-view=goods]{--accent:var(--gold);--accent-2:var(--gold-2);--accent-soft:rgba(155,106,44,.12)}
+[data-view=plan] .tabbar button[data-tab=home],[data-view=bible] .tabbar button[data-tab=home],[data-view=books] .tabbar button[data-tab=home]{color:var(--ink-3)}
