@@ -335,18 +335,21 @@ function osLink(b, en) { return ASSET + 'onestory.html?b=' + b + (en ? '&lang=en
 VIEWS.home = function (v) {
   var w = DATA[dayIndex() % DATA.length], vs = VERSES[dayIndex() % VERSES.length];
   var pd = S.pos.day, list = byDay(pd), pi = Math.min(S.pos.i, Math.max(0, list.length - 1));
+  var L = store.get('jw.os.last', null) || { b: 1, en: 0, c: 0, n: 34, h: '들어가며: 아빠의 성경', fresh: 1 };
   var now = new Date(), WD = '일월화수목금토';
+  var pct = Math.round((pi + 1) / Math.max(1, list.length) * 100);
   v.innerHTML = nav('', { noBack: true, cls: 'brand', left: '<span class="brandname">Jesus Way Maker</span>', center: '<span></span>', right: '<button class="nb" data-go="settings" aria-label="설정">' + icon('gear') + '</button>' })
   + '<div class="home">'
   +  '<div class="hello"><h2>오늘의 영어</h2><span>' + (now.getMonth() + 1) + '월 ' + now.getDate() + '일 ' + WD[now.getDay()] + '요일</span></div>'
-  +  '<button class="tword" data-ex aria-label="오늘의 단어 예문 보기"><span class="tx"><span class="kicker">오늘의 단어 · Day ' + w.day + '</span><b>' + esc(w.word) + '</b><small>' + esc(shortMean(w.meaning)) + '</small></span><span class="icb acc" data-say="word" role="button" aria-label="단어 듣기">' + icon('speaker') + '</span></button>'
-  +  '<button class="cta" data-go="words"><span class="tx"><b>Day ' + pd + ' 이어서 공부하기</b><small>' + (pi + 1) + ' / ' + list.length + ' 단어</small></span><span class="ring2" style="--p:' + Math.round((pi + 1) / Math.max(1, list.length) * 100) + '"></span></button>'
-  +  '<div class="grid4">'
-  +   tile('words', 'cards', '기본 단어장') + tile('practice', 'pencil', '단어 연습') + tile('picture', 'photo', '그림 기억') + tile('reading', 'read', 'Reading+')
+  +  '<div class="duo">'
+  +   '<button class="wd" data-ex aria-label="오늘의 단어 ' + esc(w.word) + ', 예문 보기"><span class="kicker">오늘의 단어</span><b>' + esc(w.word) + '</b><small>' + esc(shortMean(w.meaning)) + '</small><span class="sp" data-say="word" role="button" aria-label="단어 듣기">' + icon('speaker') + '</span></button>'
+  +   '<button class="vs" data-say="verse" aria-label="오늘의 말씀 듣기"><span class="kicker">오늘의 말씀</span><q>' + esc(vs[0]) + '</q><small>' + esc(vs[1]) + '</small><span class="sp">' + icon('speaker') + '</span></button>'
   +  '</div>'
-  +  '<button class="verse" data-say="verse"><span class="kicker">오늘의 말씀 · ' + esc(vs[1]) + '</span><span class="vt">' + esc(vs[0]) + '</span></button>'
+  +  '<button class="cta" data-go="words"><span class="tx"><small>Day ' + pd + ' · ' + (pi + 1) + ' / ' + list.length + ' 단어</small><b>이어서 공부하기</b></span><span class="ring2" style="--p:' + pct + '"><i>' + icon('play') + '</i></span></button>'
+  +  '<div class="apps">' + app('words', 'cards', '단어장') + app('practice', 'pencil', '단어 연습') + app('picture', 'photo', '그림 기억') + app('reading', 'read', 'Reading+') + '</div>'
+  +  '<a class="faith" href="' + esc(osLink(L.b, L.en)) + '"><span class="covers">' + [1, 2, 3, 4, 5].map(function (b) { return '<img src="' + (L.en ? 'onestory_en' : 'onestory') + b + '.jpg" alt="" onerror="this.style.visibility=\'hidden\'">'; }).join('') + '</span><span class="tx"><small>원스토리 · ' + (L.en ? 'Book ' : '제') + L.b + (L.en ? '' : '권') + '</small><b>' + (L.fresh ? '시작하기' : '이어 읽기') + '</b></span><span class="chev">' + icon('chev') + '</span></a>'
   + '</div>';
-  function tile(k, ic, t) { return '<button class="tile" data-go="' + k + '"><span class="ic">' + icon(ic) + '</span><b>' + t + '</b></button>'; }
+  function app(k, ic, t) { return '<button class="app" data-go="' + k + '"><span class="ai">' + icon(ic) + '</span><b>' + t + '</b></button>'; }
   v.addEventListener('click', function (e) {
     var s = e.target.closest('[data-say]'); if (s) { e.stopPropagation(); if (s.dataset.say === 'word') Voice.say(w.word, 'en'); else Voice.say(vs[0], 'en'); return; }
     var g = e.target.closest('[data-go]'); if (g) { open(g.dataset.go); return; }
@@ -370,7 +373,7 @@ VIEWS.words = function (v, p) {
   var list = custom || byDay(day);
   var i = Math.max(0, Math.min(p.i || 0, list.length - 1));
   var showBack = false, playing = false, looping = false, playTok = 0;
-  var PHONE = !!(window.matchMedia && matchMedia('(max-width:520px)').matches), railOpen = PHONE ? false : S.rail;
+  var PHONE = !!(window.matchMedia && matchMedia('(max-width:340px)').matches), railOpen = PHONE ? false : S.rail;
   remember('words', p);
   var titleBtn = custom ? '<h1>' + esc(p.title || '내 단어') + '</h1>' : '<button class="navtitle" data-day>Day ' + pad2(day) + icon('down') + '</button>';
   v.innerHTML = nav('', { center: titleBtn, right: (PHONE ? '<button class="nb" data-rail aria-label="단어 목록">' + icon('list') + '</button>' : '') + '<button class="nb" data-opts aria-label="카드 설정">' + icon('gear') + '</button>' })
