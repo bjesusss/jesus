@@ -410,3 +410,19 @@ html[data-theme="dark"] #rp .rd3 .ovt{color:#f5f5f7}
 .ppc3-l>div{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin:0 0 7px}.ppc3-l i{font-style:normal}.ppc3-l b{color:#48484a;font-size:13px}.ppc3-l small{width:100%;padding-left:28px;font-size:12.5px;color:#3a3a3c}
 .ppc3-l .rp-pq,.ppc3-l .rp-pp2{font-size:14px;padding:2px 7px}.ppc3-none{font-size:13px;color:#8e8e93;background:#ececef;border-radius:7px;padding:2px 7px}
 html[data-theme="dark"] #rp .ppc3{background:#14223a}html[data-theme="dark"] #rp .ppc3 p{color:#fff}html[data-theme="dark"] #rp .ppc3-l small{color:#d1d1d6}
+/* ===== 한 화면 ===== */
+#rp.sj .tb3,#rp.sj .rp-back3,#rp.sj #rpLib{display:none!important}
+#rp.sj .rp-t b{font-size:20px!important;cursor:pointer}
+.sj-caret{font-size:13px;color:#8e8e93;font-weight:700;vertical-align:2px}
+#rp.sj .rp-body{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 120px)}
+#rp.sj .fl-dock{left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 12px);padding:8px 12px 6px;border-radius:26px;background:rgba(255,255,255,.96);box-shadow:0 10px 30px rgba(0,0,0,.18);color:#000}
+html[data-theme="dark"] #rp.sj .fl-dock{background:rgba(28,28,30,.96);color:#fff}
+.sj-bar{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.sj-mode,.sj-rate{border:0;border-radius:999px;background:#f2f2f7;color:#1c1c1e;font-size:13px;font-weight:800;padding:9px 12px;min-width:70px}
+.sj-rate{min-width:52px}
+html[data-theme="dark"] #rp .sj-mode,html[data-theme="dark"] #rp .sj-rate{background:#2c2c2e;color:#fff}
+#rp.sj .fl-play{width:56px;height:56px;background:#0a84ff;color:#fff;box-shadow:0 6px 16px rgba(10,132,255,.35)}
+#rp.sj .fl-sk{width:40px;height:40px;color:#000}html[data-theme="dark"] #rp.sj .fl-sk{color:#fff}
+.sj-goal{text-align:center;font-size:11.5px;font-weight:700;color:#6e6e73;margin-top:2px;cursor:pointer}
+.sj-empty{text-align:center;padding:60px 20px;display:flex;flex-direction:column;align-items:center;gap:10px}.sj-empty b{font-size:22px}.sj-empty p{color:#6e6e73;margin:0 0 8px}
+#sjTest{margin-top:16px}

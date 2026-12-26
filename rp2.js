@@ -98,7 +98,7 @@ document.addEventListener('click',function(e){if(ov.hidden)return;if(e.target.cl
 function open(){try{sessionStorage.setItem('jw.rp2.open','1')}catch(e){}ov.hidden=false;placeTop();setTimeout(placeTop,300);document.documentElement.classList.add('rp-open');render();try{prepVoice(doc())}catch(e){}}
 function close(){try{sessionStorage.removeItem('jw.rp2.open')}catch(e){}try{flStop()}catch(e){}stopSay();vcStop();ov.hidden=true;document.documentElement.classList.remove('rp-open')}
 $('rpX').onclick=close;
-$('rpLib').onclick=function(){libSheet()};
+$('rpLib').onclick=function(){libSheet()};$('rpTitle').onclick=function(){libSheet()};
 $('rpKeyBtn').onclick=function(){var k=prompt('Gemini API 키를 붙여 넣어 주세요 (AIza…로 시작)',gkey());if(k==null)return;k=k.trim();try{localStorage.setItem('jw.gemini.key',k)}catch(e){}render();if(k)toast('키를 넣었어요')};
 $('rpTabs').onclick=function(e){var b=e.target.closest('button');if(!b)return;if(TAB==='vc'&&b.dataset.t!=='vc'){vcStop();flStop()}if(TAB==='fl')flStop();stopSay();TAB=b.dataset.t;lss('jw.rp2.tab',TAB);render();$('rpBody').scrollTop=0};
 $('rpFile').onchange=function(){var fs=Array.prototype.slice.call(this.files||[]);this.value='';if(fs.length)readPhotos(fs,ov._addTo||null);ov._addTo=null};
@@ -173,7 +173,7 @@ function pmark(t,P,side){var s=esc(t||'');P.forEach(function(x,k){var w=x[side];
 /* ---------- 동작 ---------- */
 var BUSY={};
 ov.addEventListener('click',function(e){var b=e.target.closest('[data-a]');var s=e.target.closest('.rp-s');
- if(s&&!b){var d=doc();var i=+s.dataset.i,k=+s.dataset.k;if(ovGet().rd){flJump(i,k);if(!FL.on)flRun();return}readFrom(i,k);return}
+ if(s&&!b){var d=doc();var i=+s.dataset.i,k=+s.dataset.k;flJump(i,k);if(!FL.on)flRun();return}
  if(!b)return;var a=b.dataset.a,d=doc();
  if(a==='pick')return pick(null);
  if(a==='add')return pick(d?d.id:null);
@@ -201,6 +201,7 @@ ov.addEventListener('click',function(e){var b=e.target.closest('[data-a]');var s
  if(a&&a.indexOf('fl')===0)return flAct(a,b);
  if(a==='ppm'){PPM=b.dataset.v;lss('jw.rp2.ppm',PPM);render();return}
  if(['ppsmv','ppt','ppw','ppfull','pphint','ppskip','ppans','ppreset','ppchk'].indexOf(a)>=0)return ppStudyAct(a,b);
+ if(a==='sjmode'){var nx={c:'r',r:'m',m:'c'}[flMode()];var was=FL.on;if(was)flStop();lss('jw.rp2.flmode',nx);flUI();toast({c:'듣기: 본문을 쭉 읽어 줘요',r:'따라 말하기: 한 문장 듣고 따라 말할 시간을 줘요',m:'내가 낭독: 내가 읽으면 다음 문장으로 넘어가고 점수가 붙어요'}[nx]);if(was)flRun();return}
  if(a==='t3'){if(FL.on)flStop();vcStop();V3.tab=b.dataset.t;V3.dict=false;v3save();render();$('rpBody').scrollTop=0;return}
  if(a==='lib3'){if(FL.on)flStop();vcStop();V3.scr='lib';v3save();render();return}
  if(a==='open3'){DB.cur=b.dataset.id;save();V3.scr='doc';v3save();render();prepVoice(doc());$('rpBody').scrollTop=0;return}
@@ -308,7 +309,7 @@ var _stop=stopSay;stopSay=function(){RD.tok++;_stop();hl(-1,-1)};
 
 /* 목록 시트 */
 function libSheet(){var h='<div class="rp-shh"><b>본문 목록</b><button type="button" class="rp-b sm pri" data-a="libnew">'+icon('cam')+'<span>새 사진</span></button><button type="button" class="rp-b sm" data-a="libpaste">붙여 넣기</button></div>';
- h+='<div class="rp-keys"><button type="button" class="rp-mini" data-a="gkey">Gemini 키 '+(gkey()?'✓':'넣기')+'</button><button type="button" class="rp-mini" data-a="ckey">Claude 키 '+(ckey()?'✓':'넣기')+'</button><small>Gemini가 안 될 때 Claude가 대신 분석해요</small></div>';if(!DB.docs.length)h+='<p class="rp-note">아직 저장한 본문이 없어요.</p>';
+ h+='<div class="rp-keys"><button type="button" class="rp-mini" data-a="glcal">📅 스티커 달력</button><button type="button" class="rp-mini" data-a="gkey">Gemini 키 '+(gkey()?'✓':'넣기')+'</button><button type="button" class="rp-mini" data-a="ckey">Claude 키 '+(ckey()?'✓':'넣기')+'</button><small>Gemini가 안 될 때 Claude가 대신 분석해요</small></div>';if(!DB.docs.length)h+='<p class="rp-note">아직 저장한 본문이 없어요.</p>';
  DB.docs.forEach(function(x){h+='<div class="rp-li'+(x.id===DB.cur?' cur':'')+'"><button type="button" class="rp-lim" data-a="libopen" data-id="'+x.id+'"><b>'+esc(x.title)+'</b><small>'+fmtDate(x.date)+' · 문단 '+x.paras.length+'개</small></button><button type="button" class="rp-mini" data-a="libren" data-id="'+x.id+'">이름</button><button type="button" class="rp-mini del" data-a="libdel" data-id="'+x.id+'">삭제</button></div>'});
  $('rpSheetIn').innerHTML=h;$('rpSheet').hidden=false}
 function closeSheet(){$('rpSheet').hidden=true}
@@ -795,15 +796,15 @@ function rLib(B){var h='<div class="lib3-hero"><button type="button" class="rp-b
  h+='<div class="rp-keys">'+'<button type="button" class="rp-mini" data-a="gkey">Gemini 키 '+(gkey()?'✓':'넣기')+'</button><button type="button" class="rp-mini" data-a="ckey">Claude 키 '+(ckey()?'✓':'넣기')+'</button><small>Gemini가 안 될 때 Claude가 대신 분석해요</small></div>';B.innerHTML=h}
 /* --- 읽기 --- */
 /* --- 읽기: 본문 위에 해석·요약·단어·패러프레이징을 켜고 끄기 --- */
-function rdOv(){return Object.assign({ko:false,sum:false,wd:false,pp:false},lsg('jw.rp3.ov',{}))}
+function rdOv(){return Object.assign({ko:false,sum:false,wd:false,pp:false,q:false},lsg('jw.rp3.ov',{}))}
 function ovWords(d,i){var M={};docWords(d).forEach(function(w){if(w.para!=null&&+w.para!==i&&d.wds)return;var P=String(w.w||'').split(/\s+/).map(cw).filter(Boolean);if(P.length&&w.k)M[P.join(' ')]={P:P,k:w.k}});var a=d.pa[i];if(okA(a))(a.words||[]).forEach(function(w){var P=String(w.w||'').split(/\s+/).map(cw).filter(Boolean);if(P.length&&w.k&&!M[P.join(' ')])M[P.join(' ')]={P:P,k:w.k}});return Object.keys(M).map(function(k){return M[k]}).sort(function(a,b){return b.P.length-a.P.length})}
 function ovPP(d){var out=[];((d.pp&&d.pp.items)||[]).forEach(function(it,n){ppPairs(it).forEach(function(x,k){if(!x.p)return;var P=String(x.p).split(/\s+/).map(cw).filter(Boolean);if(P.length)out.push({P:P,no:(it.no||n+1)+'·'+(k+1),c:k%5})})});return out}
 function ppCard(it){var P=ppPairs(it);return '<div class="ppc3"><div class="ppc3-h"><b>Q'+esc(it.no||'')+'</b>'+(it.qtype?'<span>'+esc(it.qtype)+'</span>':'')+(it.a?'<em>정답 '+esc(it.a)+'</em>':'')+'</div><p>'+pmark(it.q,P,'q')+'</p>'
  +'<div class="ppc3-l">'+P.map(function(x,k){return '<div><i class="rp-no c'+(k%5)+'">'+(k+1)+'</i><span class="rp-pq c'+(k%5)+'">'+esc(x.q)+'</span><b>⇄</b><span class="'+(x.p?'rp-pp2 c'+(k%5):'ppc3-none')+'">'+esc(x.p||'본문에 없음')+'</span><small>'+(x.role?esc(x.role)+' · ':'')+(x.type?esc(x.type)+' · ':'')+esc(x.k||'')+'</small></div>'}).join('')+'</div></div>'}
 function rRead(B,d){var O=rdOv(),need=[];
  var has={ko:d.paras.some(function(p,i){return okA(d.pa[i])||(d.gr&&d.gr[i]&&d.gr[i].v===2)})||!!(d.kr&&Object.keys(d.kr.t||{}).length),sum:d.paras.some(function(p,i){return okA(d.pa[i])}),wd:!!(d.wds&&d.wds.w&&d.wds.w.length)||d.paras.some(function(p,i){return okA(d.pa[i])&&(d.pa[i].words||[]).length}),pp:!!(d.pp&&d.pp.items&&d.pp.v2)};
- var h='<div class="ch3">'+[['ko','해석'],['sum','요약'],['wd','단어'],['pp','패러프레이징']].map(function(x){return '<button type="button" data-a="rdt" data-k="'+x[0]+'" class="'+(O[x[0]]?'on':'')+'">'+x[1]+'</button>'}).join('')+'</div>';
- var L=[];if(O.sum&&has.sum)L.push('<button type="button" data-a="slangc">요약 '+({en:'EN',ko:'한',both:'EN+한'}[sumLang()])+' ⇄</button>');if(O.wd&&has.wd)L.push('<button type="button" data-a="go3" data-t="words">카드·퀴즈로 외우기 ›</button>');if(O.pp&&has.pp)L.push('<button type="button" data-a="go3" data-t="para">직접 찾기 연습 ›</button>');
+ var h='<div class="ch3">'+[['ko','해석'],['sum','요약'],['wd','단어'],['pp','패러프레이징'],['q','문제 풀기']].map(function(x){return '<button type="button" data-a="rdt" data-k="'+x[0]+'" class="'+(O[x[0]]?'on':'')+'">'+x[1]+'</button>'}).join('')+'</div>';
+ var L=[];if(O.sum&&has.sum)L.push('<button type="button" data-a="slangc">요약 '+({en:'EN',ko:'한',both:'EN+한'}[sumLang()])+' ⇄</button>');if(O.wd&&has.wd)L.push('<button type="button" data-a="wcard">카드로 외우기</button><button type="button" data-a="wquiz">뜻 맞히기 퀴즈</button>');
  if(L.length)h+='<div class="ln3">'+L.join('')+'</div>';
  var wait=[];if(O.ko&&!has.ko)wait.push('해석');if(O.sum&&!has.sum)wait.push('요약');if(O.wd&&!has.wd)wait.push('단어');if(O.pp&&!has.pp)wait.push(d.qs&&d.qs.length?'패러프레이징':'');
  wait=wait.filter(Boolean);if(wait.length)h+='<div class="rp-wait"><i class="rp-spin"></i>'+wait.join('·')+' 준비 중… 끝나면 본문에 바로 나타나요</div>';
@@ -862,6 +863,18 @@ function testAct(a,b){var d=doc(),T=d.test=d.test||{ans:{},sub:false},I=ppItems(
  if(a==='tsch'){T.ans[b.dataset.i]=b.dataset.v;save();[].forEach.call(ov.querySelectorAll('[data-a=tsch][data-i="'+b.dataset.i+'"]'),function(x){x.classList.toggle('on',x===b)});return}
  if(a==='tssub'){var n=0;I.forEach(function(it,ix){if(aMatch(T.ans[ix],it.a))n++});T.sub=true;T.score=n;T.total=I.length;save();if(TM.on)tmToggle();render();$('rpBody').scrollTop=0;return}
  if(a==='tsreset'){d.test={ans:{},sub:false};save();render();return}}
+
+/* ===================== 한 화면 (스티브 잡스식): 본문 하나 + 켜고 끄는 버튼 + 아래 재생 막대 ===================== */
+var MODES={c:'듣기',r:'따라 말하기',m:'내가 낭독'};
+function render(){var d=doc();ov.classList.add('v3','sj');ov.classList.remove('v3-lib');
+ $('rpTitle').innerHTML=(d?esc(d.title):'Reading+')+' <span class="sj-caret">▾</span>';$('rpKey').hidden=hasAI();try{hdrVoice();tmPaint()}catch(e){}
+ var B=$('rpBody'),dk=$('flDock');if(dk)dk.hidden=!d;TAB='txt';V3.tab='read';
+ try{if(!d){B.innerHTML='<div class="sj-empty"><div class="rp-em-ic">'+icon('cam')+'</div><b>지문을 찍어 주세요</b><p>지문과 문제 사진을 한 번에 15장까지</p><button type="button" class="rp-b pri wide" data-a="libnew">사진 고르기</button><button type="button" class="rp-b wide" data-a="libpaste">글로 붙여 넣기</button></div>';return}
+  rRead(B,d);var O=rdOv();if(O.q)B.insertAdjacentHTML('beforeend','<div id="sjTest"></div>');if(O.q){var T=document.getElementById('sjTest');rTest(T,d)}
+  if(FL.id!==d.id){FL.id=d.id;FL.p=0;FL.s=0}FLcur=null;flMark(FL.p,FL.s,-1,true,true);flUI()}
+ catch(e){try{console.error(e)}catch(_){}B.innerHTML='<div class="rp-err">화면을 그리다 문제가 생겼어요. 다시 열어 주세요.<br><small>'+esc(e&&e.message)+'</small></div>'}}
+dock.innerHTML='<div class="sj-bar"><button type="button" class="sj-mode" id="flMode" data-a="sjmode">듣기</button><button type="button" class="fl-sk" data-a="flprev" aria-label="이전 문장"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M6 5v14M19 5.5v13L9 12z" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button><button type="button" class="fl-play" id="flPlay" data-a="flplay" aria-label="재생"></button><button type="button" class="fl-sk" data-a="flnext" aria-label="다음 문장"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M18 5v14M5 5.5v13L15 12z" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button><button type="button" class="sj-rate" id="flRate" data-a="flrate">1x</button></div><div class="sj-goal" id="sjGoal" data-a="glcal"></div>';
+var _flUI0=flUI;flUI=function(){_flUI0();var m=$('flMode');if(m)m.textContent=MODES[flMode()]||'듣기';var g=$('sjGoal');if(g){var x=days()[today()]||{n:0};g.textContent='오늘 '+x.n+' / '+goal()+'회'+(x.st?' '+x.st:'')}};
 
 /* ---------- 열기 연결 ---------- */
 window.RP2={open:open,close:close};
