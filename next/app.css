@@ -449,3 +449,7 @@ html.framed #app{inset:auto;top:12px;left:12px;margin:0;max-width:none;outline:1
 [data-view=plan] .btn.pri,[data-view=bible] .chip.on{background:var(--gold);border-color:var(--gold);color:#fff}
 [data-view=books] .shelf a{width:100px}[data-view=books] .shelf img{width:100px;height:138px}
 .wd .day{margin-top:2px;font-size:var(--t-cap);color:var(--ink-3);font-weight:500}
+/* 큰 아이폰: 남는 높이를 카드와 간격에 고르게 나눔 */
+.home{justify-content:space-between;gap:clamp(11px,1.9dvh,20px)}
+.duo{max-height:310px}
+@media (min-height:780px){.wd b{font-size:calc(34px * var(--scale))}.vs q{font-size:calc(16px * var(--scale));-webkit-line-clamp:7}.cta{min-height:72px}.app .ai{width:62px;height:62px;border-radius:18px}.faith{min-height:92px}}
