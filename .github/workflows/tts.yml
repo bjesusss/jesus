@@ -3,6 +3,8 @@ on:
   push:
     paths: ['tts/request.json']
   workflow_dispatch:
+  schedule:
+    - cron: '23 */3 * * *'
 permissions:
   contents: write
 concurrency: onestory-tts
@@ -19,6 +21,7 @@ jobs:
       - id: r
         run: |
           echo "mode=$(jq -r '.mode' tts/request.json)" >> $GITHUB_OUTPUT
+          if [ "${{ github.event_name }}" = "schedule" ] && [ "$(jq -r '.mode' tts/request.json)" != "gemini" ]; then echo "mode=none" >> $GITHUB_OUTPUT; fi
           echo "voice=$(jq -r '.voice // "M1"' tts/request.json)" >> $GITHUB_OUTPUT
           echo "steps=$(jq -r '.steps // 10' tts/request.json)" >> $GITHUB_OUTPUT
   sample:
@@ -70,3 +73,24 @@ jobs:
           mkdir -p audio_nat && find dl -name '*.mp3' -exec cp {} audio_nat/ \; && ls audio_nat | wc -l
           git config user.name "bjesusss"; git config user.email "bjesusss@users.noreply.github.com"
           git add audio_nat && git commit -m "OneStory natural voice (Supertonic 3, ${{ needs.plan.outputs.voice }})" && for i in 1 2 3; do git pull --rebase -q && git push && break; sleep 5; done
+  gemini:
+    needs: plan
+    if: needs.plan.outputs.mode == 'gemini'
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.11' }
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - name: render with Gemini (Kore)
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          MAX_MIN: '320'
+        run: |
+          if [ -f audio_nat/index.json ] && [ "$(jq '.files|length' audio_nat/index.json)" -ge 183 ]; then echo "all done"; exit 0; fi
+          python tts/gem.py
+      - run: |
+          git config user.name "bjesusss"; git config user.email "bjesusss@users.noreply.github.com"
+          git add audio_nat && git commit -m "OneStory Gemini voice: $(jq '.files|length' audio_nat/index.json)/183" || exit 0
+          for i in 1 2 3; do git pull --rebase -q && git push && break; sleep 5; done
