@@ -7,7 +7,7 @@
 /* ================= 기본 도구 ================= */
 var CFG = window.JWM || {};
 var ASSET = CFG.assetBase || '';            /* 원스토리 페이지·PDF 위치 (배포 사이트에서는 빈 값) */
-var VERSION = '2.1.1';
+var VERSION = '2.1.2';
 function $(s, el) { return (el || document).querySelector(s); }
 function $$(s, el) { return Array.prototype.slice.call((el || document).querySelectorAll(s)); }
 function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -847,7 +847,7 @@ VIEWS.bible = function (v) {
   function fitFrame() { /* 대한성서공회 화면에서 머리 부분을 잘라 본문만 보이게 합니다 */
     var w = $('.fw', v), fr = $('.frame', v); if (!w || !fr) return;
     var W = w.clientWidth, H = w.clientHeight; if (!W || !H) return;
-    if (st.l === 'ko' && crop) { var sc = W / 318, off = 470; fr.style.width = '640px'; fr.style.height = Math.round(H / sc + off) + 'px'; fr.style.transform = 'scale(' + sc.toFixed(4) + ') translateY(-' + off + 'px)'; }
+    if (st.l === 'ko' && crop) { var sc = W / 308, off = 470; fr.style.width = '640px'; fr.style.height = Math.round(H / sc + off) + 'px'; fr.style.transform = 'scale(' + sc.toFixed(4) + ') translateY(-' + off + 'px)'; }
     else { fr.style.width = '100%'; fr.style.height = '100%'; fr.style.transform = 'none'; }
   }
   window.addEventListener('resize', fitFrame);

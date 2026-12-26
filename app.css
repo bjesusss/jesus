@@ -468,3 +468,5 @@ html.framed #app{inset:auto;top:12px;left:12px;margin:0;max-width:none;outline:1
 [data-view=plan] .tabbar button[data-tab=home],[data-view=bible] .tabbar button[data-tab=home],[data-view=books] .tabbar button[data-tab=home]{color:var(--ink-3)}
 [data-view=practice] .modes{max-height:420px}
 [data-view=practice] .modes+.setrow{margin-top:auto}
+/* 아래 메뉴가 있는 화면은 도구 줄에 안전 영역을 또 넣지 않음 */
+.toolbar:has(+ .tabbar){padding-bottom:var(--s2)}
