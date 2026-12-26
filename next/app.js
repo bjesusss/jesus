@@ -252,7 +252,7 @@ function loadData() {
 
 /* ================= 화면 이동 ================= */
 var app, VIEWS = {}, cur = { name: '', params: {} }, depth = 0, cleanup = null;
-var TOP = { home: 1, bible: 1, plan: 1, books: 1, mywords: 1, practice: 1 };
+var TOP = { home: 1, bible: 1, plan: 1, books: 1 };
 function go(name, params, opt) {
   opt = opt || {};
   Voice.stop();
@@ -370,9 +370,10 @@ VIEWS.words = function (v, p) {
   var list = custom || byDay(day);
   var i = Math.max(0, Math.min(p.i || 0, list.length - 1));
   var showBack = false, playing = false, looping = false, playTok = 0;
+  var PHONE = !!(window.matchMedia && matchMedia('(max-width:520px)').matches), railOpen = PHONE ? false : S.rail;
   remember('words', p);
   var titleBtn = custom ? '<h1>' + esc(p.title || '내 단어') + '</h1>' : '<button class="navtitle" data-day>Day ' + pad2(day) + icon('down') + '</button>';
-  v.innerHTML = nav('', { center: titleBtn, right: '<button class="nb" data-opts aria-label="카드 설정">' + icon('gear') + '</button>' })
+  v.innerHTML = nav('', { center: titleBtn, right: (PHONE ? '<button class="nb" data-rail aria-label="단어 목록">' + icon('list') + '</button>' : '') + '<button class="nb" data-opts aria-label="카드 설정">' + icon('gear') + '</button>' })
   + '<div class="prog"><i></i></div>'
   + '<div class="study"><div class="cardwrap"><article class="wcard" aria-live="polite"><span class="count"></span><button class="icb acc say" data-sayone aria-label="이 단어 듣기">' + icon('speaker') + '</button><div class="in"></div></article>'
   + '<div class="knowbar"><button class="btn bad" data-mark="u">' + icon('x') + '몰라요</button><button class="btn good" data-mark="k">' + icon('check') + '알아요</button></div></div>'
@@ -382,7 +383,8 @@ VIEWS.words = function (v, p) {
   bindBack(v);
   var card = $('.wcard', v), inner = $('.in', card), ol = $('.rail ol', v), rail = $('.rail', v), railBtn = $('.railopen', v);
   ol.innerHTML = list.map(function (x, k) { return '<li><button data-i="' + k + '"><i>' + (k + 1) + '</i><span>' + esc(x.word) + '</span></button></li>'; }).join('');
-  function applyRail() { rail.hidden = !S.rail; railBtn.hidden = S.rail; }
+  function applyRail() { rail.hidden = !railOpen; railBtn.hidden = PHONE || railOpen; v.classList.toggle('railover', PHONE && railOpen); if (PHONE && railOpen) { var on = $('button.on', ol); if (on) ol.scrollTop = on.offsetTop - ol.clientHeight / 2; } }
+  $('.study', v).addEventListener('click', function (e) { if (PHONE && railOpen && !e.target.closest('.rail')) { railOpen = false; applyRail(); e.stopPropagation(); e.preventDefault(); } }, true);
   applyRail();
   function itemsFor(x, side) {
     var it = [];
@@ -422,7 +424,7 @@ VIEWS.words = function (v, p) {
     inner.scrollTop = 0;
     if (!showBack) fit($('.front .w', inner), 44 * S.scale / 100, 20);
     $$('button', ol).forEach(function (b, k) { var mm = mark(list[k].id); b.classList.toggle('on', k === i); b.classList.toggle('u', mm === 'u'); b.classList.toggle('k', mm === 'k'); });
-    var on = $('button.on', ol); if (on && S.rail) { var top = on.offsetTop - ol.clientHeight / 2 + on.offsetHeight / 2; ol.scrollTo({ top: top, behavior: 'smooth' }); }
+    var on = $('button.on', ol); if (on && railOpen && !PHONE) { var top = on.offsetTop - ol.clientHeight / 2 + on.offsetHeight / 2; ol.scrollTo({ top: top, behavior: 'smooth' }); }
     if (!custom) { S.pos = { day: day, i: i }; saveS(); remember('words', { day: day, i: i }); }
   }
   function goTo(k, speak) {
@@ -467,13 +469,13 @@ VIEWS.words = function (v, p) {
   });
   v.addEventListener('click', function (e) {
     var b = e.target.closest('button'); if (!b || card.contains(b)) return;
-    if (b.dataset.i != null) { if (playing) stopPlay(); goTo(+b.dataset.i, true); }
+    if (b.dataset.i != null) { if (playing) stopPlay(); if (PHONE) { railOpen = false; applyRail(); } goTo(+b.dataset.i, true); }
     else if (b.hasAttribute('data-prev')) { if (playing) stopPlay(); goTo(i - 1, true); }
     else if (b.hasAttribute('data-next')) { if (playing) stopPlay(); goTo(i + 1, true); }
     else if (b.hasAttribute('data-play')) playAll();
     else if (b.hasAttribute('data-loop')) { looping = !looping; b.classList.toggle('on', looping); b.setAttribute('aria-pressed', String(looping)); toast(looping ? '반복 재생을 켰어요' : '반복 재생을 껐어요'); }
     else if (b.hasAttribute('data-speed')) { var R = [0.7, 0.85, 1, 1.2, 1.5], k = R.indexOf(S.rate); S.rate = R[(k + 1) % R.length]; saveS(); b.textContent = rateLabel(); if (!playing) Voice.say(list[i].word, 'en'); }
-    else if (b.hasAttribute('data-rail')) { S.rail = !S.rail; saveS(); applyRail(); render(); }
+    else if (b.hasAttribute('data-rail')) { if (PHONE) { railOpen = !railOpen; applyRail(); } else { S.rail = !S.rail; railOpen = S.rail; saveS(); applyRail(); render(); } }
     else if (b.dataset.mark) { var x = list[i], m = mark(x.id) === b.dataset.mark ? null : b.dataset.mark; setMark(x.id, m); if (m) { toast(m === 'u' ? '외울 단어에 넣었어요' : '외운 단어로 표시했어요'); if (i < list.length - 1) setTimeout(function () { goTo(i + 1, true); }, 160); else render(); } else render(); }
     else if (b.hasAttribute('data-day')) dayPicker(day, function (d) { if (playing) stopPlay(); go('words', { day: d, i: 0 }, { replace: true, anim: false }); });
     else if (b.hasAttribute('data-opts')) cardOptions(function () { render(); });
@@ -510,13 +512,13 @@ VIEWS.practice = function (v, p) {
   function dayText() { var d = PR.days.slice().sort(function (a, b) { return a - b; }); return weakOnly ? '틀린 단어 ' + WEAK.size + '개' : d.length === maxDay() ? '전체 Day' : d.length > 3 ? 'Day ' + d[0] + ' 외 ' + (d.length - 1) + '개' : 'Day ' + d.join(', '); }
   function paint() {
     var cu = 0; for (var id in MARK) if (MARK[id].v === 'u') cu++;
-    v.innerHTML = nav('', { noBack: true, center: '<h1>단어 연습</h1>' })
+    v.innerHTML = nav('', { center: '<h1>단어 연습</h1>' })
       + '<div class="fill">'
       + '<div class="modes">' + MODES.map(function (m) { return '<button class="mode" data-mode="' + m[0] + '"><span class="ic">' + icon(m[1]) + '</span><span class="tx"><b>' + m[2] + '</b><small>' + m[3] + '</small></span><span class="chev">' + icon('chev') + '</span></button>'; }).join('') + '</div>'
       + '<button class="setrow" data-set><span class="tx"><small>범위 · 문항 · 시간</small><b>' + esc(dayText()) + ' · ' + (PR.n ? PR.n + '문항' : '전부') + ' · ' + (PR.sec ? PR.sec + '초' : '시간 제한 없음') + '</b></span><span class="lnk">바꾸기</span></button>'
       + '<button class="setrow" data-go2="mywords"><span class="tx"><small>내 단어장</small><b>외울 단어 ' + cu + '개 · 틀린 단어 ' + WEAK.size + '개</b></span><span class="chev">' + icon('chev') + '</span></button>'
       + '</div>';
-    v.appendChild(tabbar('practice'));
+    bindBack(v);
   }
   function settings() {
     var h = '<div class="field" style="margin-top:0"><b>Day (여러 개 가능)</b><div class="daygrid" id="pDays"></div><div class="chips" style="margin-top:10px"><button class="chip" data-dq="cur">이어 하던 Day</button><button class="chip" data-dq="all">전체</button><button class="chip" data-dq="none">비우기</button></div><p class="help" id="pCount"></p></div>'
@@ -573,7 +575,7 @@ VIEWS.quiz = function (v, p) {
     if (type === 'syn') {
       var syn = x.synonyms[Math.floor(Math.random() * x.synonyms.length)][1], own = x.synonyms.map(function (s) { return s[1].toLowerCase(); }).concat([x.word.toLowerCase()]);
       var ds = distractors(syn, all.filter(function (y) { return y.id !== x.id; }), function (y) { var s = y.synonyms[0] && y.synonyms[Math.floor(Math.random() * y.synonyms.length)]; var t = s ? s[1] : y.word; return own.indexOf(t.toLowerCase()) >= 0 ? '' : t; }, 3);
-      return { x: x, type: 'syn', q: x.word, qs: '와(과) 바꿔 쓸 수 있는 말은?', a: syn, opts: shuffle([syn].concat(ds)), say: x.word };
+      return { x: x, type: 'syn', q: x.word, qs: '같은 뜻의 단어는?', a: syn, opts: shuffle([syn].concat(ds)), say: x.word };
     }
     if (PR.dir === 'ko2en') {
       var dw = distractors(x.word, all.filter(function (y) { return y.word !== x.word; }), function (y) { return y.word; }, 3);
@@ -736,7 +738,7 @@ function hcCard(n) {
 }
 VIEWS.picture = function (v, p) {
   remember('picture', p);
-  v.innerHTML = nav('', { center: '<button class="navtitle" data-day>그림 기억' + icon('down') + '</button>', right: '<button class="nb" data-mean aria-label="뜻 보이기·숨기기">뜻</button>' }) + '<div class="qwrap" id="hB"><p style="text-align:center;color:var(--ink-2);padding:40px 0">그림을 불러오는 중…</p></div>'
+  v.innerHTML = nav('', { center: '<button class="navtitle" data-day>그림 기억' + icon('down') + '</button>', right: '<button class="nb" data-mean aria-label="뜻 보이기·숨기기">뜻</button>' }) + '<div class="qwrap pfit" id="hB"><p style="text-align:center;color:var(--ink-2);padding:40px 0">그림을 불러오는 중…</p></div>'
     + '<div class="toolbar"><button class="icb" data-prev aria-label="이전">' + icon('back') + '</button><span id="hN" style="font-size:14px;color:var(--ink-2);font-variant-numeric:tabular-nums"></span><button class="play" data-play aria-label="읽어 주기">' + icon('play') + '</button><span style="width:44px"></span><button class="icb" data-next aria-label="다음">' + icon('chev') + '</button></div>';
   bindBack(v);
   var B = $('#hB', v), day = p.day || S.pos.day || 1, list = [], i = p.i || 0, showMean = store.get('jwm2.picMean', true), tok = 0, playing = false;
@@ -754,10 +756,11 @@ VIEWS.picture = function (v, p) {
     B.innerHTML = '<div class="card"><div class="picbox"><p style="color:var(--ink-3)">불러오는 중…</p></div></div>';
     hcCard(HC.map[x.id]).then(function (c) {
       if (my !== tok) return;
-      B.innerHTML = '<div class="card"><button style="all:unset;display:block;width:100%;cursor:zoom-in" data-zoom><img class="pic" src="' + esc(c.img) + '" alt="' + esc(c.w) + ' 그림"></button>'
-        + '<div style="text-align:center;margin-top:12px"><div style="font-size:30px;font-weight:700;letter-spacing:-.01em">' + esc(c.w) + '</div><div class="meta">' + esc(c.i || x.ipa) + (c.k ? ' · ' + esc(c.k) : '') + '</div>'
-        + '<div class="mean" style="margin-top:6px;font-size:17px;font-weight:600"' + (showMean ? '' : ' hidden') + ' data-m>' + esc(c.m || x.meaning) + '</div></div></div>'
-        + ((c.s && c.s.length) ? '<div class="card" style="margin-top:12px"><span class="kicker">동의어 차이</span>' + c.s.map(function (s) { return '<button class="symrow" style="all:unset;display:flex;align-items:center;gap:12px;padding:10px 0;width:100%;cursor:pointer;border-top:.5px solid var(--line)" data-sayw="' + esc(s[0]) + '"><span class="si">' + svgIcon(s[1]) + '</span><span><b>' + esc(s[0]) + '</b><small' + (showMean ? '' : ' hidden') + ' data-m>' + esc(s[2]) + '</small></span></button>'; }).join('') + '</div>' : '');
+      B.innerHTML = '<div class="pcard"><button class="pimg" data-zoom aria-label="그림 크게 보기"><img src="' + esc(c.img) + '" alt="' + esc(c.w) + ' 그림"></button>'
+        + '<div class="pw">' + esc(c.w) + '</div><div class="pmeta">' + esc(c.i || x.ipa) + (c.k ? ' · ' + esc(c.k) : '') + '</div>'
+        + '<div class="pmean"' + (showMean ? '' : ' hidden') + ' data-m>' + esc(c.m || x.meaning) + '</div>'
+        + ((c.s && c.s.length) ? '<div class="psyn">' + c.s.slice(0, 4).map(function (s) { return '<button class="prow" data-sayw="' + esc(s[0]) + '"><b>' + esc(s[0]) + '</b><span' + (showMean ? '' : ' hidden') + ' data-m>' + esc(s[2]) + '</span></button>'; }).join('') + '</div>' : '')
+        + '</div>';
       [1, -1].forEach(function (d) { var y = list[i + d]; if (y) hcCard(HC.map[y.id]).catch(function () {}); });
     }).catch(function () { if (my === tok) B.innerHTML = '<div class="card"><p style="text-align:center;color:var(--ink-2)">이 그림을 불러오지 못했어요.</p></div>'; });
   }
@@ -794,14 +797,14 @@ VIEWS.mywords = function (v, p) {
   function ids(t) { if (t === 'w') return Array.from(WEAK).filter(function (id) { return BYID[id]; }); return Object.keys(MARK).filter(function (id) { return MARK[id].v === t && BYID[id]; }).sort(function (a, b) { return (MARK[b].t || 0) - (MARK[a].t || 0); }); }
   function paint() {
     var L = ids(tab);
-    v.innerHTML = nav('', { noBack: true, center: '<h1>내 단어장</h1>' }) + '<div class="scroll"><div class="pad">'
+    v.innerHTML = nav('', { center: '<h1>내 단어장</h1>' }) + '<div class="scroll"><div class="pad">'
       + '<div class="seg" style="margin:8px 0 16px"><button data-t="u"' + (tab === 'u' ? ' class="on"' : '') + '>외울 단어 ' + ids('u').length + '</button><button data-t="k"' + (tab === 'k' ? ' class="on"' : '') + '>외운 단어 ' + ids('k').length + '</button><button data-t="w"' + (tab === 'w' ? ' class="on"' : '') + '>틀린 단어 ' + WEAK.size + '</button></div>'
       + (L.length ? '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px"><button class="btn pri" data-study>' + icon('cards') + '카드로 보기</button><button class="btn" data-test' + (L.length < 4 ? ' disabled' : '') + '>' + icon('check') + '테스트</button></div>'
         + '<div class="list">' + L.map(function (id) { var x = BYID[id]; return '<div class="row"><button style="all:unset;flex:1;cursor:pointer" data-say="' + id + '"><b style="display:block;font-weight:600">' + esc(x.word) + '</b><small style="color:var(--ink-2);font-size:14px">Day ' + x.day + ' · ' + esc(shortMean(x.meaning)) + '</small></button><button class="icb" data-del="' + id + '" aria-label="목록에서 빼기">' + icon('x') + '</button></div>'; }).join('') + '</div>'
         + '<button class="btn wide" style="margin-top:16px;color:var(--bad)" data-clear>이 목록 비우기</button>'
         : '<div class="card" style="text-align:center;color:var(--ink-2);padding:32px 16px">' + (tab === 'w' ? '단어 테스트에서 틀린 단어가 여기에 모여요.' : tab === 'u' ? '단어 카드에서 ‘몰라요’를 누른 단어가 여기에 모여요.' : '단어 카드에서 ‘알아요’를 누른 단어가 여기에 모여요.') + '</div>')
       + '</div></div>';
-    v.appendChild(tabbar('mywords'));
+    bindBack(v);
   }
   paint();
   v.addEventListener('click', function (e) {
@@ -841,7 +844,7 @@ VIEWS.bible = function (v) {
   function fitFrame() { /* 대한성서공회 화면에서 머리 부분을 잘라 본문만 보이게 합니다 */
     var w = $('.fw', v), fr = $('.frame', v); if (!w || !fr) return;
     var W = w.clientWidth, H = w.clientHeight; if (!W || !H) return;
-    if (st.l === 'ko' && crop) { var sc = W / 318, off = 345; fr.style.width = '640px'; fr.style.height = Math.round(H / sc + off) + 'px'; fr.style.transform = 'scale(' + sc.toFixed(4) + ') translateY(-' + off + 'px)'; }
+    if (st.l === 'ko' && crop) { var sc = W / 318, off = 470; fr.style.width = '640px'; fr.style.height = Math.round(H / sc + off) + 'px'; fr.style.transform = 'scale(' + sc.toFixed(4) + ') translateY(-' + off + 'px)'; }
     else { fr.style.width = '100%'; fr.style.height = '100%'; fr.style.transform = 'none'; }
   }
   window.addEventListener('resize', fitFrame);
@@ -918,7 +921,7 @@ VIEWS.plan = function (v, p) {
         + '<svg class="ring" viewBox="0 0 92 92"><circle cx="46" cy="46" r="' + r + '" stroke="rgba(255,255,255,.25)" stroke-width="8" fill="none"/><circle cx="46" cy="46" r="' + r + '" stroke="currentColor" stroke-width="8" fill="none" stroke-linecap="round" stroke-dasharray="' + (C * pct / 100) + ' ' + C + '" transform="rotate(-90 46 46)"/><text x="46" y="51" text-anchor="middle" font-size="16" font-weight="700" fill="currentColor">' + pct + '%</text></svg></div>';
       if (n < 1) h += '<div class="card" style="margin-top:12px">' + md(d0(S2.start)) + '에 시작해요.</div>';
       else if (n > 90) h += '<div class="card" style="margin-top:12px">90일 일정이 끝났어요 · ' + nDone() + '/90일 읽음</div>';
-      else { var q = PL[n - 1], dn = S2.done[n]; h += '<div class="card" style="margin-top:12px"><div class="cardhead"><span class="kicker">오늘의 진도 · ' + cnt(q) + '장</span><button class="btn sm" data-tab2="cal">진도표</button></div><div class="big">' + lab(q) + '</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px"><button class="btn ' + (dn ? 'good' : 'pri') + '" data-tog="' + n + '">' + icon('check') + (dn ? '읽음' : '읽기 완료') + '</button><button class="btn" data-l2="hntd">' + icon('globe') + '3D하나성경</button></div></div>'; }
+      else { var q = PL[n - 1], dn = S2.done[n]; h += '<div class="card" style="margin-top:12px"><div class="cardhead"><span class="kicker">오늘의 진도 · ' + cnt(q) + '장</span><button class="btn sm" data-tab2="cal">진도표</button></div><div class="big">' + lab(q) + '</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px"><button class="btn ' + (dn ? 'good' : 'pri') + '" data-tog="' + n + '">' + icon('check') + (dn ? '읽음' : '읽기 완료') + '</button><button class="btn" data-l2="hntd">' + icon('globe') + '3D 성경</button></div></div>'; }
       var late = []; for (var i = 1; i < Math.min(n, 91); i++) if (!S2.done[i]) late.push(i);
       var qq = S2.qt[todayKey()];
       h += '<div class="list" style="margin-top:12px">' + (late.length ? '<button class="row" data-tab2="cal"><span class="ic" style="background:var(--bad-soft);color:var(--bad)">' + icon('plan') + '</span><span class="tx"><b>밀린 진도 ' + late.length + '일</b><small>가장 오래된 날: Day ' + late[0] + ' · ' + lab(PL[late[0] - 1]) + '</small></span><span class="chev">' + icon('chev') + '</span></button>' : '') + '<button class="row" data-tab2="qt"><span class="ic">' + icon('sheet') + '</span><span class="tx"><b>매일성경 큐티</b><small>' + (qq && qq.ok ? '오늘 큐티를 마쳤어요' : '오늘 본문 읽고 묵상 노트 쓰기') + '</small></span><span class="chev">' + icon('chev') + '</span></button></div>';
@@ -949,7 +952,7 @@ VIEWS.plan = function (v, p) {
   }
   function paint(keepScroll) {
     var sc = keepScroll && $('.scroll', v) ? $('.scroll', v).scrollTop : 0;
-    v.innerHTML = nav('', { noBack: true, center: '<h1>원스토리 통독</h1>', right: '<button class="nb" data-l2="hntd" aria-label="3D하나성경">' + icon('globe') + '</button>' })
+    v.innerHTML = nav('', { noBack: true, center: '<h1>원스토리 통독</h1>', right: '' })
       + '<div style="padding:0 16px 12px"><div class="seg">' + [['today', '오늘'], ['cal', '달력'], ['qt', '큐티'], ['set', '설정']].map(function (x) { return '<button data-tab2="' + x[0] + '"' + (S2.tab === x[0] ? ' class="on"' : '') + '>' + x[1] + '</button>'; }).join('') + '</div></div>'
       + '<div class="scroll"><div class="pad">' + body() + '</div></div>';
     v.appendChild(tabbar('plan'));
@@ -976,11 +979,14 @@ VIEWS.books = function (v) {
   var osPct = Math.round(((L.c || 0) + 1) / (L.n || 1) * 100);
   v.innerHTML = nav('', { noBack: true, center: '<h1>원스토리</h1>' }) + '<div class="scroll"><div class="pad">'
     + '<a class="cta" href="' + esc(osLink(L.b, L.en)) + '"><img class="cover" src="' + (L.en ? 'onestory_en' : 'onestory') + L.b + '.jpg" alt="" onerror="this.style.visibility=\'hidden\'"><span class="tx"><b>' + (L.fresh ? '원스토리 시작하기' : '이어 읽기') + '</b><small>' + (L.en ? 'Book ' + L.b : '제' + L.b + '권') + ' · ' + esc(L.h) + '</small></span><span class="ring2" style="--p:' + osPct + '"></span></a>'
-    + '<h3 class="sect">하영이의 한 이야기</h3>' + shelf(false)
-    + '<h3 class="sect">English</h3>' + shelf(true)
+    + '<div class="shelfhead"><h3 class="sect">하영이의 한 이야기</h3><div class="seg sm"><button data-sl="ko"' + (L.en ? '' : ' class="on"') + '>한국어</button><button data-sl="en"' + (L.en ? ' class="on"' : '') + '>English</button></div></div>'
+    + '<div id="shelfBox">' + shelf(!!L.en) + '</div>'
     + '<div class="list" style="margin-top:12px"><a class="row" href="' + esc(ASSET + 'oneday.html') + '" style="color:inherit"><span class="ic">' + icon('speaker') + '</span><span class="tx"><b>하루 원스토리</b><small>하루 10~20분 듣기 · 79일</small></span><span class="chev">' + icon('chev') + '</span></a><button class="row" data-goods><span class="ic">' + icon('shirt') + '</span><span class="tx"><b>굿즈</b></span><span class="chev">' + icon('chev') + '</span></button></div>'
     + '</div></div>';
-  v.addEventListener('click', function (e) { if (e.target.closest('[data-goods]')) go('goods', {}); });
+  v.addEventListener('click', function (e) {
+    if (e.target.closest('[data-goods]')) { go('goods', {}); return; }
+    var sl = e.target.closest('[data-sl]'); if (sl) { $$('[data-sl]', v).forEach(function (x) { x.classList.toggle('on', x === sl); }); $('#shelfBox', v).innerHTML = shelf(sl.dataset.sl === 'en'); }
+  });
   v.appendChild(tabbar('books'));
 };
 
