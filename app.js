@@ -239,6 +239,7 @@ function fit(el, max, min) { /* 긴 단어를 줄이지 않고 한 줄에 맞게
   while (el.scrollWidth > w && size > min) { size -= 2; el.style.fontSize = size + 'px'; }
   if (el.scrollWidth > w) { el.style.whiteSpace = 'normal'; el.style.overflowWrap = 'anywhere'; }
 }
+function rateLabel() { return (+S.rate.toFixed(2)) + 'x'; }
 function shortMean(m) { return String(m || '').split(/[;；]/)[0].trim(); }
 
 function loadData() {
@@ -251,7 +252,7 @@ function loadData() {
 
 /* ================= 화면 이동 ================= */
 var app, VIEWS = {}, cur = { name: '', params: {} }, depth = 0, cleanup = null;
-var TOP = { home: 1, bible: 1, plan: 1, books: 1, goods: 1, mywords: 1, practice: 1, settings: 1 };
+var TOP = { home: 1, bible: 1, plan: 1, books: 1, goods: 1, mywords: 1, practice: 1 };
 function go(name, params, opt) {
   opt = opt || {};
   Voice.stop();
@@ -261,7 +262,7 @@ function go(name, params, opt) {
   var v = document.createElement('section'); v.className = 'view' + (opt.anim === false ? '' : ' enter'); v.dataset.view = name;
   app.innerHTML = ''; app.appendChild(v);
   VIEWS[name](v, cur.params);
-  if (TOP[name]) v.appendChild(tabbar(name));
+  if (TOP[name] && !v.querySelector('.tabbar')) v.appendChild(tabbar(name));
   if (!opt.fromHash) { if (opt.replace || name === 'home') { history.replaceState({ d: depth }, '', '#' + name); } else { depth++; history.pushState({ d: depth }, '', '#' + name); } }
 }
 function back() { if (depth > 0) history.back(); else go('home', {}, { replace: true }); }
@@ -277,7 +278,7 @@ function remember(name, params) { HIST[name] = params; }
 function nav(title, opts) {
   opts = opts || {};
   var left = opts.noBack ? (opts.left || '') : '<button class="nb" data-back aria-label="뒤로">' + icon('back') + '<span>' + esc(opts.backLabel || '') + '</span></button>';
-  var h = '<header class="nav' + (opts.line ? ' line' : '') + '"><div class="l">' + left + '</div>' + (opts.center || '<h1>' + esc(title) + '</h1>') + '<div class="r">' + (opts.right || '') + '</div></header>';
+  var h = '<header class="nav' + (opts.line ? ' line' : '') + (opts.cls ? ' ' + opts.cls : '') + '"><div class="l">' + left + '</div>' + (opts.center || '<h1>' + esc(title) + '</h1>') + '<div class="r">' + (opts.right || '') + '</div></header>';
   return h;
 }
 function bindBack(v) { $$('[data-back]', v).forEach(function (b) { b.onclick = back; }); }
@@ -338,7 +339,7 @@ VIEWS.home = function (v) {
   var L = store.get('jw.os.last', null) || { b: 1, en: 0, c: 0, n: 34, h: '들어가며: 아빠의 성경', t: '떠나는 길', fresh: 1 };
   var osPct = Math.round(((L.c || 0) + 1) / (L.n || 1) * 100);
   var now = new Date(), WD = '일월화수목금토';
-  v.innerHTML = nav('', { noBack: true, left: '<span style="padding-left:10px;font-weight:600;font-size:17px">Jesus Way Maker</span>', center: '<span></span>', right: '<button class="nb" data-go="settings" aria-label="설정">' + icon('gear') + '</button>' })
+  v.innerHTML = nav('', { noBack: true, cls: 'brand', left: '<span class="brandname">Jesus Way Maker</span>', center: '<span></span>', right: '<button class="nb" data-go="settings" aria-label="설정">' + icon('gear') + '</button>' })
   + '<div class="scroll"><div class="pad">'
   + '<h2 class="large">오늘의 영어<small>' + (now.getMonth() + 1) + '월 ' + now.getDate() + '일 ' + WD[now.getDay()] + '요일</small></h2>'
   + '<div class="today">'
@@ -400,7 +401,7 @@ VIEWS.words = function (v, p) {
   + '<div class="knowbar"><button class="btn bad" data-mark="u">' + icon('x') + '몰라요</button><button class="btn good" data-mark="k">' + icon('check') + '알아요</button></div></div>'
   + '<aside class="rail" aria-label="단어 목록"><div class="rail-h"><span>단어 ' + list.length + '</span><button data-rail aria-label="단어 목록 접기">' + icon('chev') + '</button></div><ol></ol></aside>'
   + '<button class="railopen" data-rail aria-label="단어 목록 펴기" hidden>' + icon('list') + '</button></div>'
-  + '<div class="toolbar"><button class="icb" data-prev aria-label="이전 단어">' + icon('back') + '</button><button class="speed" data-speed aria-label="재생 속도">' + S.rate.toFixed(1) + 'x</button><button class="play" data-play aria-label="전체 재생">' + icon('play') + '</button><button class="icb" data-loop aria-label="반복 재생" aria-pressed="false">' + icon('loop') + '</button><button class="icb" data-next aria-label="다음 단어">' + icon('chev') + '</button></div>';
+  + '<div class="toolbar"><button class="icb" data-prev aria-label="이전 단어">' + icon('back') + '</button><button class="speed" data-speed aria-label="재생 속도">' + rateLabel() + '</button><button class="play" data-play aria-label="전체 재생">' + icon('play') + '</button><button class="icb" data-loop aria-label="반복 재생" aria-pressed="false">' + icon('loop') + '</button><button class="icb" data-next aria-label="다음 단어">' + icon('chev') + '</button></div>';
   bindBack(v);
   var card = $('.wcard', v), inner = $('.in', card), ol = $('.rail ol', v), rail = $('.rail', v), railBtn = $('.railopen', v);
   ol.innerHTML = list.map(function (x, k) { return '<li><button data-i="' + k + '"><i>' + (k + 1) + '</i><span>' + esc(x.word) + '</span></button></li>'; }).join('');
@@ -494,7 +495,7 @@ VIEWS.words = function (v, p) {
     else if (b.hasAttribute('data-next')) { if (playing) stopPlay(); goTo(i + 1, true); }
     else if (b.hasAttribute('data-play')) playAll();
     else if (b.hasAttribute('data-loop')) { looping = !looping; b.classList.toggle('on', looping); b.setAttribute('aria-pressed', String(looping)); toast(looping ? '반복 재생을 켰어요' : '반복 재생을 껐어요'); }
-    else if (b.hasAttribute('data-speed')) { var R = [0.7, 0.85, 1, 1.2, 1.5], k = R.indexOf(S.rate); S.rate = R[(k + 1) % R.length]; saveS(); b.textContent = S.rate.toFixed(1) + 'x'; if (!playing) Voice.say(list[i].word, 'en'); }
+    else if (b.hasAttribute('data-speed')) { var R = [0.7, 0.85, 1, 1.2, 1.5], k = R.indexOf(S.rate); S.rate = R[(k + 1) % R.length]; saveS(); b.textContent = rateLabel(); if (!playing) Voice.say(list[i].word, 'en'); }
     else if (b.hasAttribute('data-rail')) { S.rail = !S.rail; saveS(); applyRail(); render(); }
     else if (b.dataset.mark) { var x = list[i], m = mark(x.id) === b.dataset.mark ? null : b.dataset.mark; setMark(x.id, m); if (m) { toast(m === 'u' ? '외울 단어에 넣었어요' : '외운 단어로 표시했어요'); if (i < list.length - 1) setTimeout(function () { goTo(i + 1, true); }, 160); else render(); } else render(); }
     else if (b.hasAttribute('data-day')) dayPicker(day, function (d) { if (playing) stopPlay(); go('words', { day: d, i: 0 }, { replace: true, anim: false }); });
@@ -834,10 +835,19 @@ VIEWS.bible = function (v) {
     var vers = BV[st.l], curV = st.l === 'ko' ? st.ko : st.en;
     v.innerHTML = nav('', { noBack: true, center: '<button class="navtitle" data-pick>' + esc(title()) + icon('down') + '</button>', right: '<button class="nb" data-ext aria-label="새 창에서 열기">' + icon('ext') + '</button>' })
       + '<div style="padding:0 16px 10px;display:grid;gap:8px"><div class="seg"><button data-l="ko"' + (st.l === 'ko' ? ' class="on"' : '') + '>한국어</button><button data-l="en"' + (st.l === 'en' ? ' class="on"' : '') + '>English</button></div><div class="chips">' + vers.map(function (x) { return '<button class="chip' + (x[0] === curV ? ' on' : '') + '" data-v="' + x[0] + '">' + x[1] + '</button>'; }).join('') + '</div></div>'
-      + '<iframe class="frame" title="성경 본문" referrerpolicy="no-referrer" src="' + esc(url()) + '"></iframe>'
+      + '<div class="fw"><iframe class="frame" title="성경 본문" referrerpolicy="no-referrer" src="' + esc(url()) + '"></iframe>' + (st.l === 'ko' ? '<button class="btn sm fwbtn" data-crop>' + (crop ? '전체 화면 보기' : '본문만 보기') + '</button>' : '') + '</div>'
       + '<div class="toolbar"><button class="icb" data-c="-1" aria-label="이전 장">' + icon('back') + '</button><button class="btn sm" data-listen>' + icon('speaker') + '듣기</button><button class="btn sm" data-more>3D하나성경 · 큐티</button><button class="icb" data-c="1" aria-label="다음 장">' + icon('chev') + '</button></div>';
     v.appendChild(tabbar('bible'));
+    fitFrame();
   }
+  var crop = store.get('jwm2.bibleCrop', true);
+  function fitFrame() { /* 대한성서공회 화면에서 머리 부분을 잘라 본문만 보이게 합니다 */
+    var w = $('.fw', v), fr = $('.frame', v); if (!w || !fr) return;
+    var W = w.clientWidth, H = w.clientHeight; if (!W || !H) return;
+    if (st.l === 'ko' && crop) { var sc = W / 318, off = 345; fr.style.width = '640px'; fr.style.height = Math.round(H / sc + off) + 'px'; fr.style.transform = 'scale(' + sc.toFixed(4) + ') translateY(-' + off + 'px)'; }
+    else { fr.style.width = '100%'; fr.style.height = '100%'; fr.style.transform = 'none'; }
+  }
+  window.addEventListener('resize', fitFrame);
   var listening = false;
   async function listen(btn) {
     if (listening) { listening = false; Voice.stop(); btn.innerHTML = icon('speaker') + '듣기'; return; }
@@ -858,6 +868,7 @@ VIEWS.bible = function (v) {
     if (b.dataset.l) { st.l = b.dataset.l; save(); paint(); }
     else if (b.dataset.v) { if (st.l === 'ko') st.ko = b.dataset.v; else st.en = b.dataset.v; save(); paint(); }
     else if (b.dataset.c) { var c = st.c + (+b.dataset.c); if (c < 1) { if (st.b > 0) { st.b--; c = BOOKS[st.b][3]; } else c = 1; } else if (c > BOOKS[st.b][3]) { if (st.b < 65) { st.b++; c = 1; } else c = BOOKS[st.b][3]; } st.c = c; save(); Voice.stop(); listening = false; paint(); }
+    else if (b.hasAttribute('data-crop')) { crop = !crop; store.set('jwm2.bibleCrop', crop); b.textContent = crop ? '전체 화면 보기' : '본문만 보기'; fitFrame(); }
     else if (b.hasAttribute('data-ext')) openExt(url());
     else if (b.hasAttribute('data-listen')) listen(b);
     else if (b.hasAttribute('data-more')) sheet('함께 보기', '<div class="list">' + [['hntd', 'globe', '3D하나성경', '지도와 3D로 읽는 성경'], ['qt', 'sheet', '매일성경 오늘 본문', '성서유니온 · 본문과 해설'], ['life', 'video', '21세기 말씀의 삶', '유튜브']].map(function (x) { return '<button class="row" data-l2="' + x[0] + '"><span class="ic">' + icon(x[1]) + '</span><span class="tx"><b>' + x[2] + '</b><small>' + x[3] + '</small></span><span class="chev">' + icon('ext') + '</span></button>'; }).join('') + '</div>', function (el) { el.addEventListener('click', function (e2) { var r = e2.target.closest('[data-l2]'); if (r) { closeSheet(); openExt(LINKS[r.dataset.l2]); } }); });
@@ -877,7 +888,7 @@ VIEWS.bible = function (v) {
       });
     }
   });
-  cleanup = function () { listening = false; };
+  cleanup = function () { listening = false; window.removeEventListener('resize', fitFrame); };
 };
 
 /* ================= 원스토리 통독 (90일) — 예전 기록(jw.td) 그대로 ================= */
