@@ -626,3 +626,4 @@ html.hastb .setsub .list .row{min-height:44px;padding-top:4px;padding-bottom:4px
 .btext .bsrc{color:var(--sub);font-size:13px;margin-top:18px}
 .hchips .chip.ext{color:var(--sub)}
 .hchips .chip.ext svg{width:13px;height:13px;margin-left:3px;vertical-align:-1px}
+.hchips .chip{white-space:nowrap;display:inline-flex;align-items:center}

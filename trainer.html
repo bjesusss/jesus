@@ -813,6 +813,20 @@ td:nth-child(3),th:nth-child(3){white-space:nowrap}
 @media (max-height:700px){.pp-part>span{font-size:16px;padding:1px 6px}.pp-ws{font-size:16px}.pp-qbox{padding:4px 10px 6px}}
 body:has(#app .pdock) .toast{bottom:auto;top:calc(env(safe-area-inset-top) + 58px)}
 </style>
+<style id="v-xblank">
+.xbhead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:18px 4px 0}
+.xbseg{margin:0;width:190px;flex:none}
+.xe.xb{padding:12px 0;border-bottom:.5px solid var(--line)}
+.xbko{font-size:15px;line-height:1.5;color:var(--sub)}
+.xbsen{font:18px/2.1 "New York",Georgia,serif;margin-top:4px;word-break:keep-all}
+.xbin{font:inherit;font-size:17px;line-height:1.2;height:34px;padding:0 6px;margin:0 2px;border:0;border-bottom:2px solid var(--blue);border-radius:6px 6px 0 0;background:var(--fill);color:var(--ink);text-align:center;vertical-align:baseline;min-width:3ch;max-width:100%}
+.xbin:focus{outline:none;background:var(--card);box-shadow:0 0 0 2px var(--blue)}
+.xbin.ok{border-bottom-color:var(--green);background:var(--ok)}
+.xbin.no{border-bottom-color:var(--red);background:var(--no)}
+.xbin.shown{border-bottom-color:var(--sub);color:var(--sub)}
+.xbans{font-size:15px;margin-top:4px}.xbans .link{font-size:15px;margin-left:6px}
+.xbfoot{padding-top:14px}.xbscore{font-weight:700;font-size:17px;margin-bottom:10px}
+</style>
 </head>
 <body>
 <div id="app"></div>
@@ -1530,7 +1544,7 @@ function renderRead() {
   </section>
   <section class="card fitbox" id="rbox" data-hscope="P:${esc(store.current)}">
     ${p.note ? `<p class="small" style="margin:0 0 10px">${esc(p.note)}</p>` : ""}
-    ${p.paragraphs.map(x => `<div class="para"><div class="plabel"><span class="L">${esc(x.id)}</span>${x.func ? `<span class="tag">${esc(x.func)}</span>` : ""}<button class="say" data-say="${esc(x.id)}" aria-label="${esc(x.id)}문단 듣기">${speaking === x.id ? I.stop + "정지" : I.speaker + "듣기"}</button></div><div class="ptext">${paraHTML(x)}</div></div>`).join("")}
+    ${p.paragraphs.map(x => `<div class="para"><div class="plabel"><span class="L">${esc(x.id)}</span><button class="say" data-say="${esc(x.id)}" aria-label="${esc(x.id)}문단 듣기">${speaking === x.id ? I.stop + "정지" : I.speaker + "듣기"}</button></div><div class="ptext">${paraHTML(x)}</div></div>`).join("")}
     ${g.unk.length ? "" : `<p class="small" style="margin:0 0 6px">모르는 단어를 누르면 뜻을 보고 표시할 수 있어요.</p>`}
   </section>`;
 }
@@ -1584,7 +1598,7 @@ function renderStruct() {
   return `<section class="card">
     <div class="legend"><span><b style="color:var(--blue)">S</b>주어</span><span><b style="color:var(--red)">V</b>동사</span><span><b style="color:var(--gdark)">O</b>목적어</span><span><b style="color:var(--purple)">C</b>보어</span><span><b style="color:var(--sub)">M</b>수식</span><span><b style="color:var(--odark)">J</b>연결</span><span><b style="color:var(--teal)">R</b>꾸밈절</span></div>
     <div class="chips"><button class="chip ${bones ? "on" : ""}" id="bones">뼈대만</button><button class="chip ${showKo ? "on" : ""}" id="showKo">직독직해</button></div></section>
-  ${p.paragraphs.map(x => `<section class="card ${bones ? "bones" : ""}"><div class="plabel"><span class="L">${esc(x.id)}</span>${x.funcLong ? `<span class="tag">${esc(x.funcLong)}</span>` : ""}</div>
+  ${p.paragraphs.map(x => `<section class="card ${bones ? "bones" : ""}"><div class="plabel"><span class="L">${esc(x.id)}</span></div>
     ${(x.sentences || []).map(s => `<div class="sent"><div class="chunks">${chunkHTML(s.s)}</div>${showKo && s.ko ? `<div class="kor">${esc(s.ko)}</div>` : ""}${s.n ? `<div class="note">${esc(s.n)}</div>` : ""}</div>`).join("")}</section>`).join("")}`;
 }
 function renderFlow() {
@@ -2555,7 +2569,8 @@ function xHi(en, keys) { const k = keys.find(a => en.includes(a)); return k ? es
 function renderXLes() {
   const l = LESSONS.find(x => x.n === store.xl) || LESSONS[0], p = window.xwLesProg ? xwLesProg(l) : { d: 0, n: 0 };
   let k = -1;
-  const exs = l.ex.map(e => { k++; if (typeof e === "string") return `<div class="sec">${esc(e)}</div>`; return `<div class="xe"><div class="row between" style="align-items:flex-start;gap:10px"><div><b>${esc(e[0])}</b><span class="small"> · ${esc(e[1])}</span></div><button class="icobtn sm" data-xsay="${k}" aria-label="듣기">${I.speaker || "▶"}</button></div><div class="modeltext" style="font-size:16px;margin-top:4px" data-hscope="L:${l.n}">${xWords(e[2], e[4], "e" + k, "L:" + l.n)}</div>${e[3] ? `<div class="small">${esc(e[3])}</div>` : ""}</div>`; }).join("");
+  const xbOn = xbMode(), xbs = xbState(l.n);
+  const exs = l.ex.map(e => { k++; if (typeof e === "string") return `<div class="sec">${esc(e)}</div>`; if (xbOn) return xbItem(e, k, l.n, xbs); return `<div class="xe"><div class="row between" style="align-items:flex-start;gap:10px"><div><b>${esc(e[0])}</b><span class="small"> · ${esc(e[1])}</span></div><button class="icobtn sm" data-xsay="${k}" aria-label="듣기">${I.speaker || "▶"}</button></div><div class="modeltext" style="font-size:16px;margin-top:4px" data-hscope="L:${l.n}">${xWords(e[2], e[4], "e" + k, "L:" + l.n)}</div>${e[3] ? `<div class="small">${esc(e[3])}</div>` : ""}</div>`; }).join("");
   return `<header class="nav"><div class="in"><button class="back" id="xLesBack">${I.back}<span>목록</span></button><div class="ttl">${l.n}과 ${esc(l.title)}</div><div class="right">${l.ex.length ? `<button class="link" id="hlBtn">${HL.on ? "완료" : "형광펜"}</button>` : ""}</div></div></header>
   <main><div class="wrap">
     <section class="card">
@@ -2565,7 +2580,7 @@ function renderXLes() {
     </section>
     <div class="fitbox fitlist" id="fx-xles-${l.n}">
     ${(l.notes || []).map(nb => `<section class="card"><h2 style="margin:0 0 6px">${esc(nb.h)}</h2>${nb.p ? `<p class="small" style="margin:0 0 8px;font-size:15px;line-height:1.6">${esc(nb.p)}</p>` : ""}${nb.t ? xTable(nb.t) : ""}${nb.p2 ? `<p class="small" style="margin:8px 0 0;font-size:15px;line-height:1.6">${esc(nb.p2)}</p>` : ""}${nb.list ? `<ul class="chk">${nb.list.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}</section>`).join("")}
-    ${l.ex.length ? `<div class="sec">표현 ${l.ex.filter(e => typeof e !== "string").length}개</div><section class="card" style="padding-top:6px">${exs}</section>` : ""}
+    ${l.ex.length ? `<div class="xbhead"><span class="sec" style="margin:0">표현 ${l.ex.filter(e => typeof e !== "string").length}개</span><div class="seg xbseg"><button data-xbm="0" class="${xbOn ? "" : "on"}">읽기</button><button data-xbm="1" class="${xbOn ? "on" : ""}">빈칸 맞히기</button></div></div>${xbOn ? `<div class="small" style="margin:6px 4px 0">한국어 뜻을 보고, 배워야 할 단어·전치사 자리를 채우세요.</div>` : ""}<section class="card" style="padding-top:6px">${exs}${xbOn ? xbFoot(l, xbs) : ""}</section>` : ""}
     <button class="btn wide" data-xwgo="${l.n}" style="margin:16px 0 8px">${l.task ? "작문하러 가기" : "실전 작문하기"}</button>
   </div></div></main>`;
 }
@@ -3791,6 +3806,10 @@ document.addEventListener("click", async e => {
   const b = e.target.closest("button, .w");
   if (!b || b.disabled) return;
   const d = b.dataset, id = store.current;
+  if (d.xbm != null) { store.xbMode = d.xbm === "1"; saveLocal(); render(); return; }
+  if (b.hasAttribute("data-xbchk")) { const st = xbState(store.xl); st.chk = true; saveLocal(); render(); return; }
+  if (b.hasAttribute("data-xbreset")) { const st = xbState(store.xl); st.v = {}; st.chk = false; st.show = {}; saveLocal(); render(); return; }
+  if (d.xbshow != null) { const st = xbState(store.xl); st.show[d.xbshow] = true; saveLocal(); render(); return; }
   if (d.ver) { const [k, v] = d.ver.split("|"); store.ver = Object.assign({}, store.ver, { [k]: v }); saveLocal(); render(); return; }
   if (d.chatsend) { const t = $("ci-" + chatKid(d.chatsend)); chatSend(d.chatsend, t ? t.value : ""); return; }
   if (d.chatq) { chatSend(d.chatq, d.v); return; }
@@ -4878,6 +4897,54 @@ document.addEventListener("input", e => {
   const q = realQs()[qi]; if (!q) return;
   stB(q).why = e.target.value; saveLocal();
 });
+/* ---------- 표현집 빈칸 맞히기 (그 과 화면 안에서) ---------- */
+const XB_SKIP = new Set(["a", "an", "the", "this", "that", "these", "those", "it", "its", "their", "his", "her"]);
+const xbNorm = t => String(t || "").toLowerCase().replace(/[’‘`]/g, "'").replace(/[.,;:!?“”"()]/g, "").trim();
+function xbMode() { return store.xbMode !== false; }
+function xbState(n) { store.xb = store.xb || {}; return store.xb[n] || (store.xb[n] = { v: {}, chk: false, show: {} }); }
+function xbParts(e) {
+  const en = e[2] || "", key = e[4] || "", i = key ? en.toLowerCase().indexOf(key.toLowerCase()) : -1;
+  if (i < 0) return null;
+  const out = [{ t: en.slice(0, i) }], re = /\S+/g, seg = en.slice(i, i + key.length); let m, last = 0, n = 0;
+  while ((m = re.exec(seg))) {
+    if (m.index > last) out.push({ t: seg.slice(last, m.index) });
+    const w = m[0], core = w.replace(/^[“"(]+|[.,;:!?”")]+$/g, ""), pre = w.slice(0, w.indexOf(core)), post = w.slice(w.indexOf(core) + core.length);
+    if (!core || XB_SKIP.has(core.toLowerCase())) out.push({ t: w });
+    else { if (pre) out.push({ t: pre }); out.push({ b: n++, a: core }); if (post) out.push({ t: post }); }
+    last = m.index + w.length;
+  }
+  if (last < seg.length) out.push({ t: seg.slice(last) });
+  out.push({ t: en.slice(i + key.length) });
+  return out;
+}
+function xbItem(e, k, n, st) {
+  const parts = xbParts(e);
+  if (!parts) return `<div class="xe"><div class="small">${esc(e[1])}</div><div class="modeltext" style="font-size:17px;margin-top:4px">${esc(e[2])}</div></div>`;
+  const show = st.show[k], allOk = st.chk && parts.filter(x => x.b != null).every(x => xbNorm(st.v[k + ":" + x.b]) === xbNorm(x.a));
+  return `<div class="xe xb">
+    <div class="small xbko">${esc(e[3] || e[1])}</div>
+    <div class="xbsen">${parts.map(x => {
+      if (x.b == null) return esc(x.t);
+      const id = k + ":" + x.b, v = st.v[id] || "", ok = xbNorm(v) === xbNorm(x.a);
+      const cls = show ? "shown" : st.chk ? (ok ? "ok" : "no") : "";
+      return `<input class="xbin ${cls}" data-xbi="${id}" value="${esc(show ? x.a : v)}" style="width:${Math.max(3, x.a.length + 1)}ch" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false" aria-label="빈칸" ${show ? "readonly" : ""}>`;
+    }).join("")}</div>
+    ${st.chk || show ? `<div class="xbans"><b>${esc(e[0])}</b> · ${esc(e[1])}${!allOk && !show ? ` <button class="link" data-xbshow="${k}">정답 보기</button>` : ""}</div>` : ""}
+  </div>`;
+}
+function xbFoot(l, st) {
+  let total = 0, right = 0;
+  l.ex.forEach((e, k) => { if (typeof e === "string") return; const parts = xbParts(e); if (!parts) return; const bs = parts.filter(x => x.b != null); total++; if (bs.every(x => xbNorm(st.v[k + ":" + x.b]) === xbNorm(x.a))) right++; });
+  return `<div class="xbfoot">${st.chk ? `<div class="xbscore">${right} / ${total} 맞음</div>` : ""}<div class="row"><button class="btn" data-xbchk style="flex:2">${st.chk ? "다시 확인" : "확인"}</button><button class="btn gray" data-xbreset style="flex:1">비우기</button></div></div>`;
+}
+document.addEventListener("input", e => {
+  const t = e.target.closest && e.target.closest(".xbin"); if (!t || store.screen !== "xles") return;
+  const st = xbState(store.xl); st.v[t.dataset.xbi] = t.value; t.classList.remove("ok", "no"); saveLocal();
+});
+document.addEventListener("keydown", e => {
+  const t = e.target.closest && e.target.closest(".xbin"); if (!t || e.key !== "Enter") return;
+  e.preventDefault(); const all = [...document.querySelectorAll(".xbin:not([readonly])")], i = all.indexOf(t); if (all[i + 1]) all[i + 1].focus(); else t.blur();
+});
 if (!passageOf(store.current)) { store.current = SAMPLE.id; store.screen = "lib"; }
 render();
 
@@ -5683,7 +5750,7 @@ JSON 하나로만 답해. 다른 말은 쓰지 마.
   if (c0 && ["xw", "xhub", "xles"].includes(c0.store.screen)) c0.render();
 })();
 </script>
-<script src="swipe-hl.js?v=2.16.0"></script>
-<script src="trainer-hl.js?v=2.16.0"></script>
+<script src="swipe-hl.js?v=2.16.1"></script>
+<script src="trainer-hl.js?v=2.16.1"></script>
 </body>
 </html>
