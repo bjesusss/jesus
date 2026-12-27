@@ -618,3 +618,47 @@ body{word-break:keep-all;overflow-wrap:break-word}
 html.hastb .home{padding-top:12px}
 .bhead .crop.on{background:var(--accent-soft)!important;color:var(--accent)!important;box-shadow:none!important}
 @media (max-height:620px){.tbar button{height:38px}html.hastb .home{padding-top:6px}}
+
+/* v2.11 단어 카드 재생 · 연속재생 (처음 앱 방식) */
+.wtools{justify-content:center;gap:14px}
+.contbtn{height:44px;padding:0 14px 0 10px;border:0;border-radius:22px;background:var(--fill);color:var(--accent);display:inline-flex;align-items:center;gap:4px;font-size:15px;font-weight:600;white-space:nowrap}
+.contbtn svg{width:18px;height:18px}
+.contbtn.on{background:var(--accent);color:var(--accent-ink)}
+.wtools .icb[data-loop][aria-pressed=true]{background:var(--accent-soft);color:var(--accent)}
+
+/* v2.11 단어장 홈: 처음 앱 배치 */
+.capps.vapps{grid-template-columns:repeat(4,1fr)}
+html.hastb .ch{padding-top:6px}
+html.hastb .ch{justify-content:flex-start;gap:10px}
+html.hastb .cpanel{flex:1 1 auto;min-height:0}
+html.hastb .cduo{flex:1 1 auto;height:auto;min-height:118px;max-height:250px}
+html.hastb .cvs q{-webkit-line-clamp:5}
+@media (max-height:620px){
+  html.hastb .ch{gap:8px;padding-bottom:calc(var(--safe-b) + 8px)}
+  html.hastb .cpanel{gap:8px;padding:12px;border-radius:22px}
+  html.hastb .cptitle h2{font-size:20px}
+  html.hastb .cduo{min-height:112px}
+  html.hastb .cvs,html.hastb .cwd{padding:10px}
+  html.hastb .cvs q{font-size:13.5px;-webkit-line-clamp:3}
+  html.hastb .cai{width:44px;height:44px;border-radius:13px}
+  html.hastb .cai svg{width:21px;height:21px}
+  html.hastb .capp b{font-size:12px}
+  html.hastb .ccont{min-height:50px;padding:6px 12px}
+  html.hastb .ccont .cic{width:34px;height:34px}
+  html.hastb .cmine{min-height:42px}
+  html.hastb .ctray{min-height:58px;padding:8px 14px 8px 10px;border-radius:18px}
+  html.hastb .ctray .covers img{width:28px;height:39px}
+}
+html.hastb .cpanel{flex:none}
+html.hastb .cduo{flex:none;min-height:0;max-height:none;height:clamp(112px,calc(100dvh - var(--safe-t) - var(--safe-b) - 545px),300px)}
+@media (max-height:620px){html.hastb .cduo{height:clamp(112px,calc(100dvh - 430px),200px)}}
+html.hastb .cpanel{flex:1 1 auto;min-height:0;justify-content:space-between}
+html.hastb .cduo{flex:1 1 auto;height:auto;min-height:112px;max-height:340px}
+@media (max-height:620px){html.hastb .cduo{height:auto;min-height:112px}}
+/* v2.11 단어 카드: 처음 앱 비율 */
+.wcard .count{left:56px;right:56px;top:14px;text-align:center;letter-spacing:.06em;font-size:11px}
+.wcard .front .w{text-align:center}
+.rail li button{flex-direction:row!important;align-items:baseline;padding:5px 6px;gap:5px}
+.rail li button i{width:16px;font-size:10px}
+.rail li button span{-webkit-line-clamp:1;white-space:nowrap;text-overflow:ellipsis;display:block}
+.rail li button span{-webkit-line-clamp:2;white-space:normal;text-overflow:clip;display:-webkit-box;font-size:12.5px;line-height:1.2}
