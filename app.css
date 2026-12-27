@@ -603,21 +603,11 @@ html.hastb .setsub .list .row{min-height:44px;padding-top:4px;padding-bottom:4px
 .osh .lthr{display:flex;align-items:center;gap:4px}
 .osh .tolink{display:inline-flex;align-items:center;gap:5px;height:36px;padding:0 12px;border-radius:18px;background:var(--fill);color:var(--ink);font-size:15px;font-weight:600;text-decoration:none}
 .osh .tolink svg{width:17px;height:17px;color:var(--accent)}
-
 /* v2.8 성경: 단추가 꺾이지 않게, 본문만 단추는 위쪽 줄에 */
 .bhead .crop{flex:none;margin-left:auto}
 .view .toolbar .btn{white-space:nowrap}
 .fw{-webkit-overflow-scrolling:touch}
-
-/* v2.10 비율 다듬기 */
-.tbar{justify-content:space-between;gap:0;padding:var(--safe-t) 10px 0}
-.tbar button{min-width:44px;height:44px;padding:0 8px;border-radius:22px}
-.tbar button.on{background:var(--accent-soft)}
-.storylink{margin-top:2px;min-height:44px}
-body{word-break:keep-all;overflow-wrap:break-word}
-html.hastb .home{padding-top:12px}
 .bhead .crop.on{background:var(--accent-soft)!important;color:var(--accent)!important;box-shadow:none!important}
-@media (max-height:620px){.tbar button{height:38px}html.hastb .home{padding-top:6px}}
 
 /* v2.11 단어 카드 재생 · 연속재생 (처음 앱 방식) */
 .wtools{justify-content:center;gap:14px}
@@ -625,17 +615,3 @@ html.hastb .home{padding-top:12px}
 .contbtn svg{width:18px;height:18px}
 .contbtn.on{background:var(--accent);color:var(--accent-ink)}
 .wtools .icb[data-loop][aria-pressed=true]{background:var(--accent-soft);color:var(--accent)}
-/* v2.12 글씨 크게 · 진하게 */
-:root{--t-body:calc(18px * var(--scale));--t-head:calc(18px * var(--scale));--t-sub:calc(16px * var(--scale));--t-cap:calc(15px * var(--scale));--ink-2:#3a3a3e;--ink-3:#6e6e73}
-:root[data-theme=dark]{--ink-2:#d1d1d6;--ink-3:#aeaeb2}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--ink-2:#d1d1d6;--ink-3:#aeaeb2}}
-.rail li button{font-size:calc(15px * var(--scale))}
-.rail li button i{font-size:13px}
-.pline small,.prow small{font-size:calc(15px*var(--pz))}
-.ccovers small{font-size:13px}
-.shelf.grid b{font-size:15px}
-.tbar button.tx{font-size:16px}
-.setsub .field:has(.tgrid)>b,.setsub .field:has(.seg)>b{font-size:15px}
-.wcard .count{font-size:14px}
-@media (max-height:620px){.qwrap{padding-bottom:6px}}
-@media (max-height:620px){[data-view=plan] .card{margin-top:8px!important;margin-bottom:8px!important}}
