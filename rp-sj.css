@@ -1,0 +1,83 @@
+/* Reading+ 새 디자인 (v2.6) — 애플 기본 앱(도서·메모)처럼 조용하게.
+   회색 바탕 · 흰 카드 · 강조색은 앱의 초록 하나 · 그림자와 이모지 없음 · 한 화면 안에서 본문만 넘어감. */
+#rp.sj{--g:#1f6b4f;--g-soft:rgba(31,107,79,.10);--bg:#f2f2f7;--card:#fff;--ink:#1c1c1e;--ink2:#6e6e73;--ink3:#aeaeb2;--line:rgba(60,60,67,.14);--fill:rgba(118,118,128,.12);background:var(--bg)!important;color:var(--ink)}
+html[data-theme="dark"] #rp.sj{--g:#4cc38a;--g-soft:rgba(76,195,138,.16);--bg:#000;--card:#1c1c1e;--ink:#f5f5f7;--ink2:#98989f;--ink3:#636366;--line:rgba(84,84,88,.6);--fill:rgba(118,118,128,.24)}
+
+/* 머리줄: 제목 + 작은 회색 단추 */
+#rp.sj .rp-h{gap:8px!important;padding:calc(env(safe-area-inset-top,0px) + 8px) 16px 4px!important;background:var(--bg)}
+#rp.sj .rp-t{min-width:0;flex:1}
+#rp.sj .rp-t b{font-size:22px!important;font-weight:700;letter-spacing:-.01em;color:var(--ink)!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+#rp.sj .sj-caret{font-size:12px;color:var(--ink3)}
+#rp.sj .rp-vchip{display:block;margin-top:1px!important;padding:0!important;background:none!important;border-radius:0;font-size:12px!important;font-weight:500!important;color:var(--ink2)!important}
+#rp.sj .rp-ic{width:34px!important;height:34px!important;background:var(--fill)!important;color:var(--ink)!important}
+#rp.sj .rp-ic svg{width:18px;height:18px}
+#rp.sj .rp-tm2{height:34px!important;padding:0 10px!important;font:600 13px/1 -apple-system,system-ui,sans-serif!important;font-variant-numeric:tabular-nums;background:var(--fill)!important;color:var(--ink)!important}
+#rp.sj .rp-tm2.on{background:var(--g)!important;color:#fff!important}
+
+/* 켜고 끄는 보기: 한 줄 세그먼트(잘림 없음) */
+#rp.sj .ch3{display:flex!important;gap:2px!important;margin:4px 0 8px!important;padding:2px;border-radius:10px;background:var(--fill);overflow:hidden}
+#rp.sj .ch3 button{flex:1 1 auto!important;min-width:0;height:32px;padding:0 4px!important;border-radius:8px!important;background:none!important;box-shadow:none!important;color:var(--ink)!important;font-size:13px!important;font-weight:500!important;white-space:nowrap;letter-spacing:-.02em}
+#rp.sj .ch3 button.on{background:var(--card)!important;color:var(--g)!important;font-weight:600!important;box-shadow:0 1px 3px rgba(0,0,0,.12)!important}
+html[data-theme="dark"] #rp.sj .ch3 button.on{background:#3a3a3c!important;color:#fff!important}
+#rp.sj .ln3{gap:14px!important;margin:0 4px 8px!important}
+#rp.sj .ln3 button{padding:4px 0!important;color:var(--g)!important;font-size:14px!important;font-weight:500!important}
+#rp.sj .rp-wait,#rp.sj .rp-note{font-size:13px;color:var(--ink2)}
+
+/* 문단 카드 */
+#rp.sj .rp-p.rd3{background:var(--card)!important;border:0!important;box-shadow:none!important;border-radius:14px!important;padding:14px 16px 12px!important;margin:0 0 12px!important}
+#rp.sj .rd3-h{gap:8px!important;margin-bottom:8px!important;align-items:baseline!important}
+#rp.sj .rp-lab{width:auto!important;height:auto!important;background:none!important;color:var(--ink3)!important;font-size:13px!important;font-weight:600!important;display:inline!important}
+#rp.sj .rp-hd{font-size:17px!important;font-weight:600!important;color:var(--ink)!important;line-height:1.3}
+
+/* 요약 메모: 연한 회색, 시스템 글꼴 */
+#rp.sj .rp-memo{background:var(--bg)!important;border:0!important;border-radius:10px!important;padding:8px 12px!important;margin:0 0 10px!important}
+#rp.sj .rp-memo .rp-ml{font:400 15px/1.5 -apple-system,"Apple SD Gothic Neo",system-ui,sans-serif!important;color:var(--ink)!important;padding-left:12px;position:relative}
+#rp.sj .rp-memo .rp-ml::before{content:"";position:absolute;left:0;top:.7em;width:4px;height:4px;border-radius:50%;background:var(--ink3)}
+#rp.sj .rp-memo.ko{margin-top:-4px!important}
+
+/* 본문 */
+#rp.sj .rd3 .ovt{font:400 18px/1.75 -apple-system,"SF Pro Text",system-ui,sans-serif!important;color:var(--ink)!important;letter-spacing:-.003em}
+#rp.sj .fl-s{padding:0!important;margin:0!important;border-radius:4px!important}
+#rp.sj .fl-s.cur{background:none!important}
+#rp.sj .fl-s.done{opacity:1!important}
+#rp.sj .fl-s.cur .fl-w.cw{box-shadow:none!important;background:var(--g-soft)!important;border-radius:4px}
+#rp.sj .fl-w{padding:0 1px!important;margin:0 -1px!important;border-radius:3px!important}
+
+/* 단어 뜻: 단어 밑에 작은 회색 글씨 하나만 */
+#rp.sj .ovw{display:inline-flex!important;flex-direction:column;align-items:center;vertical-align:top;line-height:1.35!important}
+#rp.sj .ovw.has{border-bottom:0!important}
+#rp.sj .ovw.has>.fl-w,#rp.sj .ovw.has>mark>.fl-w{text-decoration:underline;text-decoration-color:rgba(31,107,79,.35);text-decoration-thickness:1px;text-underline-offset:3px}
+#rp.sj .ovw small{font-size:11px!important;font-weight:500!important;color:var(--ink2)!important;line-height:1.2!important;margin-top:-1px}
+#rp.sj .ovp{background:none!important;border-radius:0!important;padding:0!important;box-shadow:inset 0 -2px 0 var(--pc,#c7c7cc)}
+#rp.sj .ovp.c0{--pc:#e0b400}#rp.sj .ovp.c1{--pc:#34c759}#rp.sj .ovp.c2{--pc:#5ac8fa}#rp.sj .ovp.c3{--pc:#ff6482}#rp.sj .ovp.c4{--pc:#af52de}
+#rp.sj .ovp sup{color:var(--ink2)!important;font-weight:600!important}
+html[data-theme="dark"] #rp.sj .ovp{color:inherit}
+
+/* 손가락 형광펜 */
+#rp.sj .ovt{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:pan-y}
+.shl{background:rgba(255,214,10,.45)!important;border-radius:0!important;box-shadow:4px 0 0 rgba(255,214,10,.45)}
+.shl.shl-end{box-shadow:none}
+.shl-pv{background:rgba(255,214,10,.45)!important;border-radius:0!important}
+.shl-er{background:transparent!important;box-shadow:none!important;opacity:.55}
+html[data-theme="dark"] .shl,html[data-theme="dark"] .shl-pv{background:rgba(255,214,10,.38)!important}
+html[data-theme="dark"] .shl{box-shadow:4px 0 0 rgba(255,214,10,.38)}
+
+/* 아래 재생 막대: 가볍게 */
+#rp.sj .fl-dock{left:0!important;right:0!important;bottom:0!important;border-radius:0!important;border:0!important;border-top:.5px solid var(--line)!important;padding:6px 16px calc(env(safe-area-inset-bottom,0px) + 4px)!important;background:rgba(249,249,249,.92)!important;-webkit-backdrop-filter:blur(20px) saturate(1.8);backdrop-filter:blur(20px) saturate(1.8);box-shadow:none!important}
+html[data-theme="dark"] #rp.sj .fl-dock{background:rgba(22,22,24,.92)!important}
+#rp.sj .sj-bar{gap:4px!important}
+#rp.sj .sj-mode,#rp.sj .sj-rate{background:none!important;color:var(--g)!important;font-size:15px!important;font-weight:500!important;padding:8px 4px!important;min-width:64px!important}
+#rp.sj .sj-rate{min-width:44px!important;text-align:right}
+#rp.sj .fl-play{width:46px!important;height:46px!important;background:var(--g)!important;color:#fff!important;box-shadow:none!important}
+#rp.sj .fl-sk{width:40px!important;height:40px!important;color:var(--ink)!important}
+#rp.sj .fl-sk svg{width:18px;height:18px}
+#rp.sj .sj-goal{font-size:11px!important;font-weight:500!important;color:var(--ink2)!important;margin-top:0!important}
+#rp.sj .rp-body{padding:0 16px calc(env(safe-area-inset-bottom,0px) + 96px)!important}
+
+/* 목록·빈 화면·자세히 */
+#rp.sj .rp-edit{background:var(--card)!important;border:0!important;box-shadow:none!important;border-radius:12px!important}
+#rp.sj .rp-edit summary{color:var(--ink2)!important;font-size:14px!important;font-weight:500!important}
+#rp.sj .rp-b.pri{background:var(--g)!important;color:#fff!important;box-shadow:none!important}
+#rp.sj .rp-key{background:var(--card)!important;border:0!important;box-shadow:none!important;border-radius:12px!important}
+@media (max-height:620px){#rp.sj .rp-t b{font-size:19px!important}#rp.sj .rd3 .ovt{font-size:17px!important}#rp.sj .rp-hd{font-size:16px!important}}
+html[data-theme] #rp.sj .rp-hd,html #rp.sj .rp-hd{color:var(--ink)!important}
