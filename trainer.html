@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>정독 트레이너</title>
+<title>Reading+</title>
 <style>
 :root{color-scheme:light;--hy:rgba(255,214,10,.55);--hg:rgba(52,199,89,.32);--hb:rgba(0,122,255,.24);--hp:rgba(255,45,85,.24);--bg:#f2f2f7;--card:#fff;--ink:#1d1d1f;--sub:#6e6e73;--ter:#aeaeb2;--line:#e5e5ea;--soft:#f2f2f7;--fill:#e9e9ee;--blue:#1f6b4f;--green:#34c759;--gdark:#248a3d;--red:#ff3b30;--orange:#ff9500;--odark:#c93400;--purple:#af52de;--teal:#30b0c7;--sel:#ffe58f;--ok:#e3f7e8;--no:#ffe9e7;--bar:rgba(249,249,251,.86);--shadow:0 1px 2px rgba(0,0,0,.04),0 6px 24px rgba(0,0,0,.06)}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--hy:rgba(255,214,10,.42);--hg:rgba(48,209,88,.34);--hb:rgba(10,132,255,.34);--hp:rgba(255,55,95,.32);--bg:#000;--card:#1c1c1e;--ink:#f5f5f7;--sub:#98989f;--ter:#636366;--line:#38383a;--soft:#2c2c2e;--fill:#3a3a3c;--blue:#4cc38a;--green:#30d158;--gdark:#30d158;--red:#ff453a;--orange:#ff9f0a;--odark:#ff9f0a;--purple:#bf5af2;--teal:#40c8e0;--sel:#6b5500;--ok:#10351c;--no:#4a1915;--bar:rgba(22,22,24,.86);--shadow:none}}
@@ -959,6 +959,12 @@ function fitBoxes() {
 }
 addEventListener("resize", () => fitBoxes());
 
+/* 예전 Reading+에 넣어 둔 지문이 있으면 여기서 이어서 열어요 (홈에서는 '리딩 · 라이팅' 하나로 합쳤어요) */
+function rpOldRow() {
+  let n = 0; try { const d = JSON.parse(localStorage.getItem("jw.rp2") || "{}"); n = (d.docs || []).length; } catch (e) {}
+  if (!n) return "";
+  return `<div class="sec">Reading+ 지문</div><div class="list"><a class="item" href="./#reading" style="color:inherit;text-decoration:none"><span class="badge">R+</span><span class="tx"><b>Reading+에서 넣은 지문 ${n}개</b><span class="small">사진 분석 · 낭독 · 쉐도잉</span></span><span class="chev">${I.chev}</span></a></div>`;
+}
 function renderLib() {
   const list = ids().map(id => {
     const p = passageOf(id), g = prog(id), n = Object.keys(g.rounds).length;
@@ -2400,7 +2406,7 @@ function usedVocab(text) {
 }
 
 function homeHead(mode) {
-  return `<div class="large"><div><a class="tback" href="./#home" aria-label="단어장으로 돌아가기"><svg width="10" height="17" viewBox="0 0 10 17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 1.5 1.5 8.5l7 7"/></svg>단어장</a><h1>${mode === "read" ? "리딩" : "라이팅"}</h1><p>${mode === "read" ? "한 지문을 스무 번, 깊게 읽기" : "쓰고, 첨삭받고, 다시 쓰기"}</p></div><button class="icobtn fill" id="settings" aria-label="설정">${I.gear}</button></div>
+  return `<div class="large"><div><a class="tback" href="./#home" aria-label="단어장으로 돌아가기"><svg width="10" height="17" viewBox="0 0 10 17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 1.5 1.5 8.5l7 7"/></svg>단어장</a><h1>Reading+</h1><p>${mode === "read" ? "한 지문을 스무 번, 깊게 읽기" : "쓰고, 첨삭받고, 다시 쓰기"}</p></div><button class="icobtn fill" id="settings" aria-label="설정">${I.gear}</button></div>
   <div class="seg homeseg">${[["read", "리딩"], ["write", "라이팅"]].map(([k, n]) => `<button data-home="${k}" class="${store.home === k ? "on" : ""}">${n}</button>`).join("")}</div>`;
 }
 function renderWLib() {
@@ -3044,12 +3050,31 @@ document.addEventListener("change", async e => {
 });
 document.addEventListener("keydown", e => { if (e.key === "Escape" && !(imp && imp.busy)) closeSheet(); });
 try { speechSynthesis.getVoices(); } catch (e) {}
+/* 예전 Reading+에 넣은 지문을 이곳으로 한 번 옮겨요 (홈 단추를 'Reading+' 하나로 합쳤어요). 예전 기록은 지우지 않아요. */
+(function rpMerge() {
+  try {
+    const d = JSON.parse(localStorage.getItem("jw.rp2") || "{}"), done = JSON.parse(localStorage.getItem("jw.rp2.merged") || "[]");
+    let n = 0;
+    (d.docs || []).forEach(doc => {
+      if (!doc || !doc.id || done.includes(doc.id) || !Array.isArray(doc.paras) || !doc.paras.length) return;
+      const id = "rp-" + doc.id;
+      if (!store.items[id]) {
+        const qs = []; (doc.qs || []).forEach(q => String(typeof q === "string" ? q : (q && (q.t || q.text || q.q)) || "").split(/\n/).map(x => x.trim()).filter(Boolean).forEach(x => qs.push({ id: qs.length + 1, type: /^\[?(TFNG|T\/F\/NG)/i.test(x) ? "TFNG" : /^\[?(YNNG|Y\/N\/NG)/i.test(x) ? "YNNG" : "OTHER", text: x.replace(/^\d+[.)]\s*/, "") })));
+        store.items[id] = { passage: { title: String(doc.title || "Reading+ 지문"), paragraphs: doc.paras.map((t, i) => ({ id: String.fromCharCode(65 + i), text: String(t) })), questions: qs, vocab: [] }, prog: {}, createdAt: Date.parse(doc.date) || Date.now(), updatedAt: Date.now() };
+        touch(id); n++;
+      }
+      done.push(doc.id);
+    });
+    localStorage.setItem("jw.rp2.merged", JSON.stringify(done));
+    if (n) setTimeout(() => toast(`Reading+ 지문 ${n}개를 옮겨 왔어요`), 600);
+  } catch (e) {}
+})();
 if (!passageOf(store.current)) { store.current = SAMPLE.id; store.screen = "lib"; }
 render();
 
 }
 </script>
-<script src="swipe-hl.js?v=2.6.0"></script>
-<script src="trainer-hl.js?v=2.6.0"></script>
+<script src="swipe-hl.js?v=2.8.0"></script>
+<script src="trainer-hl.js?v=2.8.0"></script>
 </body>
 </html>

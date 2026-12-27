@@ -8,11 +8,12 @@
 var CFG = window.JWM || {};
 var APP = CFG.app === 'onestory' ? 'onestory' : 'vocab'; /* 단어장 앱 · 원스토리 앱 */
 var STORY_URL = CFG.storyUrl || 'story.html';
+var VOCAB_URL = CFG.vocabUrl || 'index.html#home'; /* 원스토리 앱에서 단어장 앱으로 가는 주소 */
 var LOOK = CFG.look === 'classic' ? 'classic' : 'clean';  /* 처음 디자인(classic) · 새 디자인(clean) */
 if (LOOK === 'classic') document.documentElement.classList.add('classic');
 if (APP === 'onestory') document.documentElement.classList.add('story');         /* 단어장 앱에서 원스토리 앱으로 가는 주소 */
 var ASSET = CFG.assetBase || '';            /* 원스토리 페이지·PDF 위치 (배포 사이트에서는 빈 값) */
-var VERSION = '2.7.1';
+var VERSION = '2.8.0';
 function $(s, el) { return (el || document).querySelector(s); }
 function $$(s, el) { return Array.prototype.slice.call((el || document).querySelectorAll(s)); }
 function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -176,7 +177,9 @@ var Voice = (function () {
     if (c.trim()) out.push(c.trim());
     return out;
   }
-  function one(text, lang, rate, my) {
+  function one(text, lang, rate, my, again) {
+    /* 아이폰 사파리는 멈춤(cancel) 바로 뒤에 말하라고 하면 소리를 삼키고 아무 신호도 주지 않을 때가 있어요.
+       시작 신호가 없으면 한 번 정리하고 다시 말하게 해서, 카드를 넘기거나 누른 뒤에도 재생이 멈추지 않게 합니다. */
     return new Promise(function (res) {
       var u = new SpeechSynthesisUtterance(text), done = false, started = false, t1, t2;
       keep.add(u);
@@ -184,16 +187,21 @@ var Voice = (function () {
       u.rate = Math.max(0.5, Math.min(2, rate)); u.pitch = Math.max(0.5, Math.min(2, S.pitch || 1)); u.volume = 1;
       function end(r) { if (done) return; done = true; clearTimeout(t1); clearInterval(t2); keep.delete(u); res(r); }
       u.onstart = function () { started = true; };
-      u.onend = function () { end('ok'); };
-      u.onerror = function (e) { end(e && (e.error === 'interrupted' || e.error === 'canceled') ? 'cancel' : 'fail'); };
-      try { ss.speak(u); } catch (e) { end('fail'); return; }
-      t1 = setTimeout(function () { if (!started && !ss.speaking) end('fail'); }, 5000);
+      u.onend = function () { if (started || again) end('ok'); else end('retry'); };
+      u.onerror = function (e) { var er = e && e.error; if (er === 'interrupted' || er === 'canceled') end(my !== token ? 'cancel' : (started ? 'cancel' : 'retry')); else end(started || again ? 'fail' : 'retry'); };
+      try { ss.resume && ss.resume(); ss.speak(u); } catch (e) { end('fail'); return; }
+      t1 = setTimeout(function () { if (!started) end(again ? 'fail' : 'retry'); }, again ? 5000 : 2500);
       var limit = Date.now() + Math.max(7000, text.length * 180 / u.rate + 5000);
       t2 = setInterval(function () {
         if (my !== token) { end('cancel'); return; }
         if (Date.now() > limit) { end('ok'); return; }
         if (started && !ss.speaking && !ss.pending) end('ok');
       }, 250);
+    }).then(function (r) {
+      if (r !== 'retry') return r;
+      if (my !== token) return 'cancel';
+      try { ss.cancel(); } catch (e) {}
+      return wait(250).then(function () { if (my !== token) return 'cancel'; return one(text, lang, rate, my, true); });
     });
   }
   function stop() { token++; speaking = false; try { ss && ss.cancel(); } catch (e) {} }
@@ -208,7 +216,7 @@ var Voice = (function () {
     speaking = true;
     var rate = (opt.rate || S.rate) * (lang === 'ko' ? 1.05 : 0.95);
     var list2 = chunks(text);
-    return (busy && !opt.keep ? wait(80) : Promise.resolve()).then(function loop(i) {
+    return (busy && !opt.keep ? wait(220) : Promise.resolve()).then(function loop(i) {
       i = i || 0;
       if (my !== token) return 'cancel';
       if (i >= list2.length) { speaking = false; return 'ok'; }
@@ -389,7 +397,7 @@ VIEWS.home = function (v) {
   +   '<span class="nwbox"><b class="nw">' + esc(w.word) + '</b></span><span class="nm">' + esc(shortMean(w.meaning)) + '</span><span class="nex">' + esc(plain(w.example)) + '</span>'
   +   '<span class="bar"><i style="width:' + pct + '%"></i></span><span class="go">이어서 공부하기' + icon('chev') + '</span></button>'
   +  (Object.keys(S.homeRows).some(function (k) { return k !== 'story' && S.homeRows[k]; }) ? '<div class="glist">' : '<div class="glist" hidden>')
-  +   (S.homeRows.practice ? row('practice', 'pencil', '단어 연습', '') : '') + (S.homeRows.picture ? row('picture', 'photo', '그림 기억', '') : '') + (S.homeRows.mywords ? row('mywords', 'star', '내 단어장', cu + WEAK.size ? '외울 단어 ' + cu + ' · 틀린 ' + WEAK.size : '') : '') + (S.homeRows.reading ? row('reading', 'read', 'Reading+', '지문 분석 · 낭독') : '') + (S.homeRows.trainer ? row('trainer', 'focus', '정독 트레이너', '20회 정독 · 라이팅') : '')
+  +   (S.homeRows.practice ? row('practice', 'pencil', '단어 연습', '') : '') + (S.homeRows.picture ? row('picture', 'photo', '그림 기억', '') : '') + (S.homeRows.mywords ? row('mywords', 'star', '내 단어장', cu + WEAK.size ? '외울 단어 ' + cu + ' · 틀린 ' + WEAK.size : '') : '') + (S.homeRows.trainer ? row('trainer', 'read', 'Reading+', '읽기 · 분석 · 메모 · 라이팅') : '')
   +  '</div>'
   +  (S.homeRows.story ? '<a class="storylink" href="' + esc(STORY_URL) + '"' + (/^https?:/.test(STORY_URL) ? ' target="_blank" rel="noopener"' : '') + '>' + icon('books') + '<span>원스토리 앱 열기</span>' + icon('chev') + '</a>' : '')
   + '</div>';
@@ -977,9 +985,9 @@ VIEWS.bible = function (v) {
   function paint() {
     var vers = BV[st.l], curV = st.l === 'ko' ? st.ko : st.en;
     v.innerHTML = nav('', { noBack: true, center: '<button class="navtitle" data-pick>' + esc(title()) + icon('down') + '</button>', right: '<button class="nb" data-ext aria-label="새 창에서 열기">' + icon('ext') + '</button>' })
-      + '<div class="bhead"><div class="seg"><button data-l="ko"' + (st.l === 'ko' ? ' class="on"' : '') + '>한</button><button data-l="en"' + (st.l === 'en' ? ' class="on"' : '') + '>EN</button></div><div class="hchips">' + vers.map(function (x) { return '<button class="chip' + (x[0] === curV ? ' on' : '') + '" data-v="' + x[0] + '">' + x[1] + '</button>'; }).join('') + '</div></div>'
-      + '<div class="fw"><iframe class="frame" title="성경 본문" referrerpolicy="no-referrer" src="' + esc(url()) + '"></iframe>' + (st.l === 'ko' ? '<button class="btn sm fwbtn" data-crop>' + (crop ? '전체 화면 보기' : '본문만 보기') + '</button>' : '') + '</div>'
-      + '<div class="toolbar"><button class="icb" data-c="-1" aria-label="이전 장">' + icon('back') + '</button><button class="btn sm" data-listen>' + icon('speaker') + '듣기</button><button class="btn sm" data-more>3D하나성경 · 큐티</button><button class="icb" data-c="1" aria-label="다음 장">' + icon('chev') + '</button></div>';
+      + '<div class="bhead"><div class="seg"><button data-l="ko"' + (st.l === 'ko' ? ' class="on"' : '') + '>한</button><button data-l="en"' + (st.l === 'en' ? ' class="on"' : '') + '>EN</button></div><div class="hchips">' + vers.map(function (x) { return '<button class="chip' + (x[0] === curV ? ' on' : '') + '" data-v="' + x[0] + '">' + x[1] + '</button>'; }).join('') + '</div>' + (st.l === 'ko' ? '<button class="chip crop' + (crop ? ' on' : '') + '" data-crop aria-pressed="' + crop + '">본문만</button>' : '') + '</div>'
+      + '<div class="fw"><iframe class="frame" title="성경 본문" referrerpolicy="no-referrer" src="' + esc(url()) + '"></iframe>' + '</div>'
+      + '<div class="toolbar"><button class="icb" data-c="-1" aria-label="이전 장">' + icon('back') + '</button><button class="btn sm" data-listen>' + icon('speaker') + '듣기</button><button class="btn sm" data-more>함께 보기</button><button class="icb" data-c="1" aria-label="다음 장">' + icon('chev') + '</button></div>';
     v.appendChild(tabbar('bible'));
     fitFrame();
   }
@@ -1011,7 +1019,7 @@ VIEWS.bible = function (v) {
     if (b.dataset.l) { st.l = b.dataset.l; save(); paint(); }
     else if (b.dataset.v) { if (st.l === 'ko') st.ko = b.dataset.v; else st.en = b.dataset.v; save(); paint(); }
     else if (b.dataset.c) { var c = st.c + (+b.dataset.c); if (c < 1) { if (st.b > 0) { st.b--; c = BOOKS[st.b][3]; } else c = 1; } else if (c > BOOKS[st.b][3]) { if (st.b < 65) { st.b++; c = 1; } else c = BOOKS[st.b][3]; } st.c = c; save(); Voice.stop(); listening = false; paint(); }
-    else if (b.hasAttribute('data-crop')) { crop = !crop; store.set('jwm2.bibleCrop', crop); b.textContent = crop ? '전체 화면 보기' : '본문만 보기'; fitFrame(); }
+    else if (b.hasAttribute('data-crop')) { crop = !crop; store.set('jwm2.bibleCrop', crop); b.classList.toggle('on', crop); b.setAttribute('aria-pressed', String(crop)); fitFrame(); }
     else if (b.hasAttribute('data-ext')) openExt(url());
     else if (b.hasAttribute('data-listen')) listen(b);
     else if (b.hasAttribute('data-more')) sheet('함께 보기', '<div class="list">' + [['hntd', 'globe', '3D하나성경', '지도와 3D로 읽는 성경'], ['qt', 'sheet', '매일성경 오늘 본문', '성서유니온 · 본문과 해설'], ['life', 'video', '21세기 말씀의 삶', '유튜브']].map(function (x) { return '<button class="row" data-l2="' + x[0] + '"><span class="ic">' + icon(x[1]) + '</span><span class="tx"><b>' + x[2] + '</b><small>' + x[3] + '</small></span><span class="chev">' + icon('ext') + '</span></button>'; }).join('') + '</div>', function (el) { el.addEventListener('click', function (e2) { var r = e2.target.closest('[data-l2]'); if (r) { closeSheet(); openExt(LINKS[r.dataset.l2]); } }); });
@@ -1121,7 +1129,7 @@ VIEWS.books = function (v) {
   var L = store.get('jw.os.last', null) || { b: 1, en: 0, c: 0, n: 34, h: '들어가며: 아빠의 성경', t: '떠나는 길', fresh: 1 };
   var osPct = Math.round(((L.c || 0) + 1) / (L.n || 1) * 100);
   var vs = VERSES[dayIndex() % VERSES.length];
-  v.innerHTML = '<div class="osh" style="padding-top:calc(var(--safe-t) + 10px)"><div class="pad"><div class="lthead"><h1 class="ltitle">원스토리</h1>' + (APP === 'onestory' ? '<button class="nb" data-set aria-label="설정">' + icon('gear') + '</button>' : '') + '</div>'
+  v.innerHTML = '<div class="osh" style="padding-top:calc(var(--safe-t) + 10px)"><div class="pad"><div class="lthead"><h1 class="ltitle">원스토리</h1>' + (APP === 'onestory' ? '<span class="lthr"><a class="tolink" href="' + esc(VOCAB_URL) + '" aria-label="단어장 앱 열기">' + icon('cards') + '<span>단어장</span></a><button class="nb" data-set aria-label="설정">' + icon('gear') + '</button></span>' : '') + '</div>'
     + '<a class="cta" href="' + esc(osLink(L.b, L.en)) + '"><img class="cover" src="' + (L.en ? 'onestory_en' : 'onestory') + L.b + '.jpg" alt="" onerror="this.style.visibility=\'hidden\'"><span class="tx"><b>' + (L.fresh ? '원스토리 시작하기' : '이어 읽기') + '</b><small>' + (L.en ? 'Book ' + L.b : '제' + L.b + '권') + ' · ' + esc(L.h) + '</small></span><span class="ring2" style="--p:' + osPct + '"></span></a>'
     + '<div class="shelfhead"><h3 class="sect">하영이의 한 이야기</h3><div class="seg sm"><button data-sl="ko"' + (L.en ? '' : ' class="on"') + '>한국어</button><button data-sl="en"' + (L.en ? ' class="on"' : '') + '>English</button></div></div>'
     + '<div id="shelfBox">' + shelf(!!L.en) + '</div>'
@@ -1190,7 +1198,7 @@ VIEWS.settings = function (v) {
     var topH = APP === 'onestory' ? '' : ''
       + '<div class="field"><b>맨 위에 보일 단추</b>' + grid('top', [['home', '홈'], ['bible', '성경'], ['theme', '밤낮 전환'], ['speed', '재생 속도'], ['font', '글씨 크기'], ['share', '앱 주소 공유']]) + '<p class="help">설정 단추는 항상 보여요.</p></div>';
     var homeH = APP === 'onestory' ? '' : ''
-      + '<div class="field"><b>홈에 보일 줄</b>' + grid('homeRows', [['practice', '단어 연습'], ['picture', '그림 기억'], ['mywords', '내 단어장'], ['reading', 'Reading+'], ['trainer', '정독 트레이너'], ['story', '원스토리 앱 링크']]) + '</div>';
+      + '<div class="field"><b>홈에 보일 줄</b>' + grid('homeRows', [['practice', '단어 연습'], ['picture', '그림 기억'], ['mywords', '내 단어장'], ['trainer', 'Reading+'], ['story', '원스토리 앱 링크']]) + '</div>';
     var dataH = ''
       + (APP === 'onestory' ? '' : '<div class="field"><b>학습 기록</b><div class="list"><button class="row" data-wipe="marks"><span class="tx"><b style="color:var(--bad)">내 단어장 비우기</b><small>외울 · 외운 · 틀린 단어 표시를 모두 지워요</small></span></button></div><p class="help">학습 기록은 이 기기의 브라우저에만 저장돼요. 다른 기기와는 이어지지 않아요.</p></div>');
     var footH = ''
@@ -1255,6 +1263,7 @@ function boot() {
     if (S.pos.day > maxDay() || S.pos.day < 1) S.pos = { day: 1, i: 0 };
     var n = (location.hash || '#home').slice(1);
     if (n === 'os') n = 'books'; /* 원스토리 페이지의 ‘‹ 앱’ 버튼이 #os로 돌아옵니다 */
+    if (n === 'reading') { n = 'home'; setTimeout(function () { openReading(); }, 700); }
     if (!VIEWS[n] || ['quiz', 'build', 'para'].indexOf(n) >= 0) n = 'home';
     if (n !== 'home') { history.replaceState({ d: 0 }, '', '#home'); go(n, n === 'words' ? { day: S.pos.day, i: S.pos.i } : {}, { anim: false }); }
     else go('home', {}, { replace: true, anim: false });
