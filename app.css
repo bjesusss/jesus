@@ -615,3 +615,4 @@ html.hastb .setsub .list .row{min-height:44px;padding-top:4px;padding-bottom:4px
 .contbtn svg{width:18px;height:18px}
 .contbtn.on{background:var(--accent);color:var(--accent-ink)}
 .wtools .icb[data-loop][aria-pressed=true]{background:var(--accent-soft);color:var(--accent)}
+.fw .frame{min-width:100%;max-width:100%}

@@ -13,7 +13,7 @@ var LOOK = CFG.look === 'classic' ? 'classic' : 'clean';  /* 처음 디자인(cl
 if (LOOK === 'classic') document.documentElement.classList.add('classic');
 if (APP === 'onestory') document.documentElement.classList.add('story');         /* 단어장 앱에서 원스토리 앱으로 가는 주소 */
 var ASSET = CFG.assetBase || '';            /* 원스토리 페이지·PDF 위치 (배포 사이트에서는 빈 값) */
-var VERSION = '2.15.0';
+var VERSION = '2.15.1';
 function $(s, el) { return (el || document).querySelector(s); }
 function $$(s, el) { return Array.prototype.slice.call((el || document).querySelectorAll(s)); }
 function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -1003,7 +1003,7 @@ VIEWS.bible = function (v) {
   function save() { store.set('jwm2.bible', st); }
   function url() {
     var b = BOOKS[st.b];
-    if (st.l === 'ko') return 'https://www.bskorea.or.kr/bible/korbibReadpage.php?version=' + st.ko + '&book=' + b[2].toLowerCase() + '&chap=' + st.c + '&sec=1';
+    if (st.l === 'ko') return 'https://bible.bskorea.or.kr/bible/' + (st.ko === 'SAENEW' ? 'RNKSV' : 'NKRV') + '/' + b[2] + '.' + st.c; /* 대한성서공회 성경플랫폼: 휴대폰 화면 폭에 맞춰 줍니다 */
     return 'https://www.biblegateway.com/passage/?search=' + encodeURIComponent(b[0] + ' ' + st.c) + '&version=' + st.en + '&interface=print';
   }
   function title() { var b = BOOKS[st.b]; return st.l === 'ko' ? b[1] + ' ' + st.c + '장' : b[0] + ' ' + st.c; }
@@ -1020,8 +1020,8 @@ VIEWS.bible = function (v) {
   function fitFrame() { /* 대한성서공회 화면에서 머리 부분을 잘라 본문만 보이게 합니다 */
     var w = $('.fw', v), fr = $('.frame', v); if (!w || !fr) return;
     var W = w.clientWidth, H = w.clientHeight; if (!W || !H) return;
-    if (st.l === 'ko' && crop) { var sc = W / 308, off = 470; fr.style.width = '640px'; fr.style.height = Math.round(H / sc + off) + 'px'; fr.style.transform = 'scale(' + sc.toFixed(4) + ') translateY(-' + off + 'px)'; }
-    else { fr.style.width = '100%'; fr.style.height = '100%'; fr.style.transform = 'none'; }
+    var off = st.l === 'ko' && crop ? 100 : 0; /* 머리 부분(로고 · 가입 안내)만 잘라 냅니다. 폭은 화면 그대로 */
+    fr.style.width = '100%'; fr.style.height = (H + off) + 'px'; fr.style.transform = off ? 'translateY(-' + off + 'px)' : 'none';
   }
   window.addEventListener('resize', fitFrame);
   var listening = false;
