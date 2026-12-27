@@ -625,3 +625,17 @@ html.hastb .home{padding-top:12px}
 .contbtn svg{width:18px;height:18px}
 .contbtn.on{background:var(--accent);color:var(--accent-ink)}
 .wtools .icb[data-loop][aria-pressed=true]{background:var(--accent-soft);color:var(--accent)}
+/* v2.12 글씨 크게 · 진하게 */
+:root{--t-body:calc(18px * var(--scale));--t-head:calc(18px * var(--scale));--t-sub:calc(16px * var(--scale));--t-cap:calc(15px * var(--scale));--ink-2:#3a3a3e;--ink-3:#6e6e73}
+:root[data-theme=dark]{--ink-2:#d1d1d6;--ink-3:#aeaeb2}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--ink-2:#d1d1d6;--ink-3:#aeaeb2}}
+.rail li button{font-size:calc(15px * var(--scale))}
+.rail li button i{font-size:13px}
+.pline small,.prow small{font-size:calc(15px*var(--pz))}
+.ccovers small{font-size:13px}
+.shelf.grid b{font-size:15px}
+.tbar button.tx{font-size:16px}
+.setsub .field:has(.tgrid)>b,.setsub .field:has(.seg)>b{font-size:15px}
+.wcard .count{font-size:14px}
+@media (max-height:620px){.qwrap{padding-bottom:6px}}
+@media (max-height:620px){[data-view=plan] .card{margin-top:8px!important;margin-bottom:8px!important}}

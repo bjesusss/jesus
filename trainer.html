@@ -397,6 +397,22 @@ td:nth-child(3),th:nth-child(3){white-space:nowrap}
 @media (max-height:700px){.mtext{max-height:17vh}textarea[data-memo]{min-height:0;height:72px}}
 @media (max-height:620px){.mtext{max-height:11vh}textarea[data-memo]{height:60px}}
 .tback{display:inline-flex;align-items:center;gap:5px;min-height:32px;color:var(--blue);font-size:16px;text-decoration:none;margin:-4px 0 2px -2px}
+
+/* v2.12 글씨 크게 · 진하게 */
+:root{--sub:#3a3a3e;--ter:#6e6e73}
+:root[data-theme=dark]{--sub:#d1d1d6;--ter:#aeaeb2}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--sub:#d1d1d6;--ter:#aeaeb2}}
+body{font-size:18px}
+.small,.sec,.focus .k,.legend,.sig,.arrow,th,.pg,.tbl th,.stepn{font-size:15px}
+.tabbar button{font-size:12px}
+.seg button,.say,.hlrow .nt,.vi .pair,.note,.steps,table,.crit p,.fix .y,.ordn{font-size:16px}
+.tag,.hlrow .m{font-size:14px}
+.L{font-size:15px;width:26px;height:26px}
+.rtop .f{font-size:16px}
+.rtop .n{font-size:18px}
+.rbtn{font-size:13px}
+.nav .ttl{font-size:17px}
+.tipline{font-size:16px}
 </style>
 <style id="swipehl">
 [data-hscope]{touch-action:pan-y}
@@ -890,7 +906,7 @@ function render() {
   scrollRight = false;
 }
 let scrollRight = false, lastView = "", lastFit = "";
-const FS = [15, 17, 18, 20, 22];
+const FS = [16, 18, 19, 21, 23];
 function applyFs() { const i = store.fs == null ? 2 : store.fs; document.documentElement.style.setProperty("--rfs", FS[i] + "px"); }
 function fsSheet() {
   const i = store.fs == null ? 2 : store.fs;
@@ -3309,7 +3325,7 @@ render();
 
 }
 </script>
-<script src="swipe-hl.js?v=2.11.1"></script>
-<script src="trainer-hl.js?v=2.11.1"></script>
+<script src="swipe-hl.js?v=2.12.0"></script>
+<script src="trainer-hl.js?v=2.12.0"></script>
 </body>
 </html>
