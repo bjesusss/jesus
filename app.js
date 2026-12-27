@@ -12,7 +12,7 @@ var LOOK = CFG.look === 'classic' ? 'classic' : 'clean';  /* 처음 디자인(cl
 if (LOOK === 'classic') document.documentElement.classList.add('classic');
 if (APP === 'onestory') document.documentElement.classList.add('story');         /* 단어장 앱에서 원스토리 앱으로 가는 주소 */
 var ASSET = CFG.assetBase || '';            /* 원스토리 페이지·PDF 위치 (배포 사이트에서는 빈 값) */
-var VERSION = '2.15.0';
+var VERSION = '2.16.0';
 function $(s, el) { return (el || document).querySelector(s); }
 function $$(s, el) { return Array.prototype.slice.call((el || document).querySelectorAll(s)); }
 function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -176,7 +176,9 @@ var Voice = (function () {
     if (c.trim()) out.push(c.trim());
     return out;
   }
-  function one(text, lang, rate, my) {
+  function one(text, lang, rate, my, again) {
+    /* 아이폰 사파리는 멈춤(cancel) 바로 뒤에 말하라고 하면 소리를 삼키고 아무 신호도 주지 않을 때가 있어요.
+       시작 신호가 없으면 한 번 정리하고 다시 말하게 해서, 카드를 넘기거나 누른 뒤에도 재생이 멈추지 않게 합니다. */
     return new Promise(function (res) {
       var u = new SpeechSynthesisUtterance(text), done = false, started = false, t1, t2;
       keep.add(u);
@@ -184,16 +186,21 @@ var Voice = (function () {
       u.rate = Math.max(0.5, Math.min(2, rate)); u.pitch = Math.max(0.5, Math.min(2, S.pitch || 1)); u.volume = 1;
       function end(r) { if (done) return; done = true; clearTimeout(t1); clearInterval(t2); keep.delete(u); res(r); }
       u.onstart = function () { started = true; };
-      u.onend = function () { end('ok'); };
-      u.onerror = function (e) { end(e && (e.error === 'interrupted' || e.error === 'canceled') ? 'cancel' : 'fail'); };
-      try { ss.speak(u); } catch (e) { end('fail'); return; }
-      t1 = setTimeout(function () { if (!started && !ss.speaking) end('fail'); }, 5000);
+      u.onend = function () { if (started || again) end('ok'); else end('retry'); };
+      u.onerror = function (e) { var er = e && e.error; if (er === 'interrupted' || er === 'canceled') end(my !== token ? 'cancel' : (started ? 'cancel' : 'retry')); else end(started || again ? 'fail' : 'retry'); };
+      try { ss.resume && ss.resume(); ss.speak(u); } catch (e) { end('fail'); return; }
+      t1 = setTimeout(function () { if (!started) end(again ? 'fail' : 'retry'); }, again ? 5000 : 2500);
       var limit = Date.now() + Math.max(7000, text.length * 180 / u.rate + 5000);
       t2 = setInterval(function () {
         if (my !== token) { end('cancel'); return; }
         if (Date.now() > limit) { end('ok'); return; }
         if (started && !ss.speaking && !ss.pending) end('ok');
       }, 250);
+    }).then(function (r) {
+      if (r !== 'retry') return r;
+      if (my !== token) return 'cancel';
+      try { ss.cancel(); } catch (e) {}
+      return wait(250).then(function () { if (my !== token) return 'cancel'; return one(text, lang, rate, my, true); });
     });
   }
   function stop() { token++; speaking = false; try { ss && ss.cancel(); } catch (e) {} }
@@ -208,7 +215,7 @@ var Voice = (function () {
     speaking = true;
     var rate = (opt.rate || S.rate) * (lang === 'ko' ? 1.05 : 0.95);
     var list2 = chunks(text);
-    return (busy && !opt.keep ? wait(80) : Promise.resolve()).then(function loop(i) {
+    return (busy && !opt.keep ? wait(220) : Promise.resolve()).then(function loop(i) {
       i = i || 0;
       if (my !== token) return 'cancel';
       if (i >= list2.length) { speaking = false; return 'ok'; }
