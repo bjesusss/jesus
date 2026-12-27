@@ -12,7 +12,7 @@ var LOOK = CFG.look === 'classic' ? 'classic' : 'clean';  /* 처음 디자인(cl
 if (LOOK === 'classic') document.documentElement.classList.add('classic');
 if (APP === 'onestory') document.documentElement.classList.add('story');         /* 단어장 앱에서 원스토리 앱으로 가는 주소 */
 var ASSET = CFG.assetBase || '';            /* 원스토리 페이지·PDF 위치 (배포 사이트에서는 빈 값) */
-var VERSION = '2.4.0';
+var VERSION = '2.5.0';
 function $(s, el) { return (el || document).querySelector(s); }
 function $$(s, el) { return Array.prototype.slice.call((el || document).querySelectorAll(s)); }
 function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -30,6 +30,10 @@ var store = {
 
 /* ================= 설정 ================= */
 var DEF = {
+  top: { home: true, bible: true, theme: true, speed: true, font: true, share: true },
+  pic: { pw: true, pm: true, pc: false, pck: false, pe: false, pek: false, sw: true, sc: true, sd: false, scol: false, scolk: false },
+  homeRows: { practice: true, picture: true, mywords: true, reading: true, trainer: true, story: true },
+  pitch: 1,
   theme: 'auto', scale: 100, rate: 1, gap: 0.4, autoSpeak: true, rail: true,
   voice: { en: '', ko: '' },
   front: { word: true, collocations: true },
@@ -51,7 +55,7 @@ var S = (function () {
     if (nav && nav.on && nav.order) { var map = { bible: 'bible', td: 'plan', os: 'books', life: 'life', readp: 'reading', words: 'words', practice: 'practice', photo: 'picture', goods: 'goods' }; var t = nav.order.filter(function (k) { return nav.on.indexOf(k) >= 0 && map[k]; }).map(function (k) { return map[k]; }); if (t.length) s.tabs = t.slice(0, 4); }
   }
   for (var k in DEF) if (!(k in s)) s[k] = JSON.parse(JSON.stringify(DEF[k]));
-  ['voice', 'front', 'back', 'pos'].forEach(function (k) { for (var j in DEF[k]) if (!(j in s[k])) s[k][j] = DEF[k][j]; });
+  ['voice', 'front', 'back', 'pos', 'top', 'pic', 'homeRows'].forEach(function (k) { for (var j in DEF[k]) if (!(j in s[k])) s[k][j] = DEF[k][j]; });
   return s;
 })();
 function saveS() { store.set('jwm2.settings', S); }
@@ -91,6 +95,9 @@ var P = {
   shirt: '<path d="M8 4l-4 3 2 4 2-1v10h8V10l2 1 2-4-4-3c-.5 1.5-2 2.5-4 2.5S8.5 5.5 8 4z"/>',
   sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6l1.4 1.4M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4L6 18M18 6l1.4-1.4"/>',
   focus: '<path d="M6 3.5h8l4 4v6"/><path d="M18 20.5H6v-17"/><path d="M9 9h5M9 12.5h3"/><circle cx="15.5" cy="16.5" r="2.5"/><path d="M17.4 18.4 20 21"/>',
+  sliders: '<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>',
+  moon: '<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>',
+  share: '<path d="M12 3.5v11M8 7.5l4-4 4 4"/><path d="M7 11H5.5v9.5h13V11H17"/>',
   speaker: '<path d="M4 9.5v5h3.5l4.5 4V5.5l-4.5 4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/>',
   list: '<path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/>',
   loop: '<path d="M17 2l3 3-3 3"/><path d="M4 11V9a4 4 0 0 1 4-4h12"/><path d="M7 22l-3-3 3-3"/><path d="M20 13v2a4 4 0 0 1-4 4H4"/>',
@@ -174,7 +181,7 @@ var Voice = (function () {
       var u = new SpeechSynthesisUtterance(text), done = false, started = false, t1, t2;
       keep.add(u);
       var v = pick(lang); if (v) { u.voice = v; u.lang = v.lang; } else u.lang = lang === 'ko' ? 'ko-KR' : 'en-US';
-      u.rate = Math.max(0.5, Math.min(2, rate)); u.pitch = 1; u.volume = 1;
+      u.rate = Math.max(0.5, Math.min(2, rate)); u.pitch = Math.max(0.5, Math.min(2, S.pitch || 1)); u.volume = 1;
       function end(r) { if (done) return; done = true; clearTimeout(t1); clearInterval(t2); keep.delete(u); res(r); }
       u.onstart = function () { started = true; };
       u.onend = function () { end('ok'); };
@@ -260,6 +267,33 @@ function loadData() {
 /* ================= 화면 이동 ================= */
 var app, VIEWS = {}, cur = { name: '', params: {} }, depth = 0, cleanup = null;
 var TOP = APP === 'onestory' ? { home: 1, bible: 1, plan: 1 } : { home: 1 };
+/* ================= 상단 메뉴 (예전 앱의 맨 위 도구 줄) =================
+   홈 · 성경 · 밤낮 · 속도 · 글씨 크기 · 공유 · 설정. 설정 › 상단 메뉴에서 켜고 끌 수 있어요(설정은 항상 보임). */
+function tbRate() { var r = S.rate; return (Math.round(r * 100) % 10 ? r.toFixed(2) : r.toFixed(1)) + 'x'; }
+function themeNow() { return document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light'; }
+function topbar(active) {
+  var t = document.createElement('div'); t.className = 'tbar'; t.setAttribute('role', 'toolbar'); t.setAttribute('aria-label', '상단 메뉴');
+  var T = S.top, h = '';
+  if (T.home) h += '<button data-tb="home" aria-label="홈"' + (active === 'home' ? ' class="on"' : '') + '>' + icon('home') + '</button>';
+  if (T.bible) h += '<button data-tb="bible" aria-label="성경">' + icon('cross') + '</button>';
+  if (T.theme) h += '<button data-tb="theme" aria-label="밤낮 전환">' + icon(themeNow() === 'dark' ? 'moon' : 'sun') + '</button>';
+  if (T.speed) h += '<button data-tb="speed" class="tx" aria-label="재생 속도">' + tbRate() + '</button>';
+  if (T.font) h += '<button data-tb="font" class="tx ko" aria-label="글씨 크기">가</button>';
+  if (T.share) h += '<button data-tb="share" aria-label="앱 주소 공유">' + icon('share') + '</button>';
+  h += '<button data-tb="settings" aria-label="설정"' + (active === 'settings' ? ' class="on"' : '') + '>' + icon('gear') + '</button>';
+  t.innerHTML = h;
+  t.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-tb]'); if (!b) return; var k = b.dataset.tb;
+    if (k === 'home') { if (cur.name !== 'home') go('home', {}, { replace: true }); }
+    else if (k === 'bible') { Voice.stop(); location.href = STORY_URL + (STORY_URL.indexOf('#') < 0 ? '#bible' : ''); }
+    else if (k === 'theme') { S.theme = themeNow() === 'dark' ? 'light' : 'dark'; saveS(); applyLook(); b.innerHTML = icon(themeNow() === 'dark' ? 'moon' : 'sun'); toast(themeNow() === 'dark' ? '어두운 화면' : '밝은 화면'); }
+    else if (k === 'speed') { var R = [0.7, 0.85, 1, 1.2, 1.5], i = R.indexOf(S.rate); S.rate = R[(i + 1) % R.length]; saveS(); b.textContent = tbRate(); toast('말하기 속도 ' + S.rate + '배'); var sp = $('[data-speed]'); if (sp) sp.textContent = rateLabel(); }
+    else if (k === 'font') { var F = [90, 100, 110, 120], j = F.indexOf(S.scale); S.scale = F[(j + 1) % F.length]; saveS(); applyLook(); toast('글자 크기 ' + S.scale + '%'); go(cur.name, cur.params, { replace: true, anim: false }); }
+    else if (k === 'share') { var url = location.href.split('#')[0].split('?')[0]; if (navigator.share) navigator.share({ title: 'Jesus Way Maker', url: url }).catch(function () {}); else if (navigator.clipboard) navigator.clipboard.writeText(url).then(function () { toast('앱 주소를 복사했어요'); }, function () { toast(url); }); else toast(url); }
+    else if (k === 'settings') { if (cur.name !== 'settings') go('settings', {}); }
+  });
+  return t;
+}
 function go(name, params, opt) {
   opt = opt || {};
   Voice.stop();
@@ -267,7 +301,7 @@ function go(name, params, opt) {
   closeSheet();
   cur = { name: name, params: params || {} };
   var v = document.createElement('section'); v.className = 'view' + (opt.anim === false ? '' : ' enter'); v.dataset.view = name;
-  app.innerHTML = ''; app.appendChild(v);
+  app.innerHTML = ''; if (APP === 'vocab' && LOOK === 'clean') { document.documentElement.classList.add('hastb'); app.appendChild(topbar(name)); } app.appendChild(v);
   VIEWS[name](v, cur.params);
   if (TOP[name] && !v.querySelector('.tabbar')) v.appendChild(tabbar(name));
   if (!opt.fromHash) { if (opt.replace || name === 'home') { history.replaceState({ d: depth }, '', '#' + name); } else { depth++; history.pushState({ d: depth }, '', '#' + name); } }
@@ -349,14 +383,14 @@ VIEWS.home = function (v) {
   var pct = Math.round((pi + 1) / Math.max(1, list.length) * 100);
   var cu = 0; for (var id in MARK) if (MARK[id].v === 'u') cu++;
   v.innerHTML = '<div class="home">'
-  +  '<header class="lt"><small>' + (now.getMonth() + 1) + '월 ' + now.getDate() + '일 ' + WD[now.getDay()] + '요일</small><div><h1>단어장</h1><button class="nb" data-go="settings" aria-label="설정">' + icon('gear') + '</button></div></header>'
+  +  '<header class="lt"><small>' + (now.getMonth() + 1) + '월 ' + now.getDate() + '일 ' + WD[now.getDay()] + '요일</small><div><h1>단어장</h1></div></header>'
   +  '<button class="now" data-go="words" aria-label="Day ' + pd + ' 이어서 공부하기, 지금 단어 ' + esc(w.word) + '"><span class="top"><span class="fn">Day ' + pd + ' · ' + (pi + 1) + ' / ' + list.length + '</span><span class="sp" data-say="word" role="button" aria-label="단어 듣기">' + icon('speaker') + '</span></span>'
   +   '<span class="nwbox"><b class="nw">' + esc(w.word) + '</b></span><span class="nm">' + esc(shortMean(w.meaning)) + '</span><span class="nex">' + esc(plain(w.example)) + '</span>'
   +   '<span class="bar"><i style="width:' + pct + '%"></i></span><span class="go">이어서 공부하기' + icon('chev') + '</span></button>'
-  +  '<div class="glist">'
-  +   row('practice', 'pencil', '단어 연습', '') + row('picture', 'photo', '그림 기억', '') + row('mywords', 'star', '내 단어장', cu + WEAK.size ? '외울 단어 ' + cu + ' · 틀린 ' + WEAK.size : '') + row('reading', 'read', 'Reading+', '지문 분석 · 낭독') + row('trainer', 'focus', '정독 트레이너', '20회 정독 · 라이팅')
+  +  (Object.keys(S.homeRows).some(function (k) { return k !== 'story' && S.homeRows[k]; }) ? '<div class="glist">' : '<div class="glist" hidden>')
+  +   (S.homeRows.practice ? row('practice', 'pencil', '단어 연습', '') : '') + (S.homeRows.picture ? row('picture', 'photo', '그림 기억', '') : '') + (S.homeRows.mywords ? row('mywords', 'star', '내 단어장', cu + WEAK.size ? '외울 단어 ' + cu + ' · 틀린 ' + WEAK.size : '') : '') + (S.homeRows.reading ? row('reading', 'read', 'Reading+', '지문 분석 · 낭독') : '') + (S.homeRows.trainer ? row('trainer', 'focus', '정독 트레이너', '20회 정독 · 라이팅') : '')
   +  '</div>'
-  +  '<a class="storylink" href="' + esc(STORY_URL) + '"' + (/^https?:/.test(STORY_URL) ? ' target="_blank" rel="noopener"' : '') + '>' + icon('books') + '<span>원스토리 앱 열기</span>' + icon('chev') + '</a>'
+  +  (S.homeRows.story ? '<a class="storylink" href="' + esc(STORY_URL) + '"' + (/^https?:/.test(STORY_URL) ? ' target="_blank" rel="noopener"' : '') + '>' + icon('books') + '<span>원스토리 앱 열기</span>' + icon('chev') + '</a>' : '')
   + '</div>';
   function row(k, ic, t, sub) { return '<button class="row" data-go="' + k + '"><span class="ic">' + icon(ic) + '</span><span class="tx"><b>' + t + '</b>' + (sub ? '<small>' + sub + '</small>' : '') + '</span><span class="chev">' + icon('chev') + '</span></button>'; }
   requestAnimationFrame(function () { fit($('.nw', v), 34 * S.scale / 100, 18); });
@@ -439,7 +473,7 @@ VIEWS.words = function (v, p) {
   var PHONE = !!(window.matchMedia && matchMedia('(max-width:340px)').matches), railOpen = PHONE ? false : S.rail;
   remember('words', p);
   var titleBtn = custom ? '<h1>' + esc(p.title || '내 단어') + '</h1>' : '<button class="navtitle" data-day>Day ' + pad2(day) + icon('down') + '</button>';
-  v.innerHTML = nav('', { center: titleBtn, right: (PHONE ? '<button class="nb" data-rail aria-label="단어 목록">' + icon('list') + '</button>' : '') + '<button class="nb" data-opts aria-label="카드 설정">' + icon('gear') + '</button>' })
+  v.innerHTML = nav('', { center: titleBtn, right: (PHONE ? '<button class="nb" data-rail aria-label="단어 목록">' + icon('list') + '</button>' : '') + '<button class="nb" data-opts aria-label="카드 설정">' + icon('sliders') + '</button>' })
   + '<div class="prog"><i></i></div>'
   + '<div class="study"><div class="cardwrap"><article class="wcard" aria-live="polite"><span class="count"></span><button class="icb acc say" data-sayone aria-label="이 단어 듣기">' + icon('speaker') + '</button><div class="in"></div></article>'
   + '<div class="knowbar"><button class="btn bad" data-mark="u">' + icon('x') + '몰라요</button><button class="btn good" data-mark="k">' + icon('check') + '알아요</button></div></div>'
@@ -836,7 +870,22 @@ VIEWS.picture = function (v, p) {
     if (playing) { stopPlay(); return; }
     playing = true; $('[data-play]', v).innerHTML = icon('pause');
     var x = list[i], c = await hcCard(HC.map[x.id]).catch(function () { return null; });
-    var seq = [[x.word, 'en'], [shortMean(x.meaning), 'ko']].concat(c && c.s ? c.s.map(function (s) { return [s[0], 'en']; }) : []);
+    var Q = S.pic, seq = [];
+    if (Q.pw) seq.push([x.word, 'en']);
+    if (Q.pm) seq.push([shortMean(x.meaning), 'ko']);
+    (x.collocations || []).slice(0, 3).forEach(function (cl) { if (Q.pc) seq.push([collSpeak(cl), 'en']); if (Q.pck && secondPart(cl)) seq.push([secondPart(cl), 'ko']); });
+    if (Q.pe && x.example) seq.push([x.example, 'en']);
+    if (Q.pek && x.ko) seq.push([x.ko, 'ko']);
+    var SY = c && c.s ? c.s : [];
+    SY.forEach(function (sy) {
+      if (Q.sw) seq.push([sy[0], 'en']);
+      if (Q.sc && sy[2]) seq.push([sy[2], 'ko']);
+      if (Q.sd && sy[3]) seq.push([sy[3], 'ko']);
+      var ds = (x.synonyms || []).filter(function (z) { return String(z[1]).toLowerCase() === String(sy[0]).toLowerCase(); })[0];
+      if (ds && Q.scol && ds[3]) seq.push([ds[3], 'en']);
+      if (ds && Q.scolk && ds[4]) seq.push([ds[4], 'ko']);
+    });
+    if (!seq.length) seq.push([x.word, 'en']);
     for (var n = 0; n < seq.length && playing; n++) { var r = await Voice.say(seq[n][0], seq[n][1]); if (r !== 'ok') break; await wait(S.gap * 1000); }
     if (playing) stopPlay();
   }
@@ -1080,7 +1129,7 @@ VIEWS.settings = function (v) {
   function paint() {
     var allTabs = ['words', 'practice', 'picture', 'reading', 'mywords', 'bible', 'plan', 'books', 'life', 'goods'];
     var order = S.tabs.concat(allTabs.filter(function (k) { return S.tabs.indexOf(k) < 0; }));
-    var TT = { screen: '화면', sound: '소리', card: '단어 카드', data: '학습 기록' };
+    var TT = { screen: '화면', sound: '소리', card: '단어 카드', pic: '그림 기억', prac: '단어 연습', top: '상단 메뉴', homeset: '홈 화면', data: '학습 기록' };
     var screenH = ''
       + '<div class="field" style="margin-top:8px"><b>화면</b><div class="list">'
       + '<div class="row"><span class="tx"><b>화면 모드</b></span><div class="seg" style="width:190px">' + [['auto', '자동'], ['light', '밝게'], ['dark', '어둡게']].map(function (x) { return '<button data-theme="' + x[0] + '"' + (S.theme === x[0] ? ' class="on"' : '') + '>' + x[1] + '</button>'; }).join('') + '</div></div>'
@@ -1091,12 +1140,29 @@ VIEWS.settings = function (v) {
       + '<label class="row"><span class="tx"><b>영어 목소리</b></span><select id="vEn">' + vopts('en') + '</select></label>'
       + '<label class="row"><span class="tx"><b>한국어 목소리</b></span><select id="vKo">' + vopts('ko') + '</select></label>'
       + '<div class="row" style="display:block"><div style="display:flex;justify-content:space-between"><b style="font-weight:600">말하기 속도</b><span class="val" id="rtV">' + S.rate.toFixed(2) + 'x</span></div><input class="range" type="range" min="0.6" max="1.6" step="0.05" value="' + S.rate + '" id="rt" aria-label="말하기 속도"></div>'
+      + '<div class="row" style="display:block"><div style="display:flex;justify-content:space-between"><b style="font-weight:600">목소리 높낮이</b><span class="val" id="ptV">' + (S.pitch || 1).toFixed(2) + '</span></div><input class="range" type="range" min="0.8" max="1.3" step="0.05" value="' + (S.pitch || 1) + '" id="pt" aria-label="목소리 높낮이"></div>'
       + '<label class="row"><span class="tx"><b>항목 사이 쉬는 시간</b></span><select id="gp">' + [[0.2, '짧게'], [0.4, '보통'], [0.8, '길게']].map(function (x) { return '<option value="' + x[0] + '"' + (Math.abs(S.gap - x[0]) < 0.01 ? ' selected' : '') + '>' + x[1] + '</option>'; }).join('') + '</select></label>'
       + '<button class="row" data-sw="autoSpeak"><span class="tx"><b>단어 넘길 때 발음</b></span>' + sw(S.autoSpeak) + '</button>'
       + '<button class="row" data-test><span class="ic">' + icon('speaker') + '</span><span class="tx"><b>소리 시험</b><small>지금 고른 목소리로 들어 보기</small></span></button>'
       + '<button class="row" data-vhelp><span class="tx"><b>더 자연스러운 목소리 받기</b></span><span class="chev">' + icon('chev') + '</span></button></div></div>';
-    var cardH = ''
-      + (APP === 'onestory' ? '' : '<div class="field"><b>단어 카드</b><div class="list"><button class="row" data-cardopts><span class="tx"><b>카드에 보일 항목</b><small>앞면 · 뒷면 · 재생할 항목</small></span><span class="chev">' + icon('chev') + '</span></button><button class="row" data-sw="rail"><span class="tx"><b>오른쪽 단어 목록</b></span>' + sw(S.rail) + '</button></div></div>');
+    function grid(g, items) { return '<div class="tgrid">' + items.map(function (x) { var on = g === 'pr' ? !!PR[x[0]] : !!S[g][x[0]]; return '<button class="tg' + (on ? ' on' : '') + '" data-tg="' + g + '.' + x[0] + '" aria-pressed="' + on + '">' + icon('check') + '<span>' + x[1] + '</span></button>'; }).join('') + '</div>'; }
+    function segp(k, opts) { return '<div class="seg">' + opts.map(function (o) { return '<button data-pr="' + k + ':' + o[0] + '"' + (String(PR[k]) === String(o[0]) ? ' class="on"' : '') + '>' + o[1] + '</button>'; }).join('') + '</div>'; }
+    var cardH = APP === 'onestory' ? '' : ''
+      + '<div class="field"><b>앞면 · 보이고 읽어 줄 항목</b>' + grid('front', [['word', '표제어 영어'], ['collocations', '콜로케이션']]) + '</div>'
+      + '<div class="field"><b>뒷면 · 보이고 읽어 줄 항목</b>' + grid('back', [['meaning', '한국어 뜻'], ['synonyms', '동의어'], ['synColl', '동의어 콜로케이션'], ['example', '예문 영어'], ['paraphrase', '패러프레이징'], ['korean', '예문 한국어']]) + '</div>'
+      + '<div class="field"><b>단어 화면</b><div class="list"><button class="row" data-sw="rail"><span class="tx"><b>오른쪽 단어 목록</b></span>' + sw(S.rail) + '</button><button class="row" data-sw="autoSpeak"><span class="tx"><b>단어 넘길 때 자동 발음</b></span>' + sw(S.autoSpeak) + '</button></div></div>';
+    var picH = APP === 'onestory' ? '' : ''
+      + '<div class="field"><b>전체 재생 때 읽을 항목</b>' + grid('pic', [['pw', '표제어 영어'], ['pm', '표제어 한국어 뜻'], ['pc', '표제어 콜로케이션'], ['pck', '콜로케이션 한국어 뜻'], ['pe', '표제어 예문'], ['pek', '예문 한국어 뜻'], ['sw', '동의어 영어'], ['sc', '동의어 핵심 한 줄'], ['sd', '동의어 설명 문장'], ['scol', '동의어 콜로케이션'], ['scolk', '동의어 콜로케이션 뜻']]) + '</div>'
+      + '<div class="list" style="margin-top:12px"><button class="row" data-picmean><span class="tx"><b>뜻 보이기</b></span>' + sw(store.get('jwm2.picMean', true)) + '</button></div>';
+    var pracH = APP === 'onestory' ? '' : ''
+      + '<div class="field"><b>문항 수</b>' + segp('n', [[10, '10'], [20, '20'], [50, '50'], [100, '100'], [0, '전부']]) + '</div>'
+      + '<div class="field"><b>단어 테스트 문제</b>' + segp('type', [['mix', '섞어서'], ['word', '뜻'], ['syn', '동의어']]) + segp('dir', [['en2ko', '영어 → 한국어'], ['ko2en', '한국어 → 영어']]) + '</div>'
+      + '<div class="field"><b>제한 시간</b>' + segp('sec', [[0, '없음'], [5, '5초'], [8, '8초'], [15, '15초']]) + '</div>'
+      + '<div class="list" style="margin-top:12px"><button class="row" data-prsound><span class="tx"><b>문제 단어 읽어 주기</b></span>' + sw(PR.sound) + '</button></div>';
+    var topH = APP === 'onestory' ? '' : ''
+      + '<div class="field"><b>맨 위에 보일 단추</b>' + grid('top', [['home', '홈'], ['bible', '성경'], ['theme', '밤낮 전환'], ['speed', '재생 속도'], ['font', '글씨 크기'], ['share', '앱 주소 공유']]) + '<p class="help">설정 단추는 항상 보여요.</p></div>';
+    var homeH = APP === 'onestory' ? '' : ''
+      + '<div class="field"><b>홈에 보일 줄</b>' + grid('homeRows', [['practice', '단어 연습'], ['picture', '그림 기억'], ['mywords', '내 단어장'], ['reading', 'Reading+'], ['trainer', '정독 트레이너'], ['story', '원스토리 앱 링크']]) + '</div>';
     var dataH = ''
       + (APP === 'onestory' ? '' : '<div class="field"><b>학습 기록</b><div class="list"><button class="row" data-wipe="marks"><span class="tx"><b style="color:var(--bad)">내 단어장 비우기</b><small>외울 · 외운 · 틀린 단어 표시를 모두 지워요</small></span></button></div><p class="help">학습 기록은 이 기기의 브라우저에만 저장돼요. 다른 기기와는 이어지지 않아요.</p></div>');
     var footH = ''
@@ -1105,10 +1171,14 @@ VIEWS.settings = function (v) {
     var menu = '<div class="list setmenu">'
       + '<button class="row" data-sec="screen"><span class="ic">' + icon('sun') + '</span><span class="tx"><b>화면</b><small>' + ({ auto: '자동', light: '밝게', dark: '어둡게' }[S.theme] || '자동') + ' · 글자 ' + S.scale + '%</small></span><span class="chev">' + icon('chev') + '</span></button>'
       + '<button class="row" data-sec="sound"><span class="ic">' + icon('speaker') + '</span><span class="tx"><b>소리</b><small>' + esc(vname || '자동 목소리') + ' · ' + S.rate.toFixed(2) + 'x</small></span><span class="chev">' + icon('chev') + '</span></button>'
-      + (APP === 'onestory' ? '' : '<button class="row" data-sec="card"><span class="ic">' + icon('cards') + '</span><span class="tx"><b>단어 카드</b><small>보일 항목 · 옆 목록</small></span><span class="chev">' + icon('chev') + '</span></button>'
+      + (APP === 'onestory' ? '' : '<button class="row" data-sec="card"><span class="ic">' + icon('cards') + '</span><span class="tx"><b>단어 카드</b><small>앞면 · 뒷면 · 옆 목록</small></span><span class="chev">' + icon('chev') + '</span></button>'
+      + '<button class="row" data-sec="pic"><span class="ic">' + icon('photo') + '</span><span class="tx"><b>그림 기억</b><small>재생 항목 · 뜻</small></span><span class="chev">' + icon('chev') + '</span></button>'
+      + '<button class="row" data-sec="prac"><span class="ic">' + icon('pencil') + '</span><span class="tx"><b>단어 연습</b><small>' + (PR.n ? PR.n + '문항' : '전부') + ' · ' + (PR.sec ? PR.sec + '초' : '시간 제한 없음') + '</small></span><span class="chev">' + icon('chev') + '</span></button>'
+      + '<button class="row" data-sec="top"><span class="ic">' + icon('list') + '</span><span class="tx"><b>상단 메뉴</b><small>맨 위 단추 고르기</small></span><span class="chev">' + icon('chev') + '</span></button>'
+      + '<button class="row" data-sec="homeset"><span class="ic">' + icon('home') + '</span><span class="tx"><b>홈 화면</b><small>홈에 보일 줄</small></span><span class="chev">' + icon('chev') + '</span></button>'
       + '<button class="row" data-sec="data"><span class="ic">' + icon('star') + '</span><span class="tx"><b>학습 기록</b><small>내 단어장 비우기</small></span><span class="chev">' + icon('chev') + '</span></button>')
       + '</div>';
-    var body = !sec ? menu + footH : sec === 'screen' ? screenH : sec === 'sound' ? soundH : sec === 'card' ? cardH : dataH;
+    var body = !sec ? menu + footH : sec === 'screen' ? screenH : sec === 'sound' ? soundH : sec === 'card' ? cardH : sec === 'pic' ? picH : sec === 'prac' ? pracH : sec === 'top' ? topH : sec === 'homeset' ? homeH : dataH;
     v.innerHTML = nav('', { center: '<h1>' + (sec ? TT[sec] : '설정') + '</h1>' }) + '<div class="scroll"><div class="pad' + (sec ? ' setsub' : '') + '">' + body + '</div></div>';
     bindBack(v);
     if (sec) $('[data-back]', v).onclick = function () { sec = null; paint(); };
@@ -1117,6 +1187,10 @@ VIEWS.settings = function (v) {
   v.addEventListener('click', function (e) {
     var b = e.target.closest('button'); if (!b) return;
     if (b.dataset.sec) { sec = b.dataset.sec; paint(); return; }
+    if (b.dataset.tg) { var tg = b.dataset.tg.split('.'), obj = tg[0] === 'pr' ? PR : S[tg[0]]; obj[tg[1]] = !obj[tg[1]]; if (tg[0] === 'pr') savePR(); else saveS(); if (tg[0] === 'top') { var ob = $('.tbar'); if (ob) ob.replaceWith(topbar('settings')); } b.classList.toggle('on', !!obj[tg[1]]); b.setAttribute('aria-pressed', String(!!obj[tg[1]])); return; }
+    if (b.dataset.pr) { var pv = b.dataset.pr.split(':'); PR[pv[0]] = /^\d+$/.test(pv[1]) ? +pv[1] : pv[1]; savePR(); paint(); return; }
+    if (b.hasAttribute('data-prsound')) { PR.sound = !PR.sound; savePR(); paint(); return; }
+    if (b.hasAttribute('data-picmean')) { store.set('jwm2.picMean', !store.get('jwm2.picMean', true)); paint(); return; }
     if (b.hasAttribute('data-vhelp')) { sheet('더 자연스러운 목소리', '<p style="margin:0 4px 8px;line-height:1.6;color:var(--ink-2)">' + esc(HELP) + '</p>'); return; }
     if (b.dataset.theme) { S.theme = b.dataset.theme; saveS(); applyLook(); paint(); }
     else if (b.dataset.sw) { S[b.dataset.sw] = !S[b.dataset.sw]; saveS(); paint(); }
@@ -1129,12 +1203,14 @@ VIEWS.settings = function (v) {
   v.addEventListener('input', function (e) {
     if (e.target.id === 'sc') { S.scale = +e.target.value; $('#scV', v).textContent = S.scale + '%'; applyLook(); saveS(); }
     if (e.target.id === 'rt') { S.rate = Math.round(+e.target.value * 100) / 100; $('#rtV', v).textContent = S.rate.toFixed(2) + 'x'; saveS(); }
+    if (e.target.id === 'pt') { S.pitch = Math.round(+e.target.value * 100) / 100; $('#ptV', v).textContent = S.pitch.toFixed(2); saveS(); }
   });
   v.addEventListener('change', function (e) {
     if (e.target.id === 'vEn') { S.voice.en = e.target.value; saveS(); Voice.say('Hello! This is my voice.', 'en'); }
     if (e.target.id === 'vKo') { S.voice.ko = e.target.value; saveS(); Voice.say('안녕하세요, 이 목소리예요.', 'ko'); }
     if (e.target.id === 'gp') { S.gap = +e.target.value; saveS(); }
     if (e.target.id === 'rt') Voice.say('This is the speaking speed.', 'en');
+    if (e.target.id === 'pt') Voice.say('This is how high my voice sounds.', 'en');
   });
   try { speechSynthesis.addEventListener('voiceschanged', function rv() { if (cur.name === 'settings' && !$('#vEn option:nth-child(2)')) paint(); }); } catch (e) {}
 };

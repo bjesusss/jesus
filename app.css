@@ -557,3 +557,29 @@ html.story.classic .play{background:linear-gradient(150deg,#c08a44,#9b6a2c)}
 @media (max-height:620px){.hero{padding-top:12px;padding-bottom:12px}.hero .dn{font-size:34px}}
 @media (max-height:620px){.home{gap:12px;padding-bottom:10px}.home h1{font-size:28px}.home>*{flex-shrink:0}.glist .row{min-height:44px;padding-top:4px;padding-bottom:4px}.now{padding-top:12px}}
 @media (max-height:620px){.storylink{min-height:36px;margin-top:0;padding-top:0;padding-bottom:0}.now .nw{font-size:26px!important}.home{gap:10px}}
+
+/* v2.5.0 · 상단 메뉴 (예전 앱의 맨 위 도구 줄) */
+html.hastb .view{position:relative;inset:auto;flex:1;min-height:0;--safe-t:0px}
+.tbar{flex:none;display:flex;align-items:center;justify-content:center;gap:2px;padding:var(--safe-t) 8px 0;min-height:calc(42px + var(--safe-t));background:var(--bg);position:relative;z-index:2}
+.tbar button{display:grid;place-items:center;min-width:44px;height:42px;padding:0 6px;border:0;background:none;color:var(--accent);border-radius:12px}
+.tbar button svg{width:22px;height:22px}
+.tbar button.tx{font-size:14px;font-weight:700;font-variant-numeric:tabular-nums}
+.tbar button.ko{font-size:19px;font-weight:700}
+.tbar button.on{background:var(--accent-soft)}
+.tbar button:active{opacity:.6}
+html.hastb .home{padding-top:2px}
+@media (max-height:760px){html.hastb .home .lt small{display:none}}
+/* v2.5.0 · 설정: 두 줄로 켜고 끄는 항목 */
+.tgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.tg{display:flex;align-items:center;gap:8px;min-height:44px;padding:8px 10px;border:0;border-radius:12px;background:var(--surface);color:var(--ink);font-size:15px;text-align:left;line-height:1.25}
+.tg svg{flex:none;width:20px;height:20px;padding:2px;border-radius:6px;border:1.5px solid var(--line);color:transparent}
+.tg.on svg{background:var(--accent);border-color:var(--accent);color:#fff}
+.setsub .field{margin-top:14px}
+.setsub .seg{margin-top:8px}
+.setsub .seg+.seg{margin-top:6px}
+@media (max-height:760px){.setmenu .row small{display:none}.setmenu .row{min-height:46px}.setmenu+.foot{display:none}}
+@media (max-height:620px){.tg{min-height:40px;padding:6px 8px;font-size:14px}.tgrid{gap:6px}.setsub .field{margin-top:10px}.tbar{min-height:calc(38px + var(--safe-t))}.tbar button{height:38px}}
+/* 상단 메뉴가 생긴 만큼, 가장 작은 화면에서 퀴즈·소리 설정을 조금 더 줄임 */
+@media (max-height:620px){html.hastb .qcard .q{font-size:24px}html.hastb .qcard{padding:8px 12px}html.hastb .opt{min-height:40px;padding:6px 12px}html.hastb .opts{margin-top:6px;gap:5px}html.hastb .qfb{margin-top:6px;padding:8px 12px}html.hastb .qnext{margin-top:6px;min-height:44px}
+html.hastb .setsub .list .row{min-height:44px;padding-top:4px;padding-bottom:4px}html.hastb .setsub .row small{display:none}}
+@media (max-height:620px){.setsub .list .row{min-height:44px;padding-top:4px;padding-bottom:4px}.setsub .row small{display:none}}
