@@ -838,6 +838,9 @@ body:has(#app .pdock) .toast{bottom:auto;top:calc(env(safe-area-inset-top) + 58p
 .camact{position:sticky;bottom:calc(-24px - env(safe-area-inset-bottom));display:flex;gap:8px;flex-wrap:wrap;background:var(--bg);padding:10px 0 calc(10px + env(safe-area-inset-bottom));margin-bottom:-8px}
 .camact .btn{flex:1 1 30%;min-width:0;height:48px;font-size:16px}
 .camok{color:var(--green);font-weight:700;font-size:17px;margin-left:6px}.camok svg{width:20px;height:20px}
+.privnote{margin:12px 0 0;padding:10px 12px;border-radius:12px;background:#b3261e;color:#fff;font-size:14px;font-weight:600;line-height:1.45}
+.camtxt{margin:12px 0 4px;border-radius:14px;overflow:hidden;background:var(--card,#fff);box-shadow:var(--shadow)}
+.camspk{margin:10px 0;font-size:16px;line-height:1.55}.camspk ol{margin:4px 0 10px;padding-left:22px}.camspk li{margin:4px 0}.camspk li.tp{list-style:none;margin:10px 0 2px -22px;font-weight:700}
 .badge.cam-reading{background:var(--blue);color:#fff}.badge.cam-listening{background:#8e5cd9;color:#fff}.badge.cam-writing{background:var(--green);color:#fff}.badge.cam-speaking{background:#e08a1e;color:#fff}
 </style>
 </head>
@@ -5012,7 +5015,8 @@ function camChaptersAll(n, old) {
       const pages = camSpan(m[0], m[1]);
       let label = `${nm} 파일 ${camPr(m)}`;
       if (sk === "listening") { const q = Math.min(camQn(n, t), pages.length), s = pages.length - q; label = `문제 ${q}쪽 · ${s ? `스크립트 ${s}쪽` : "스크립트 없음"}`; }
-      return { id: sk, type: "cam", sk, n, t, badge: bd, title: nm, pages, label, note: `${pages.length}쪽` };
+      const ks = sk === "reading" ? [1, 2, 3] : sk === "writing" ? [1, 2] : [1], ready = ks.every(k => camHasTxt(camTKey(sk, n, t, k)));
+      return { id: sk, type: "cam", sk, n, t, badge: bd, title: nm, pages, label, note: `${pages.length}쪽${ready ? " · 글자" : ""}` };
     }) };
   });
 }
@@ -5024,7 +5028,6 @@ function camSyncAll() {
     store.books[id] = { id, name: `Cambridge IELTS ${n}`, size: 0, pages: 0, offset: 0, kind: "cam", cam: +n, all: true, chapters: camChaptersAll(n, b && b.chapters), state: "ready", createdAt: b ? b.createdAt : Date.now() };
   }
 }
-camSyncAll();
 function camRows() {
   const have = Object.keys(CAM).filter(n => camBook(n)).length;
   return `<div class="sec">Cambridge IELTS</div><div class="list"><button class="item" data-camhub="1"><span class="badge book">C</span><span class="tx"><b>Cambridge 12~21</b><span class="small">10권 · Test 40개 · 리딩·리스닝·라이팅·스피킹${have ? ` · 이 기기에 ${have}권` : ""}</span></span><span class="chev">${I.chev}</span></button></div>`;
@@ -5032,14 +5035,17 @@ function camRows() {
 function renderCam() {
   const allRow = ([sk, bd, nm]) => {
     const A = store.camAll[sk];
-    return `<label class="item lbl" for="camAll-${sk}"><span class="badge cam-${sk}">${bd}</span><span class="tx"><b>${nm}</b><span class="small">${A ? `${A.pages}쪽 · Test ${Object.keys(A.map).length}개` : `고르기 · 예: Cambridge12-21_${nm}_only.pdf`}</span></span>${A ? `<span class="camok">✓</span>` : `<span class="chev">${I.plus}</span>`}<input type="file" id="camAll-${sk}" accept="application/pdf,.pdf"></label>`;
+    return `<label class="item lbl" for="camAll-${sk}"><span class="badge cam-${sk}">${bd}</span><span class="tx"><b>${nm}</b><span class="small">${A ? `${A.src === "pack" ? "개인용 자료 · " : ""}${A.pages}쪽 · Test ${Object.keys(A.map).length}개` : `고르기 · 예: Cambridge12-21_${nm}_only.pdf`}</span></span>${A ? `<span class="camok">✓</span>` : `<span class="chev">${I.plus}</span>`}<input type="file" id="camAll-${sk}" accept="application/pdf,.pdf"></label>`;
   };
   const allN = CAM_SK.filter(([sk]) => store.camAll[sk]).length;
   return `<header class="nav"><div class="in"><button class="back" id="camBack">${I.back}<span>${store.home === "write" ? "라이팅" : "리딩"}</span></button><div class="ttl">Cambridge 12~21</div><div class="right"></div></div></header>
   <main><div class="wrap"><div class="fitbox fitlist" id="fx-cam">
+    ${CAM_SK.some(([sk]) => store.camAll[sk] && store.camAll[sk].src === "pack") ? `<div class="privnote">개인용 · 배포 금지 — Cambridge IELTS 12~21 자료가 들어 있어요. 다른 사람과 나누거나 인터넷에 올리지 마세요.</div>` : ""}
     <div class="sec">영역별 PDF 4개 · ${allN}/4</div>
     <div class="list">${CAM_SK.map(allRow).join("")}</div>
     ${allN < 4 ? `<label class="btn wide lbl" for="camAllMulti" style="margin:10px 0 0;justify-content:center">4개 한 번에 고르기<input type="file" id="camAllMulti" accept="application/pdf,.pdf" multiple></label>` : ""}
+    <div id="camConvBox">${camConvCard()}</div>
+    <div class="list" style="margin-top:10px"><label class="item lbl" for="camPackPick"><span class="badge book">P</span><span class="tx"><b>개인용 자료 파일 넣기</b><span class="small">따로 받은 개인용 파일이 있으면 한 번 골라요</span></span><span class="chev">${I.plus}</span><input type="file" id="camPackPick" accept=".html,.htm,.json,text/html,application/json"></label></div>
     <div class="sec">권별</div>
     <div class="list">${Object.keys(CAM).map(n => {
       const b = camBook(n);
@@ -5132,7 +5138,7 @@ async function camSrc(b, u) {
   if (b.all) {
     const A = store.camAll[u.sk]; if (!A) throw { code: "need" };
     const m = A.map[u.n + "-" + u.t]; if (!m) throw { code: "nomap" };
-    const doc = await bookDoc("camall-" + u.sk), all = camSpan(m[0], m[1]);
+    const doc = A.src === "pack" ? null : await bookDoc("camall-" + u.sk), all = camSpan(m[0], m[1]);
     if (u.sk !== "listening") return { doc, all, Q: all, S: [] };
     const q = Math.min(camQn(u.n, u.t), all.length);
     return { doc, all, Q: all.slice(0, q), S: all.slice(q) };
@@ -5150,7 +5156,7 @@ async function camSheet(b, u) {
     if (e && e.code === "nomap") { toast("이 파일에서 이 Test의 쪽을 찾지 못했어요"); return; }
     toast(b.all ? `이 기기에 ${nm} PDF가 없어요. Cambridge 화면에서 다시 골라 주세요` : "이 기기에 PDF가 없어요. 같은 파일을 다시 골라 주세요"); return;
   }
-  camCur = { b, u, doc: src.doc, Q: src.Q, S: src.S, all: src.all, sel: new Set() };
+  camCur = { b, u, doc: src.doc, pack: !src.doc ? u.sk : "", Q: src.Q, S: src.S, all: src.all, sel: new Set() };
   const n = u.n, t = u.t, sk = u.sk;
   const acts = sk === "reading" ? [1, 2, 3].map(k => `<button class="btn ${k === 1 ? "" : "gray"}" data-camgo="r${k}">지문 ${k}</button>`).join("")
     : sk === "listening" ? (src.S.length ? `<button class="btn" data-camgo="ls">스크립트를 지문으로 불러오기</button>` : "")
@@ -5161,18 +5167,22 @@ async function camSheet(b, u) {
   const tag = p => sk === "listening" && src.S.length ? (src.S.includes(p) ? " · 스크립트" : " · 문제") : "";
   openSheet(`<div class="sheethead"><button class="link" id="closeSheet">닫기</button><h2>${n}권 Test ${t} · ${esc(u.title)}</h2><span style="width:48px"></span></div>
     <div class="small" style="font-size:15px">${esc(u.label)} · ${esc(note)}</div>
+    ${camTxtButtons(u)}
     <div class="campages" id="camPages">${src.all.map(p => `<button class="campg" data-campg="${p}" aria-label="${p}쪽"><span class="pn">${p}쪽${tag(p)}</span><span class="ph"></span></button>`).join("")}</div>
     ${acts ? `<div class="camact">${acts}</div>` : ""}`);
   const me = camCur;
+  if (sk === "speaking") camSpkFill(u);
   for (const p of src.all) {
     const box = document.querySelector(`#camPages [data-campg="${p}"] .ph`); if (!box || camCur !== me) return;
-    try { const c = await pdfCanvas(src.doc, p, 900), bl = await canvasBlob(c, 0.8); c.width = c.height = 0; const im = new Image(); im.alt = ""; im.src = URL.createObjectURL(bl); box.replaceChildren(im); } catch (e) { box.textContent = "쪽을 그리지 못했어요"; }
+    try { let bl; if (src.doc) { const c = await pdfCanvas(src.doc, p, 900); bl = await canvasBlob(c, 0.8); c.width = c.height = 0; } else bl = await camPgBlob(sk, p); if (!bl) throw 0; const im = new Image(); im.alt = ""; im.src = URL.createObjectURL(bl); box.replaceChildren(im); } catch (e) { box.textContent = "쪽을 그리지 못했어요"; }
   }
 }
-function camGo(kind) {
+async function camGo(kind) {
   const c = camCur; if (!c) return;
   const { u, doc } = c, n = u.n, t = u.t, picked = [...c.sel].sort((x, y) => x - y);
-  const items = list => list.map(p => ({ key: "s" + (++srcSeq), kind: "pdf", doc, n: p, sel: true, url: "", label: p + "쪽", book: true }));
+  const pics = {};
+  if (c.pack) { const want = [...new Set([...c.all])]; for (const p of want) pics[p] = await camPgBlob(c.pack, p); }
+  const items = list => list.map(p => c.pack ? { key: "s" + (++srcSeq), kind: "img", file: pics[p], sel: true, url: "", label: p + "쪽" } : { key: "s" + (++srcSeq), kind: "pdf", doc, n: p, sel: true, url: "", label: p + "쪽", book: true });
   if (kind[0] === "r") {
     const k = +kind[1], R = c.all, L = R.length;
     const pg = picked.length ? picked : R.slice(Math.max(0, Math.floor((k - 1) * L / 3) - 1), Math.min(L, Math.ceil(k * L / 3) + 1));
@@ -5206,6 +5216,169 @@ document.addEventListener("change", e => {
   if (!id.startsWith("camPick-")) return;
   const f = e.target.files && e.target.files[0]; e.target.value = ""; if (f) camAdd(+id.slice(8), f);
 });
+
+/* ---------- 글자로 바꿔 두기 · 개인용 자료 (모두 이 기기 안에만) ----------
+   칸 하나를 '단위'로 나눠요: 리딩 지문 1·2·3, 리스닝 1, 라이팅 Task 1·2, 스피킹 1 → Test 하나에 7개, 모두 280개.
+   바꾼 글자는 IndexedDB 'camtxt-영역-권-Test-번호'에, 목록은 store.camTxt에 둬요. 책 내용은 코드에 없어요. */
+store.camTxt = store.camTxt || {};
+store.camPass = store.camPass || {};
+const CAM_UNITS = [];
+for (const n of Object.keys(CAM)) for (let t = 1; t <= 4; t++) {
+  for (const k of [1, 2, 3]) CAM_UNITS.push(["reading", +n, t, k]);
+  CAM_UNITS.push(["listening", +n, t, 1]); CAM_UNITS.push(["writing", +n, t, 1]); CAM_UNITS.push(["writing", +n, t, 2]); CAM_UNITS.push(["speaking", +n, t, 1]);
+}
+const camTKey = (sk, n, t, k) => `camtxt-${sk}-${n}-${t}-${k}`;
+const camUName = (sk, k) => sk === "reading" ? `Reading 지문 ${k}` : sk === "writing" ? `Writing Task ${k}` : sk === "listening" ? "Listening" : "Speaking";
+let camPackMem = null; /* 개인용 HTML에 들어 있는 자료 */
+const camHasTxt = key => !!(store.camTxt[key] || (camPackMem && camPackMem.units[key]));
+async function camTxtGet(key) {
+  if (camPackMem && camPackMem.units[key]) return camPackMem.units[key];
+  const v = await idbGet(key).catch(() => null); if (!v) return null;
+  return typeof v === "string" ? JSON.parse(v) : JSON.parse(await v.text());
+}
+/* 개인용 자료의 쪽 그림 */
+async function camPgBlob(sk, p) {
+  if (camPackMem && camPackMem.pages[sk] && camPackMem.pages[sk][p]) return (await fetch(camPackMem.pages[sk][p])).blob();
+  const v = await idbGet(`campg-${sk}-${p}`).catch(() => null); return v || null;
+}
+function camUnitPages(sk, n, t, k) {
+  const A = store.camAll[sk], m = A && A.map[n + "-" + t]; if (!m) return null;
+  const all = camSpan(m[0], m[1]);
+  if (sk === "reading") { const L = all.length; return all.slice(Math.max(0, Math.floor((k - 1) * L / 3) - 1), Math.min(L, Math.ceil(k * L / 3) + 1)).slice(0, 8); }
+  if (sk === "listening") { const q = Math.min(camQn(n, t), all.length); return [...all.slice(q), ...all.slice(0, q)].slice(0, 12); }
+  if (sk === "writing") return [k === 1 ? all[0] : (all[1] || all[0])];
+  return all.slice(0, 6);
+}
+async function camUnitImgs(sk, pages) {
+  const A = store.camAll[sk], out = [];
+  if (A && A.src === "pack") { for (const p of pages) { const b = await camPgBlob(sk, p); if (b) out.push(b); } return out; }
+  const doc = await bookDoc("camall-" + sk);
+  for (const p of pages) { const c = await pdfCanvas(doc, p, 1600); const b = await canvasBlob(c, 0.85); c.width = c.height = 0; if (b) out.push(b); }
+  return out;
+}
+const camQType = q => ["TFNG", "YNNG"].includes(String(q.type).toUpperCase()) ? String(q.type).toUpperCase() : "OTHER";
+async function camConvOne(sk, n, t, k) {
+  const pages = camUnitPages(sk, n, t, k); if (!pages || !pages.length) return null;
+  const images = await camUnitImgs(sk, pages); if (!images.length) throw { code: "no_img" };
+  if (sk === "reading" || sk === "listening") {
+    const note = sk === "reading"
+      ? `자료는 Cambridge IELTS ${n}권 Test ${t}의 쪽입니다. 쪽 머리나 제목 위에 'READING PASSAGE ${k}'라고 적힌 지문과 그 지문의 문제만 옮기고, title에는 그 지문의 실제 제목을 넣는다. 다른 지문이나 그 문제는 옮기지 않는다.`
+      : `이 자료는 Cambridge IELTS ${n}권 Test ${t}의 Listening 오디오 스크립트 쪽과 문제 쪽입니다. 오디오 스크립트(대화·강의 원문)를 paragraphs에 순서대로 옮기되, 화자 이름은 문단 앞에 그대로 두고 PART가 바뀌면 문단을 나눈다. 문제 쪽의 문제는 questions에 옮긴다. title은 'Cambridge ${n} Test ${t} Listening'.`;
+    const out = await askJSON(PROMPT_OCR + "\n- " + note, { modelTier: "default", images });
+    const paras = (out.paragraphs || []).map(x => typeof x === "string" ? x : x && x.text).filter(Boolean);
+    if (!paras.length) throw { code: "bad_json" };
+    return { title: str(out.title) || (sk === "listening" ? `Cambridge ${n} Test ${t} Listening` : `Cambridge ${n} Test ${t} Passage ${k}`), text: paras.join("\n\n"), qtext: (out.questions || []).filter(q => q && q.text).map(q => `[${camQType(q)}] ${q.text}`).join("\n"), pages };
+  }
+  if (sk === "writing") {
+    const d = await askJSON(`자료(사진)는 Cambridge IELTS ${n}권 Test ${t}의 Academic Writing 문제입니다. 'WRITING TASK ${k}' 문제만 고르세요. JSON 하나로만 답하세요: {"type":1 또는 2,"title":"짧은 영어 제목","prompt":"문제 문장을 그대로 옮김, 'You should spend about 20 minutes' 같은 안내문은 뺌","chartDesc":"Task 1이면 그래프·표·지도·과정의 모든 수치와 항목을 영어로 빠짐없이 정리, Task 2면 빈 문자열","chart":Task 1이면 {"image":그래프가 있는 사진 번호(1부터),"box":[왼쪽,위,오른쪽,아래]} 처럼 그 사진의 너비·높이에 대한 0~1 비율로 그래프·표·지도·도표를 제목과 범례까지 감싸는 상자, Task 2면 null}`, { modelTier: "default", images });
+    const type = +d.type === 1 ? 1 : (+d.type === 2 ? 2 : k);
+    return { type, title: str(d.title), prompt: str(d.prompt), chartDesc: type === 1 ? str(d.chartDesc) : "", img: type === 1 ? await chartCrop(images, d.chart).catch(() => "") : "", pages };
+  }
+  const d = await askJSON(`자료(사진)는 Cambridge IELTS ${n}권 Test ${t}의 Speaking 쪽입니다. Part 1, Part 2(큐카드), Part 3의 질문을 영어 그대로 빠짐없이 옮기세요. JSON 하나로만 답하세요: {"parts":[{"part":1,"topic":"주제","questions":["질문"]}]}`, { modelTier: "default", images });
+  return { parts: (d.parts || []).map(p => ({ part: +p.part || 0, topic: str(p.topic), questions: (p.questions || []).map(str).filter(Boolean) })).filter(p => p.questions.length), pages };
+}
+const camConv = { on: false, stop: false, cur: "", err: "" };
+const camConvList = () => CAM_UNITS.filter(([sk]) => store.camAll[sk]);
+const camConvDone = () => camConvList().filter(u => camHasTxt(camTKey(...u))).length;
+function camConvCard() {
+  const L = camConvList(); if (!L.length) return "";
+  const done = camConvDone(), all = L.length, pct = Math.round(done / all * 100);
+  if (done === all && !camConv.on) return `<section class="card"><b>글자로 바꿔 두기 · 다 됐어요</b><div class="small" style="margin-top:4px;font-size:15px">칸을 누르면 사진 대신 글자 지문으로 바로 열려요.</div></section>`;
+  return `<section class="card"><div class="row" style="justify-content:space-between;align-items:center"><b>글자로 바꿔 두기 · ${done}/${all}</b>${camConv.on ? `<span class="spin"></span>` : ""}</div>
+    <div class="bar" style="margin:10px 0"><i style="width:${pct}%"></i></div>
+    <div class="small" style="font-size:15px;line-height:1.5">${camConv.on ? `지금 ${esc(camConv.cur)} · 화면을 켜 두세요` : "AI 키로 이 휴대폰 안에서 글자로 바꿔 둬요. 다 되면 칸을 누를 때 바로 글자 지문으로 열려요. 멈췄다가 이어서 할 수 있어요."}</div>
+    ${camConv.err ? `<div class="err" style="margin-top:8px">${esc(camConv.err)}</div>` : ""}
+    <button class="btn wide ${camConv.on ? "gray" : ""}" id="camConvBtn" style="margin-top:12px">${camConv.on ? "멈추기" : done ? "이어서 바꾸기" : "글자로 바꾸기 시작"}</button></section>`;
+}
+function camConvDraw() { const el = document.getElementById("camConvBox"); if (el) el.innerHTML = camConvCard(); }
+let camWake = null;
+async function camConvRun() {
+  if (camConv.on) return;
+  if (!(AI && AIimg)) { camConv.err = "글자로 바꾸려면 AI 키가 있어야 해요. 단어장 Reading+에서 넣은 Gemini 키가 같이 쓰여요."; camConvDraw(); return; }
+  camConv.on = true; camConv.stop = false; camConv.err = ""; camConvDraw();
+  try { camWake = navigator.wakeLock ? await navigator.wakeLock.request("screen") : null; } catch (e) { camWake = null; }
+  const L = camConvList();
+  for (let i = 0, fails = 0; i < L.length; i++) {
+    if (camConv.stop) break;
+    const u = L[i], key = camTKey(...u); if (camHasTxt(key)) continue;
+    camConv.cur = `${u[1]}권 Test ${u[2]} ${camUName(u[0], u[3])}`; camConvDraw();
+    try {
+      const r = await camConvOne(...u);
+      if (r) { await idbPut(key, new Blob([JSON.stringify(r)], { type: "application/json" })); store.camTxt[key] = { at: Date.now(), title: str(r.title) }; saveLocal(); }
+      fails = 0;
+    } catch (e) {
+      const c = e && e.code;
+      if (c === "no_key" || c === "bad_key" || c === "not_granted") { camConv.err = aiErr(e); break; }
+      if (++fails >= 3) { camConv.err = c === "rate_limited" ? "AI 사용 한도에 걸려 멈췄어요. 조금 뒤나 내일 '이어서 바꾸기'를 누르면 남은 것부터 이어서 해요." : aiErr(e); break; }
+      await new Promise(r => setTimeout(r, c === "rate_limited" ? 65000 : 5000)); i--;
+    }
+    camConvDraw();
+  }
+  try { camWake && camWake.release(); } catch (e) {}
+  camConv.on = false; camConv.cur = ""; camSyncAll(); saveLocal(); camConvDraw();
+  if (!camConv.err && !camConv.stop && camConvDone() === camConvList().length) toast("모두 글자로 바꿨어요");
+}
+/* 바꾼 글자로 바로 열기 */
+async function camTxtOpen(key) {
+  const r = await camTxtGet(key).catch(() => null); if (!r) { toast("글자 자료를 찾지 못했어요"); return; }
+  const pid = store.camPass[key];
+  if (key.includes("-writing-")) {
+    if (pid && store.w[pid] && store.w[pid].task && !store.w[pid].deleted) { closeSheet(); store.wcur = pid; store.screen = "writing"; store.wtab = "write"; store.home = "write"; saveLocal(); render(); scrollTo(0, 0); return; }
+    const type = r.type === 1 ? 1 : 2;
+    const task = { type, title: str(r.title) || (type === 1 ? "Task 1 문제" : "Task 2 문제"), prompt: str(r.prompt), chartDesc: type === 1 ? str(r.chartDesc) : "", img: type === 1 && r.img ? safeImg(r.img) : "", minutes: type === 1 ? 20 : 40, min: type === 1 ? 150 : 250, hints: [] };
+    const id = "w" + Date.now(), st = wState(id); st.task = task; st.createdAt = Date.now(); store.camPass[key] = id;
+    store.wcur = id; store.screen = "writing"; store.wtab = "write"; store.home = "write"; touchW(id); closeSheet(); render(); scrollTo(0, 0); toast("라이팅 문제로 열었어요"); return;
+  }
+  if (pid && passageOf(pid)) { closeSheet(); store.current = pid; store.screen = "passage"; store.tab = "read"; store.home = "read"; resetView(); saveLocal(); render(); scrollTo(0, 0); return; }
+  imp = { edit: false, busy: false, err: "", title: str(r.title), text: str(r.text), qtext: str(r.qtext) };
+  const p = buildPassage(); if (!p) { toast("글자 자료가 비어 있어요"); return; }
+  savePassage(p); store.camPass[key] = store.current; store.home = "read"; saveLocal(); closeSheet(); render(); scrollTo(0, 0); toast("글자 지문으로 열었어요. 분석은 분석 탭에서 할 수 있어요");
+}
+function camTxtButtons(u) {
+  const ks = u.sk === "reading" ? [1, 2, 3] : u.sk === "writing" ? [1, 2] : [1];
+  const have = ks.filter(k => camHasTxt(camTKey(u.sk, u.n, u.t, k))); if (!have.length) return "";
+  if (u.sk === "speaking") return `<div id="camSpk" class="camspk"></div>`;
+  return `<div class="camtxt">${have.map(k => { const key = camTKey(u.sk, u.n, u.t, k), ti = (store.camTxt[key] && store.camTxt[key].title) || (camPackMem && camPackMem.units[key] && camPackMem.units[key].title) || ""; return `<button class="item" data-camtxt="${key}"><span class="badge cam-${u.sk}">${u.sk === "reading" ? k : u.sk === "writing" ? "T" + k : "L"}</span><span class="tx"><b>${esc(camUName(u.sk, k))}</b><span class="small">${ti ? esc(ti) + " · " : ""}글자로 바로 열기</span></span><span class="chev">${I.chev}</span></button>`; }).join("")}</div>`;
+}
+async function camSpkFill(u) {
+  const el = document.getElementById("camSpk"); if (!el) return;
+  const r = await camTxtGet(camTKey("speaking", u.n, u.t, 1)).catch(() => null); if (!r || !r.parts) return;
+  el.innerHTML = r.parts.map(p => `<div class="sec">Part ${p.part}${p.topic ? " · " + esc(p.topic) : ""}</div><ol>${p.questions.map(q => /^— /.test(q) ? `<li class="tp">${esc(q.slice(2))}</li>` : `<li>${esc(q)}</li>`).join("")}</ol>`).join("");
+}
+/* ---------- 개인용 자료 파일 (앱이 이 기기 안에 넣어 둠) ---------- */
+function camPackApply(pk, mem) {
+  if (!pk || pk.format !== "jwm-cam-pack") return false;
+  for (const sk of Object.keys(pk.maps || {})) if (!store.camAll[sk] || store.camAll[sk].src === "pack") store.camAll[sk] = { pages: pk.counts[sk], size: 0, map: pk.maps[sk], src: "pack", at: Date.now() };
+  if (mem) camPackMem = { units: pk.units || {}, pages: pk.pages || {} };
+  camSyncAll(); return true;
+}
+async function camPackImport(file) {
+  try {
+    toast("개인용 자료를 여는 중");
+    let txt = await file.text();
+    const m = /<script type="application\/json" id="cam-pack">([\s\S]*?)<\/script>/.exec(txt); if (m) txt = m[1];
+    const pk = JSON.parse(txt); txt = "";
+    if (!pk || pk.format !== "jwm-cam-pack") { toast("개인용 자료 파일이 아니에요"); return; }
+    let i = 0; const keys = Object.keys(pk.units || {});
+    for (const key of keys) { await idbPut(key, new Blob([JSON.stringify(pk.units[key])], { type: "application/json" })); store.camTxt[key] = { at: Date.now(), title: str(pk.units[key].title) }; if (++i % 40 === 0) toast(`글자 자료 ${i}/${keys.length}`); }
+    for (const sk of Object.keys(pk.pages || {})) {
+      const ps = Object.keys(pk.pages[sk]); let j = 0;
+      for (const p of ps) { const b = await (await fetch(pk.pages[sk][p])).blob(); await idbPut(`campg-${sk}-${p}`, b); if (++j % 60 === 0) toast(`${sk} 쪽 ${j}/${ps.length}`); }
+    }
+    camPackApply(pk, false); saveLocal(); render(); toast(`개인용 자료를 넣었어요 · 글자 ${keys.length}개`);
+  } catch (e) { toast("개인용 자료를 열지 못했어요. 파일이 크면 Wi-Fi에서 다시 해 주세요"); }
+}
+(function () { const el = document.getElementById("cam-pack"); if (!el) return; try { camPackApply(JSON.parse(el.textContent), true); } catch (e) {} })();
+document.addEventListener("click", e => {
+  const tb = e.target.closest("[data-camtxt]"); if (tb) { camTxtOpen(tb.dataset.camtxt); return; }
+  if (e.target.closest("#camConvBtn")) { if (camConv.on) { camConv.stop = true; toast("지금 하던 것까지 마치고 멈춰요"); } else camConvRun(); }
+});
+document.addEventListener("change", e => {
+  if (e.target.id !== "camPackPick") return;
+  const f = e.target.files && e.target.files[0]; e.target.value = ""; if (f) camPackImport(f);
+});
+
+camSyncAll();
 if (!passageOf(store.current)) { store.current = SAMPLE.id; store.screen = "lib"; }
 if (location.hash === "#cam") { store.screen = "cam"; store.home = "read"; try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {} }
 render();
@@ -6012,7 +6185,7 @@ JSON 하나로만 답해. 다른 말은 쓰지 마.
   if (c0 && ["xw", "xhub", "xles"].includes(c0.store.screen)) c0.render();
 })();
 </script>
-<script src="swipe-hl.js?v=2.17.2"></script>
-<script src="trainer-hl.js?v=2.17.2"></script>
+<script src="swipe-hl.js?v=2.18.0"></script>
+<script src="trainer-hl.js?v=2.18.0"></script>
 </body>
 </html>
