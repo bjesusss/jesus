@@ -404,6 +404,9 @@ td:nth-child(3),th:nth-child(3){white-space:nowrap}
 .shl-pv{background:var(--hy,#fff3a3);border-radius:3px;box-shadow:0 0 0 2px var(--hy,#fff3a3)}
 .shl-er{text-decoration:line-through;opacity:.45}
 .hl{border-radius:3px}
+.spk{background:rgba(31,107,79,.12);border-radius:0;box-shadow:4px 0 0 rgba(31,107,79,.12)}
+.say.sayall{margin-left:4px}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .spk{background:rgba(76,195,138,.2);box-shadow:4px 0 0 rgba(76,195,138,.2)}}
 .rtext.lst{font-size:19px;line-height:1.55}
 .rtext .rpara{margin:0 0 14px}
 .rtext .rs{padding:10px 12px;margin:0 -12px 2px;border-radius:12px;transition:background .25s;cursor:pointer;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
@@ -975,7 +978,7 @@ function renderLib() {
     ${homeHead("read")}
     ${heroCard()}
     <button class="btn ${recentId() ? "tint" : ""} wide" id="newBtn" style="margin-top:12px">${I.plus} 새 지문</button>
-    <div class="fitbox fitlist" id="fx-lib"><div class="sec">내 지문</div>
+    <div class="fitbox fitlist" id="fx-lib">${wrRow()}<div class="sec">내 지문</div>
     <div class="list">${list}</div>
     ${bookRows()}
     ${ids().length === 1 ? `<div class="sec">이렇게 써요</div><div class="list">${[["1", "지문과 문제를 사진이나 PDF로 넣어요", "AI가 단어, 구문, 문단 흐름, 메모, 대응표를 만들어요"], ["2", "같은 지문을 20번, 회차마다 다른 눈으로 읽어요", "훑기, 기능, 단어, 구문, 흐름, 메모, 패러프레이징 순서"], ["3", "문제 문장의 덩어리마다 본문 짝을 찾아요", "정답은 짝을 다 찾은 뒤에 열려요"]].map(r => `<div class="item"><span class="L" style="width:30px;height:30px;border-radius:15px;background:var(--blue);color:#fff">${r[0]}</span><span class="tx"><b>${r[1]}</b><span class="small">${r[2]}</span></span></div>`).join("")}</div>` : ""}
@@ -1019,7 +1022,7 @@ function renderRead() {
   </section>
   <section class="card fitbox" id="rbox" data-hscope="P:${esc(store.current)}">
     ${p.note ? `<p class="small" style="margin:0 0 10px">${esc(p.note)}</p>` : ""}
-    ${p.paragraphs.map(x => `<div class="para"><div class="plabel"><span class="L">${esc(x.id)}</span>${x.func ? `<span class="tag">${esc(x.func)}</span>` : ""}<button class="say" data-say="${esc(x.id)}" aria-label="${esc(x.id)}문단 듣기">${speaking === x.id ? I.stop + "정지" : I.speaker + "듣기"}</button></div><div class="ptext">${paraHTML(x)}</div></div>`).join("")}
+    ${p.paragraphs.map((x, xi) => `<div class="para"><div class="plabel"><span class="L">${esc(x.id)}</span>${x.func ? `<span class="tag">${esc(x.func)}</span>` : ""}<button class="say" data-say="${esc(x.id)}" aria-label="${esc(x.id)}문단 듣기">${speaking === x.id ? I.stop + "정지" : I.speaker + "듣기"}</button>${xi === 0 && p.paragraphs.length > 1 ? `<button class="say sayall" data-sayall="1" aria-label="전체 듣기">${speaking === "all" ? I.stop + "정지" : I.speaker + "전체"}</button>` : ""}</div><div class="ptext">${paraHTML(x)}</div></div>`).join("")}
     ${g.unk.length ? "" : `<p class="small" style="margin:0 0 6px">모르는 단어를 누르면 뜻을 보고 표시할 수 있어요.</p>`}
   </section>`;
 }
@@ -1106,9 +1109,9 @@ function renderMemo() {
       <div class="keys mkeys">${MEMO_KEYS.map(k => `<button data-key="${esc(x.id)}" data-v="${esc(k)}">${esc(k)}</button>`).join("")}</div>
       <textarea class="mono" id="memo-${esc(x.id)}" data-memo="${esc(x.id)}" rows="3" placeholder="[문제] birds nav = stars/moon → city light → lost">${esc(m)}</textarea>
       <div class="row between" style="margin-top:8px"><span class="small" id="wc-${esc(x.id)}" style="${wc > 25 ? "color:var(--red)" : ""}">${wc} / 25단어</span>
-        <span class="row">${x.memo ? `<button class="btn sm gray" data-model="${esc(x.id)}">${modelOpen[x.id] ? "모범 닫기" : "모범 메모"}</button>` : ""}${AI ? `<button class="btn sm" data-fb="${esc(x.id)}" ${fbBusy[x.id] || !m.trim() ? "disabled" : ""}>${fbBusy[x.id] ? "첨삭 중" : "첨삭 받기"}</button>` : ""}</span></div>
+        <span class="row">${AI ? `<button class="btn sm" data-fb="${esc(x.id)}" ${fbBusy[x.id] || !m.trim() ? "disabled" : ""}>${fbBusy[x.id] ? "첨삭 중" : "첨삭 받기"}</button>` : ""}</span></div>
       ${modelOpen[x.id] && x.memo ? `<div class="model">${esc(x.memo)}</div>${x.gist ? `<div class="small" style="margin-top:6px">한 줄 요약 · ${esc(x.gist)}</div>` : ""}<div class="chips">${CHECK.map((c, i) => `<button class="chip ${g.checks[x.id + i] ? "on" : ""}" data-check="${esc(x.id)}${i}">${c}</button>`).join("")}</div>` : ""}
-      ${fb ? `<div class="fbk"><div class="row between"><span class="score">${esc(fb.score)}<span class="small"> / 5</span></span><span class="small">AI 첨삭</span></div>${fb.good && fb.good.length ? `<b>잘한 점</b><ul>${fb.good.map(t => `<li>${esc(t)}</li>`).join("")}</ul>` : ""}${fb.missing && fb.missing.length ? `<b>빠진 점</b><ul>${fb.missing.map(t => `<li>${esc(t)}</li>`).join("")}</ul>` : ""}${fb.better ? `<b>고친 메모</b><div class="model" style="background:var(--card)">${esc(fb.better)}</div>` : ""}</div>` : ""}
+      ${fb ? `<div class="fbk"><div class="row between"><span class="score">${esc(fb.score)}<span class="small"> / 5</span></span><span class="small">AI 첨삭</span></div>${fb.good && fb.good.length ? `<b>잘한 점</b><ul>${fb.good.map(t => `<li>${esc(t)}</li>`).join("")}</ul>` : ""}${fb.missing && fb.missing.length ? `<b>빠진 점</b><ul>${fb.missing.map(t => `<li>${esc(t)}</li>`).join("")}</ul>` : ""}${fb.how && fb.how.length ? `<b>다음에 이렇게</b><ul>${fb.how.map(t => `<li>${esc(t)}</li>`).join("")}</ul>` : ""}${fb.ask ? `<div class="small" style="margin-top:6px"><b>스스로 물어보기</b> · ${esc(fb.ask)}</div>` : ""}<button class="link" data-rewrite="${esc(x.id)}" style="padding:0;margin-top:6px">다시 써 보기</button></div>` : ""}
     </section>${nx ? `<button class="btn gray wide" data-mp="${esc(nx.id)}" style="margin-top:4px">다음 문단 ${esc(nx.id)}</button>` : `<button class="btn gray wide" data-tab="para" style="margin-top:4px">패러프레이징으로</button>`}`;
   }).join("")}</div>`;
 }
@@ -2307,7 +2310,7 @@ function deviceSpeak(text, id) {
     speechSynthesis.cancel(); speechSynthesis.speak(u);
   } catch (e) { speaking = null; toast("이 기기에서는 소리를 낼 수 없어요"); }
 }
-function stopSpeak() { try { TTS && TTS.stop(); } catch (e) {} try { speechSynthesis.cancel(); } catch (e) {} const was = speaking; speaking = null; if (was) refreshSay(); }
+function stopSpeak() { lsTok++; lsMark(null); try { TTS && TTS.stop(); } catch (e) {} try { speechSynthesis.cancel(); } catch (e) {} const was = speaking; speaking = null; if (was) refreshSay(); }
 
 /* ---------- 설정 ---------- */
 function openSettings() {
@@ -2783,6 +2786,80 @@ async function raRepeat(rs) {
     raMark(rs); raSayOnce(raSentText(rs));
   }, true);
 })();
+/* 듣기: 문단 하나(보통 4~8문장) 또는 전체를 문장마다 이어 읽고, 읽는 문장을 본문에 표시해요 */
+let lsTok = 0;
+function lsMark(pid, a, b) {
+  document.querySelectorAll("#rbox .spk").forEach(e => e.classList.remove("spk"));
+  if (pid == null) return;
+  document.querySelectorAll(`#rbox [data-p="${CSS.escape(pid)}"][data-k]`).forEach(e => { const k = +e.dataset.k; if (k >= a && k <= b) e.classList.add("spk"); });
+  const f = document.querySelector("#rbox .spk"), box = $("rbox");
+  if (f && box) { const r = f.getBoundingClientRect(), br = box.getBoundingClientRect(); if (r.top < br.top + 16 || r.bottom > br.bottom - 40) box.scrollBy({ top: r.top - br.top - br.height * .3, behavior: "smooth" }); }
+}
+function lsLabels() {
+  document.querySelectorAll("#rbox [data-say]").forEach(b => { b.innerHTML = speaking === b.dataset.say ? I.stop + "정지" : I.speaker + "듣기"; });
+  const a = document.querySelector("#rbox [data-sayall]"); if (a) a.innerHTML = speaking === "all" ? I.stop + "정지" : I.speaker + "전체";
+}
+async function lsPlay(pids, id) {
+  stopSpeak(); if (typeof raStopRep === "function") raStopRep();
+  const my = ++lsTok; speaking = id; lsLabels();
+  for (const pid of pids) {
+    const x = P().paragraphs.find(q => q.id === pid); if (!x) continue;
+    const S = raSplit(x.text), tk = tokens(x.text);
+    for (const q of S) {
+      if (my !== lsTok) return;
+      const ks = []; tk.forEach((t, k) => { if (t.s >= q.s && t.s < q.e) ks.push(k); });
+      if (!ks.length) continue;
+      lsMark(pid, ks[0], ks[ks.length - 1]);
+      const ok = await raSayOnce(x.text.slice(q.s, q.e).trim());
+      if (my !== lsTok) return;
+      if (!ok) { toast("이 기기에서는 소리를 낼 수 없어요"); break; }
+    }
+  }
+  if (my === lsTok) { speaking = null; lsMark(null); lsLabels(); }
+}
+/* 틀린 단어 모아 보기: 모든 지문에서 '모르는 단어'로 표시한 단어를 카드로 다시 봐요. 알면 목록에서 빠져요. */
+let WR = null;
+function wrCollect() {
+  const out = [], seen = new Set();
+  ids().forEach(id => {
+    const p = passageOf(id), g = prog(id);
+    (g.unk || []).forEach(u => {
+      if (seen.has(u)) return; seen.add(u);
+      const v = (p.vocab || []).find(x => norm(x[0]) === u), l = (g.look || {})[u], stem = u.slice(0, Math.max(4, u.length - 2));
+      let ex = ""; for (const x of p.paragraphs) for (const sn of sentencesOf(x.text)) if (!ex && sn.toLowerCase().includes(stem)) ex = sn.trim();
+      out.push({ w: u, ko: v ? v[1] : (l ? l.ko : ""), easy: v ? (v[2] || "") : (l ? l.plain || "" : ""), ex, id, title: p.title });
+    });
+  });
+  return out;
+}
+function wrRow() {
+  const n = wrCollect().length; if (!n) return "";
+  return `<div class="list" style="margin-top:4px"><button class="item" id="wrOpen"><span class="badge" style="background:rgba(255,59,48,.12);color:var(--red)">${n}</span><span class="tx"><b>틀린 단어 모아 보기</b><span class="small">모든 지문에서 모르는 단어로 표시한 것</span></span><span class="chev">${I.chev}</span></button></div>`;
+}
+function wrOpen() { const L = wrCollect(); if (!L.length) { toast("아직 모르는 단어로 표시한 단어가 없어요"); return; } WR = { list: xShuffle(L), i: 0, flip: false, know: 0, again: 0 }; wrDraw(); }
+function wrDraw() {
+  let el = $("wr"); if (!WR) { if (el) el.remove(); render(); return; }
+  if (!el) { el = document.createElement("div"); el.id = "wr"; el.className = "ra"; el.setAttribute("role", "dialog"); document.body.appendChild(el); }
+  const c = WR.list[WR.i];
+  el.innerHTML = `<div class="top"><div class="in"><button class="link" id="wrClose" style="justify-self:start">닫기</button><div class="ttl">틀린 단어</div><div class="tm">${Math.min(WR.i + 1, WR.list.length)} / ${WR.list.length}</div></div></div>
+  <div class="body"><div class="wrap" style="padding-top:16px">${c ? `<button class="vcard" id="wrFlip"><span class="vw">${esc(c.w)}</span>${WR.flip ? `${c.ko ? `<span class="vk">${esc(c.ko)}</span>` : `<span class="small" style="margin-top:12px">지문에서 이 단어를 누르면 문맥 속 뜻을 볼 수 있어요</span>`}${c.easy ? `<span class="ve">${esc(c.easy)} → ${esc(c.w)}</span>` : ""}${c.ex ? `<span class="vx">${esc(c.ex)}</span>` : ""}<span class="small" style="margin-top:12px">${esc(c.title)}</span>` : `<span class="small" style="margin-top:14px">눌러서 뜻 보기</span>`}</button>
+    <div class="row" style="margin-top:14px;gap:10px"><button class="btn gray" id="wrAgain" style="flex:1">아직 몰라요</button><button class="btn" id="wrKnow" style="flex:1">알아요</button></div>
+    <button class="link" id="wrSay" style="display:flex;align-items:center;gap:4px;margin:10px auto 0">${I.speaker}듣기</button>`
+    : `<section class="card" style="text-align:center;padding:28px 20px"><div class="band">${WR.know} / ${WR.know + WR.again}</div><div class="muted" style="margin-top:8px">${WR.again ? `아직 모르는 단어 ${WR.again}개는 목록에 남겨 두었어요.` : "모두 알았어요. 목록에서 뺐어요."}</div><button class="btn wide" id="wrClose" style="margin-top:18px">닫기</button></section>`}</div></div>`;
+}
+document.addEventListener("click", e => {
+  const b = e.target.closest && e.target.closest("#wrOpen,#wr button"); if (!b) return;
+  if (b.id === "wrOpen") { e.preventDefault(); wrOpen(); return; }
+  if (!WR) return; e.preventDefault(); e.stopPropagation();
+  const c = WR.list[WR.i];
+  if (b.id === "wrClose") { WR = null; wrDraw(); return; }
+  if (b.id === "wrFlip") { WR.flip = !WR.flip; wrDraw(); return; }
+  if (b.id === "wrSay" && c) { raSayOnce(c.w); return; }
+  if ((b.id === "wrKnow" || b.id === "wrAgain") && c) {
+    if (b.id === "wrKnow") { const g = prog(c.id); g.unk = (g.unk || []).filter(u => u !== c.w); touch(c.id); WR.know++; } else WR.again++;
+    WR.i++; WR.flip = false; wrDraw();
+  }
+}, true);
 function openRA() {
   const p = P();
   RA = { pids: p.paragraphs.map(x => x.id), all: true, on: false, finals: "", partial: "", t0: 0, used: 0, res: null, msg: "" };
@@ -2957,7 +3034,8 @@ document.addEventListener("click", async e => {
   if (d.fs != null) { store.fs = +d.fs; saveLocal(); applyFs(); render(); fsSheet(); return; }
   if (d.hlrecolor) { const [p, a, c] = d.hlrecolor.split("|"), L = hlList("P:" + store.current, true), h = L.find(x => x.p === p && x.a === +a); if (h) { h.c = c; hlSave("P:" + store.current); render(); wordSheet(lastWord[0], lastWord[1]); } return; }
   if (d.hlrm) { const [p, a] = d.hlrm.split("|"), L = hlList("P:" + store.current, true), i = L.findIndex(x => x.p === p && x.a === +a); if (i >= 0) { L.splice(i, 1); hlSave("P:" + store.current); } render(); wordSheet(lastWord[0], lastWord[1]); toast("형광펜을 지웠어요"); return; }
-  if (d.say) { const x = P().paragraphs.find(x => x.id === d.say); if (x) speak(x.text, x.id); return; }
+  if (d.say) { const x = P().paragraphs.find(x => x.id === d.say); if (!x) return; if (speaking === x.id) { stopSpeak(); return; } lsPlay([x.id], x.id); return; }
+  if (d.sayall) { if (speaking === "all") { stopSpeak(); return; } lsPlay(P().paragraphs.map(x => x.id), "all"); return; }
   if (d.speak) { speak(d.speak, "w:" + d.speak); return; }
   if (b.classList.contains("w")) {
     if (store.tab === "para") { const key = d.p + ":" + d.k; if (store.tab === "para" && qs().length && (cur == null || qState(qs()[qi]).chunks[cur])) { toast("먼저 문제의 덩어리를 누르세요"); return; } picks.has(key) ? picks.delete(key) : picks.add(key); b.classList.toggle("pick"); return; }
@@ -2983,12 +3061,13 @@ document.addEventListener("click", async e => {
   if (d.model) { modelOpen[d.model] = !modelOpen[d.model]; render(); return; }
   if (d.hidep) { hidePara[d.hidep] = !hidePara[d.hidep]; render(); return; }
   if (d.check) { const g = prog(); g.checks[d.check] = !g.checks[d.check]; touch(id); b.classList.toggle("on"); return; }
+  if (d.rewrite) { const t = $("memo-" + d.rewrite); if (t) { t.focus(); t.setSelectionRange(t.value.length, t.value.length); } return; }
   if (d.fb) {
     const x = P().paragraphs.find(y => y.id === d.fb), m = prog().memos[d.fb] || "";
     fbBusy[d.fb] = true; render();
     try {
-      const r = await askJSON(`IELTS 리딩 일타강사로서 학생의 문단 메모를 첨삭하세요. 좋은 메모 기준: 맨 앞 [기능] 라벨, 핵심만 25단어 이내, 숫자·이름 유지, 증감·인과는 기호(↑ ↓ → ←), 추측 표현에는 ?, 반론은 줄바꿈 후 vs, 영어 약어. JSON만: {"score":1~5 정수,"good":["한국어 짧게"],"missing":["문단에서 빠진 핵심이나 고칠 점, 한국어 짧게"],"better":"고쳐 쓴 메모(같은 형식, 줄바꿈은 \\n)"}\n문단:\n${x.text}\n${x.memo ? "참고용 모범 메모:\n" + x.memo + "\n" : ""}학생 메모:\n${m}`, { modelTier: "default" });
-      prog().fb[d.fb] = { score: Math.max(1, Math.min(5, parseInt(r.score) || 3)), good: (r.good || []).map(str).slice(0, 3), missing: (r.missing || []).map(str).slice(0, 4), better: str(r.better).replace(/\\n/g, "\n") };
+      const r = await askJSON(`IELTS 리딩 일타강사로서 학생의 문단 메모를 첨삭하세요. 좋은 메모 기준: 맨 앞 [기능] 라벨, 핵심만 25단어 이내, 숫자·이름 유지, 증감·인과는 기호(↑ ↓ → ←), 추측 표현에는 ?, 반론은 줄바꿈 후 vs, 영어 약어. JSON만: {"score":1~5 정수,"good":["잘한 점, 한국어 짧게"],"missing":["무엇이 빠졌는지 종류만 말하기(예: 문단의 결론, 대조되는 두 대상, 숫자). 본문 단어나 답을 직접 쓰지 말 것, 한국어 짧게"],"how":["다음 메모에서 할 방법 한 가지씩(예: 맨 앞에 [문제] 같은 기능 라벨을 붙여 보세요, 원인과 결과를 → 로 이어 보세요). 답이 되는 단어는 쓰지 말 것, 최대 3개"],"ask":"학생이 문단을 다시 읽으며 스스로 물을 질문 하나, 한국어"}\n절대 고쳐 쓴 메모나 모범 메모를 주지 마세요. 학생이 스스로 다시 쓰게 하는 과외 선생님처럼 방법만 알려 주세요.\n문단:\n${x.text}\n${x.memo ? "선생님만 보는 참고 메모(학생에게 보여 주지 말 것):\n" + x.memo + "\n" : ""}학생 메모:\n${m}`, { modelTier: "default" });
+      prog().fb[d.fb] = { score: Math.max(1, Math.min(5, parseInt(r.score) || 3)), good: (r.good || []).map(str).slice(0, 3), missing: (r.missing || []).map(str).slice(0, 4), how: (r.how || []).map(str).filter(Boolean).slice(0, 3), ask: str(r.ask) };
       touch(id);
     } catch (er) { toast(aiErr(er)); }
     fbBusy[d.fb] = false; render(); return;
