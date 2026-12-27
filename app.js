@@ -13,7 +13,7 @@ var LOOK = CFG.look === 'classic' ? 'classic' : 'clean';  /* 처음 디자인(cl
 if (LOOK === 'classic') document.documentElement.classList.add('classic');
 if (APP === 'onestory') document.documentElement.classList.add('story');         /* 단어장 앱에서 원스토리 앱으로 가는 주소 */
 var ASSET = CFG.assetBase || '';            /* 원스토리 페이지·PDF 위치 (배포 사이트에서는 빈 값) */
-var VERSION = '2.15.1';
+var VERSION = '2.16.0';
 function $(s, el) { return (el || document).querySelector(s); }
 function $$(s, el) { return Array.prototype.slice.call((el || document).querySelectorAll(s)); }
 function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -999,53 +999,90 @@ VIEWS.mywords = function (v, p) {
 var BOOKS = [['Genesis','창세기','GEN',50],['Exodus','출애굽기','EXO',40],['Leviticus','레위기','LEV',27],['Numbers','민수기','NUM',36],['Deuteronomy','신명기','DEU',34],['Joshua','여호수아','JOS',24],['Judges','사사기','JDG',21],['Ruth','룻기','RUT',4],['1 Samuel','사무엘상','1SA',31],['2 Samuel','사무엘하','2SA',24],['1 Kings','열왕기상','1KI',22],['2 Kings','열왕기하','2KI',25],['1 Chronicles','역대상','1CH',29],['2 Chronicles','역대하','2CH',36],['Ezra','에스라','EZR',10],['Nehemiah','느헤미야','NEH',13],['Esther','에스더','EST',10],['Job','욥기','JOB',42],['Psalm','시편','PSA',150],['Proverbs','잠언','PRO',31],['Ecclesiastes','전도서','ECC',12],['Song of Songs','아가','SNG',8],['Isaiah','이사야','ISA',66],['Jeremiah','예레미야','JER',52],['Lamentations','예레미야애가','LAM',5],['Ezekiel','에스겔','EZK',48],['Daniel','다니엘','DAN',12],['Hosea','호세아','HOS',14],['Joel','요엘','JOL',3],['Amos','아모스','AMO',9],['Obadiah','오바댜','OBA',1],['Jonah','요나','JON',4],['Micah','미가','MIC',7],['Nahum','나훔','NAM',3],['Habakkuk','하박국','HAB',3],['Zephaniah','스바냐','ZEP',3],['Haggai','학개','HAG',2],['Zechariah','스가랴','ZEC',14],['Malachi','말라기','MAL',4],['Matthew','마태복음','MAT',28],['Mark','마가복음','MRK',16],['Luke','누가복음','LUK',24],['John','요한복음','JHN',21],['Acts','사도행전','ACT',28],['Romans','로마서','ROM',16],['1 Corinthians','고린도전서','1CO',16],['2 Corinthians','고린도후서','2CO',13],['Galatians','갈라디아서','GAL',6],['Ephesians','에베소서','EPH',6],['Philippians','빌립보서','PHP',4],['Colossians','골로새서','COL',4],['1 Thessalonians','데살로니가전서','1TH',5],['2 Thessalonians','데살로니가후서','2TH',3],['1 Timothy','디모데전서','1TI',6],['2 Timothy','디모데후서','2TI',4],['Titus','디도서','TIT',3],['Philemon','빌레몬서','PHM',1],['Hebrews','히브리서','HEB',13],['James','야고보서','JAS',5],['1 Peter','베드로전서','1PE',5],['2 Peter','베드로후서','2PE',3],['1 John','요한일서','1JN',5],['2 John','요한이서','2JN',1],['3 John','요한삼서','3JN',1],['Jude','유다서','JUD',1],['Revelation','요한계시록','REV',22]];
 var BV = { ko: [['GAE', '개역개정'], ['SAENEW', '새번역']], en: [['ESV', 'ESV'], ['NIV', 'NIV'], ['NLT', 'NLT'], ['NKJV', 'NKJV'], ['KJV', 'KJV'], ['WEB', 'WEB']] };
 VIEWS.bible = function (v) {
-  var st = store.get('jwm2.bible', { l: 'ko', ko: 'GAE', en: 'ESV', b: 42, c: 1 });
+  var st = store.get('jwm2.bible', { l: 'ko', ko: 'KRV', en: 'KJV', b: 42, c: 1 });
+  if (st.ko !== 'KRV') st.ko = 'KRV';
+  if (st.en !== 'KJV' && st.en !== 'WEB') st.en = 'KJV';
   function save() { store.set('jwm2.bible', st); }
-  function url() {
-    var b = BOOKS[st.b];
-    if (st.l === 'ko') return 'https://bible.bskorea.or.kr/bible/' + (st.ko === 'SAENEW' ? 'RNKSV' : 'NKRV') + '/' + b[2] + '.' + st.c; /* 대한성서공회 성경플랫폼: 휴대폰 화면 폭에 맞춰 줍니다 */
-    return 'https://www.biblegateway.com/passage/?search=' + encodeURIComponent(b[0] + ' ' + st.c) + '&version=' + st.en + '&interface=print';
-  }
+  /* 앱 안에서 바로 보여 주는 번역은 저작권이 끝난 것만: 개역한글 · KJV · WEB.
+     개역개정 · 새번역 · ESV 같은 번역은 저작권 때문에 그 출판사 화면으로 엽니다. */
+  var EXT = { ko: [['NKRV', '개역개정'], ['RNKSV', '새번역']], en: [['ESV', 'ESV'], ['NIV', 'NIV'], ['NLT', 'NLT']] };
+  function extUrl(code) { var b = BOOKS[st.b]; return st.l === 'ko' ? 'https://bible.bskorea.or.kr/bible/' + code + '/' + b[2] + '.' + st.c : 'https://www.biblegateway.com/passage/?search=' + encodeURIComponent(b[0] + ' ' + st.c) + '&version=' + code; }
   function title() { var b = BOOKS[st.b]; return st.l === 'ko' ? b[1] + ' ' + st.c + '장' : b[0] + ' ' + st.c; }
+  var cache = {}, want = '';
+  function key() { return (st.l === 'ko' ? 'KRV' : st.en) + ':' + st.b + ':' + st.c; }
+  function clean(t) { return String(t || '').replace(/<S>\d+<\/S>/g, '').replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim(); }
+  async function load(k) {
+    if (cache[k]) return cache[k];
+    try { var c0 = JSON.parse(localStorage.getItem('jwm2.bt.' + k) || 'null'); if (c0 && c0.length) return (cache[k] = c0); } catch (e) {}
+    var b = BOOKS[st.b], vs;
+    if (st.l === 'ko') {
+      var r = await fetch('https://bolls.life/get-text/KRV/' + (st.b + 1) + '/' + st.c + '/');
+      var j = await r.json();
+      vs = j.map(function (o) { return [o.verse, clean(o.text)]; });
+    } else {
+      var r2 = await fetch('https://bible-api.com/' + encodeURIComponent(b[0] + ' ' + st.c) + '?translation=' + st.en.toLowerCase());
+      var j2 = await r2.json();
+      vs = (j2.verses || []).map(function (o) { return [o.verse, clean(o.text)]; });
+    }
+    vs = vs.filter(function (x) { return x[1]; });
+    if (!vs.length) throw new Error('empty');
+    cache[k] = vs;
+    try { localStorage.setItem('jwm2.bt.' + k, JSON.stringify(vs)); } catch (e) {}
+    return vs;
+  }
+  async function fill() {
+    var k = key(); want = k;
+    var box = $('.btext', v); if (!box) return;
+    box.innerHTML = '<p class="bnote">불러오는 중…</p>';
+    try {
+      var vs = await load(k);
+      if (want !== k || !box.isConnected) return;
+      box.innerHTML = '<h2 class="bttl">' + esc(title()) + '</h2>'
+        + vs.map(function (x) { return '<p class="bv"><sup>' + x[0] + '</sup>' + esc(x[1]) + '</p>'; }).join('')
+        + '<p class="bsrc">' + (st.l === 'ko' ? '개역한글 · 저작권이 끝난 번역' : st.en === 'KJV' ? 'King James Version · public domain' : 'World English Bible · public domain') + '</p>';
+      box.scrollTop = 0;
+    } catch (e) {
+      if (want !== k) return;
+      box.innerHTML = '<p class="bnote">본문을 불러오지 못했어요. 인터넷 연결을 확인해 주세요.</p>';
+    }
+  }
   function paint() {
-    var vers = BV[st.l], curV = st.l === 'ko' ? st.ko : st.en;
-    v.innerHTML = nav('', { noBack: true, center: '<button class="navtitle" data-pick>' + esc(title()) + icon('down') + '</button>', right: '<button class="nb" data-ext aria-label="새 창에서 열기">' + icon('ext') + '</button>' })
-      + '<div class="bhead"><div class="seg"><button data-l="ko"' + (st.l === 'ko' ? ' class="on"' : '') + '>한</button><button data-l="en"' + (st.l === 'en' ? ' class="on"' : '') + '>EN</button></div><div class="hchips">' + vers.map(function (x) { return '<button class="chip' + (x[0] === curV ? ' on' : '') + '" data-v="' + x[0] + '">' + x[1] + '</button>'; }).join('') + '</div>' + (st.l === 'ko' ? '<button class="chip crop' + (crop ? ' on' : '') + '" data-crop aria-pressed="' + crop + '">본문만</button>' : '') + '</div>'
-      + '<div class="fw"><iframe class="frame" title="성경 본문" referrerpolicy="no-referrer" src="' + esc(url()) + '"></iframe>' + '</div>'
+    var ins = st.l === 'ko' ? [['KRV', '개역한글']] : [['KJV', 'KJV'], ['WEB', 'WEB']], cur = st.l === 'ko' ? 'KRV' : st.en;
+    v.innerHTML = nav('', { noBack: true, center: '<button class="navtitle" data-pick>' + esc(title()) + icon('down') + '</button>', right: '<button class="nb" data-ext aria-label="다른 번역 보기">' + icon('ext') + '</button>' })
+      + '<div class="bhead"><div class="seg"><button data-l="ko"' + (st.l === 'ko' ? ' class="on"' : '') + '>한</button><button data-l="en"' + (st.l === 'en' ? ' class="on"' : '') + '>EN</button></div><div class="hchips">'
+      + ins.map(function (x) { return '<button class="chip' + (x[0] === cur ? ' on' : '') + '" data-v="' + x[0] + '">' + x[1] + '</button>'; }).join('')
+      + EXT[st.l].map(function (x) { return '<button class="chip ext" data-x="' + x[0] + '">' + x[1] + icon('ext') + '</button>'; }).join('') + '</div></div>'
+      + '<div class="btext" lang="' + st.l + '"></div>'
       + '<div class="toolbar"><button class="icb" data-c="-1" aria-label="이전 장">' + icon('back') + '</button><button class="btn sm" data-listen>' + icon('speaker') + '듣기</button><button class="btn sm" data-more>함께 보기</button><button class="icb" data-c="1" aria-label="다음 장">' + icon('chev') + '</button></div>';
     v.appendChild(tabbar('bible'));
-    fitFrame();
+    fill();
   }
-  var crop = store.get('jwm2.bibleCrop', true);
-  function fitFrame() { /* 대한성서공회 화면에서 머리 부분을 잘라 본문만 보이게 합니다 */
-    var w = $('.fw', v), fr = $('.frame', v); if (!w || !fr) return;
-    var W = w.clientWidth, H = w.clientHeight; if (!W || !H) return;
-    var off = st.l === 'ko' && crop ? 100 : 0; /* 머리 부분(로고 · 가입 안내)만 잘라 냅니다. 폭은 화면 그대로 */
-    fr.style.width = '100%'; fr.style.height = (H + off) + 'px'; fr.style.transform = off ? 'translateY(-' + off + 'px)' : 'none';
-  }
-  window.addEventListener('resize', fitFrame);
+  function fitFrame() {}
   var listening = false;
   async function listen(btn) {
     if (listening) { listening = false; Voice.stop(); btn.innerHTML = icon('speaker') + '듣기'; return; }
     listening = true; btn.innerHTML = icon('pause') + '멈춤';
-    var b = BOOKS[st.b], verses = null;
-    try { /* 저작권이 끝난 번역(개역한글 · WEB)으로 읽어 줍니다 */
-      if (st.l === 'ko') { var r = await fetch('https://bolls.life/get-text/KRV/' + (st.b + 1) + '/' + st.c + '/'); var j = await r.json(); verses = j.map(function (o) { return String(o.text || '').replace(/<[^>]+>/g, ''); }); }
-      else { var r2 = await fetch('https://bible-api.com/' + encodeURIComponent(b[0] + ' ' + st.c) + '?translation=web'); var j2 = await r2.json(); verses = (j2.verses || []).map(function (o) { return String(o.text || '').replace(/\s+/g, ' ').trim(); }); }
-    } catch (e) { verses = null; }
+    var verses = null;
+    try { verses = (await load(key())).map(function (x) { return x[1]; }); } catch (e) { verses = null; }
     if (!verses || !verses.length) { listening = false; btn.innerHTML = icon('speaker') + '듣기'; toast('본문 소리를 불러오지 못했어요. 인터넷 연결을 확인해 주세요'); return; }
-    toast(st.l === 'ko' ? '개역한글로 읽어 드려요' : 'WEB 번역으로 읽어 드려요');
-    for (var n = 0; n < verses.length && listening; n++) { var res = await Voice.say(verses[n], st.l === 'ko' ? 'ko' : 'en', n ? { keep: true } : {}); if (res !== 'ok') break; }
+    var ps = $$('.btext .bv', v);
+    for (var n = 0; n < verses.length && listening; n++) {
+      ps.forEach(function (p, i) { p.classList.toggle('on', i === n); });
+      if (ps[n]) ps[n].scrollIntoView({ block: 'center', behavior: 'smooth' });
+      var res = await Voice.say(verses[n], st.l === 'ko' ? 'ko' : 'en', n ? { keep: true } : {});
+      if (res !== 'ok') break;
+    }
+    ps.forEach(function (p) { p.classList.remove('on'); });
     listening = false; if (btn.isConnected) btn.innerHTML = icon('speaker') + '듣기';
   }
   paint();
   v.addEventListener('click', function (e) {
     var b = e.target.closest('button'); if (!b || b.closest('.tabbar')) return;
-    if (b.dataset.l) { st.l = b.dataset.l; save(); paint(); }
-    else if (b.dataset.v) { if (st.l === 'ko') st.ko = b.dataset.v; else st.en = b.dataset.v; save(); paint(); }
+    if (b.dataset.l) { st.l = b.dataset.l; save(); Voice.stop(); listening = false; paint(); }
+    else if (b.dataset.v) { if (st.l === 'en') st.en = b.dataset.v; save(); Voice.stop(); listening = false; paint(); }
+    else if (b.dataset.x) openExt(extUrl(b.dataset.x));
     else if (b.dataset.c) { var c = st.c + (+b.dataset.c); if (c < 1) { if (st.b > 0) { st.b--; c = BOOKS[st.b][3]; } else c = 1; } else if (c > BOOKS[st.b][3]) { if (st.b < 65) { st.b++; c = 1; } else c = BOOKS[st.b][3]; } st.c = c; save(); Voice.stop(); listening = false; paint(); }
-    else if (b.hasAttribute('data-crop')) { crop = !crop; store.set('jwm2.bibleCrop', crop); b.classList.toggle('on', crop); b.setAttribute('aria-pressed', String(crop)); fitFrame(); }
-    else if (b.hasAttribute('data-ext')) openExt(url());
+    else if (b.hasAttribute('data-ext')) openExt(extUrl(EXT[st.l][0][0]));
     else if (b.hasAttribute('data-listen')) listen(b);
     else if (b.hasAttribute('data-more')) sheet('함께 보기', '<div class="list">' + [['qt', 'sheet', '매일성경 오늘 본문', '성서유니온 · 본문과 해설'], ['life', 'video', '21세기 말씀의 삶', '유튜브']].map(function (x) { return '<button class="row" data-l2="' + x[0] + '"><span class="ic">' + icon(x[1]) + '</span><span class="tx"><b>' + x[2] + '</b><small>' + x[3] + '</small></span><span class="chev">' + icon('ext') + '</span></button>'; }).join('') + '</div>', function (el) { el.addEventListener('click', function (e2) { var r = e2.target.closest('[data-l2]'); if (r) { closeSheet(); openExt(LINKS[r.dataset.l2]); } }); });
     else if (b.hasAttribute('data-pick')) {

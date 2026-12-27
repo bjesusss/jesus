@@ -616,3 +616,13 @@ html.hastb .setsub .list .row{min-height:44px;padding-top:4px;padding-bottom:4px
 .contbtn.on{background:var(--accent);color:var(--accent-ink)}
 .wtools .icb[data-loop][aria-pressed=true]{background:var(--accent-soft);color:var(--accent)}
 .fw .frame{min-width:100%;max-width:100%}
+/* v2.15.2 성경 본문을 앱 안에서 */
+.btext{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:6px 20px 24px}
+.btext .bttl{font-size:22px;font-weight:700;margin:6px 0 12px}
+.btext .bv{margin:0 0 10px;font-size:18px;line-height:1.75;word-break:keep-all;overflow-wrap:anywhere}
+.btext .bv sup{font-size:12px;color:var(--accent);font-weight:600;margin-right:6px;vertical-align:.45em}
+.btext .bv.on{background:var(--accent-soft);border-radius:8px;margin-left:-6px;margin-right:-6px;padding:0 6px}
+.btext .bnote{color:var(--sub);text-align:center;margin-top:40px;font-size:16px}
+.btext .bsrc{color:var(--sub);font-size:13px;margin-top:18px}
+.hchips .chip.ext{color:var(--sub)}
+.hchips .chip.ext svg{width:13px;height:13px;margin-left:3px;vertical-align:-1px}
