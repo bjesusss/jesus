@@ -12,7 +12,7 @@ var LOOK = CFG.look === 'classic' ? 'classic' : 'clean';  /* 처음 디자인(cl
 if (LOOK === 'classic') document.documentElement.classList.add('classic');
 if (APP === 'onestory') document.documentElement.classList.add('story');         /* 단어장 앱에서 원스토리 앱으로 가는 주소 */
 var ASSET = CFG.assetBase || '';            /* 원스토리 페이지·PDF 위치 (배포 사이트에서는 빈 값) */
-var VERSION = '2.5.0';
+var VERSION = '2.5.2';
 function $(s, el) { return (el || document).querySelector(s); }
 function $$(s, el) { return Array.prototype.slice.call((el || document).querySelectorAll(s)); }
 function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -841,7 +841,7 @@ VIEWS.picture = function (v, p) {
   v.innerHTML = nav('', { center: '<button class="navtitle" data-day>그림 기억' + icon('down') + '</button>', right: '<button class="nb" data-mean aria-label="뜻 보이기·숨기기">뜻</button>' }) + '<div class="qwrap pfit" id="hB"><p style="text-align:center;color:var(--ink-2);padding:40px 0">그림을 불러오는 중…</p></div>'
     + '<div class="toolbar"><button class="icb" data-prev aria-label="이전">' + icon('back') + '</button><span id="hN" style="font-size:14px;color:var(--ink-2);font-variant-numeric:tabular-nums"></span><button class="play" data-play aria-label="읽어 주기">' + icon('play') + '</button><span style="width:44px"></span><button class="icb" data-next aria-label="다음">' + icon('chev') + '</button></div>';
   bindBack(v);
-  var B = $('#hB', v), day = p.day || S.pos.day || 1, list = [], i = p.i || 0, showMean = store.get('jwm2.picMean', true), tok = 0, playing = false;
+  var B = $('#hB', v), day = p.day || S.pos.day || 1, list = [], i = p.i || 0, showMean = store.get('jwm2.picMean', true), tok = 0, playing = false, runNo = 0;
   loadHC().then(function () { setDay(day, i); }).catch(function () { B.innerHTML = '<p style="text-align:center;color:var(--ink-2);padding:40px 16px">그림 파일을 불러오지 못했어요. 인터넷 연결을 확인해 주세요.</p>'; });
   function daysWithPics() { var s = {}; DATA.forEach(function (x) { if (HC.map[x.id] != null) s[x.day] = 1; }); return Object.keys(s).map(Number).sort(function (a, b) { return a - b; }); }
   function setDay(d, start) {
@@ -857,18 +857,47 @@ VIEWS.picture = function (v, p) {
     hcCard(HC.map[x.id]).then(function (c) {
       if (my !== tok) return;
       B.innerHTML = '<div class="pcard"><button class="pimg" data-zoom aria-label="그림 크게 보기"><img src="' + esc(c.img) + '" alt="' + esc(c.w) + ' 그림"></button>'
-        + '<div class="pw">' + esc(c.w) + '</div><div class="pmeta">' + esc(c.i || x.ipa) + (c.k ? ' · ' + esc(c.k) : '') + '</div>'
-        + '<div class="pmean"' + (showMean ? '' : ' hidden') + ' data-m>' + esc(c.m || x.meaning) + '</div>'
-        + ((c.s && c.s.length) ? '<div class="psyn">' + c.s.slice(0, 4).map(function (s) { return '<button class="prow" data-sayw="' + esc(s[0]) + '"><b>' + esc(s[0]) + '</b><span' + (showMean ? '' : ' hidden') + ' data-m>' + esc(s[2]) + '</span></button>'; }).join('') + '</div>' : '')
+        + '<div class="ptext">' + picText(x, c) + '</div>'
         + '</div>';
+      fitText();
       [1, -1].forEach(function (d) { var y = list[i + d]; if (y) hcCard(HC.map[y.id]).catch(function () {}); });
     }).catch(function () { if (my === tok) B.innerHTML = '<div class="card"><p style="text-align:center;color:var(--ink-2)">이 그림을 불러오지 못했어요.</p></div>'; });
+  }
+  /* 설정 → 그림 기억에서 켠 항목만 화면에 보이고, 재생할 때도 같은 항목을 읽습니다 */
+  function picText(x, c) {
+    var Q = S.pic, hid = showMean ? '' : ' hidden', ko = function (t) { return '<small' + hid + ' data-m>' + esc(t) + '</small>'; };
+    var say = function (cls, t, inner) { return '<button class="' + cls + '" data-sayw="' + esc(t) + '">' + inner + '</button>'; };
+    var h = Q.pw ? '<div class="pw">' + esc(c.w) + '</div><div class="pmeta">' + esc(c.i || x.ipa) + (c.k ? ' · ' + esc(c.k) : '') + '</div>' : '';
+    if (Q.pm) h += '<div class="pmean"' + hid + ' data-m>' + esc(c.m || x.meaning) + '</div>';
+    var cl = (Q.pc || Q.pck) ? (x.collocations || []).slice(0, 3).map(function (t) {
+      var k = Q.pck ? secondPart(t) : ''; return (Q.pc ? say('pline', collSpeak(t), '<b>' + collHtml(t) + '</b>' + (k ? ko(k) : '')) : k ? '<div class="pline">' + ko(k) + '</div>' : '');
+    }).join('') : '';
+    if (cl) h += '<div class="pgrp">' + cl + '</div>';
+    var ex = (Q.pe && x.example ? say('pline', plain(x.example), '<b>' + marked(x.example) + '</b>' + (Q.pek && x.ko ? ko(x.ko) : '')) : Q.pek && x.ko ? '<div class="pline">' + ko(x.ko) + '</div>' : '');
+    if (ex) h += '<div class="pgrp">' + ex + '</div>';
+    var sy = picSyn(x, c).map(function (s) {
+      var top = (Q.sw ? '<b>' + esc(s.w) + '</b>' : '') + (Q.sc && s.core ? '<span' + hid + ' data-m>' + esc(s.core) + '</span>' : '');
+      var sub = (Q.sd && s.desc ? ko(s.desc) : '') + (Q.scol && s.col ? '<em>' + esc(s.col) + '</em>' : '') + (Q.scolk && s.colk ? ko(s.colk) : '');
+      return top || sub ? say('prow', s.w, (top ? '<i class="ptop">' + top + '</i>' : '') + sub) : '';
+    }).join('');
+    if (sy) h += '<div class="psyn">' + sy + '</div>';
+    return h;
+  }
+  function picSyn(x, c) {
+    return ((c && c.s) || []).slice(0, 4).map(function (s) {
+      var d = (x.synonyms || []).filter(function (z) { return String(z[1]).toLowerCase() === String(s[0]).toLowerCase(); })[0] || [];
+      return { w: s[0], core: s[2], desc: s[3], col: d[3], colk: d[4] };
+    });
+  }
+  function fitText() { /* 항목을 많이 켜면 글자와 줄 간격을 줄여 한 화면에 맞춥니다 */
+    var card = $('.pcard', B), t = $('.ptext', B); if (!t) return;
+    for (var z = 1; z >= 0.66; z -= 0.04) { t.style.setProperty('--pz', z.toFixed(2)); card.classList.toggle('dense', z < 0.95); if (t.scrollHeight <= t.clientHeight + 1) return; }
   }
   function svgIcon(k) { var s = HC.icons && HC.icons[k]; if (!s) return ''; return '<svg viewBox="0 0 120 80" width="40" height="40" aria-hidden="true">' + s + '</svg>'; }
   function stopPlay() { playing = false; Voice.stop(); $('[data-play]', v).innerHTML = icon('play'); }
   async function play() {
     if (playing) { stopPlay(); return; }
-    playing = true; $('[data-play]', v).innerHTML = icon('pause');
+    playing = true; var run = ++runNo; $('[data-play]', v).innerHTML = icon('pause');
     var x = list[i], c = await hcCard(HC.map[x.id]).catch(function () { return null; });
     var Q = S.pic, seq = [];
     if (Q.pw) seq.push([x.word, 'en']);
@@ -876,25 +905,23 @@ VIEWS.picture = function (v, p) {
     (x.collocations || []).slice(0, 3).forEach(function (cl) { if (Q.pc) seq.push([collSpeak(cl), 'en']); if (Q.pck && secondPart(cl)) seq.push([secondPart(cl), 'ko']); });
     if (Q.pe && x.example) seq.push([x.example, 'en']);
     if (Q.pek && x.ko) seq.push([x.ko, 'ko']);
-    var SY = c && c.s ? c.s : [];
-    SY.forEach(function (sy) {
-      if (Q.sw) seq.push([sy[0], 'en']);
-      if (Q.sc && sy[2]) seq.push([sy[2], 'ko']);
-      if (Q.sd && sy[3]) seq.push([sy[3], 'ko']);
-      var ds = (x.synonyms || []).filter(function (z) { return String(z[1]).toLowerCase() === String(sy[0]).toLowerCase(); })[0];
-      if (ds && Q.scol && ds[3]) seq.push([ds[3], 'en']);
-      if (ds && Q.scolk && ds[4]) seq.push([ds[4], 'ko']);
+    picSyn(x, c).forEach(function (s) {
+      if (Q.sw) seq.push([s.w, 'en']);
+      if (Q.sc && s.core) seq.push([s.core, 'ko']);
+      if (Q.sd && s.desc) seq.push([s.desc, 'ko']);
+      if (Q.scol && s.col) seq.push([s.col, 'en']);
+      if (Q.scolk && s.colk) seq.push([s.colk, 'ko']);
     });
     if (!seq.length) seq.push([x.word, 'en']);
-    for (var n = 0; n < seq.length && playing; n++) { var r = await Voice.say(seq[n][0], seq[n][1]); if (r !== 'ok') break; await wait(S.gap * 1000); }
-    if (playing) stopPlay();
+    for (var n = 0; n < seq.length && playing && run === runNo; n++) { var r = await Voice.say(seq[n][0], seq[n][1]); if (r !== 'ok') break; await wait(S.gap * 1000); }
+    if (playing && run === runNo) stopPlay();
   }
   function move(d) { var k = i + d; if (k < 0 || k >= list.length) return; stopPlay(); i = k; render(); if (S.autoSpeak) Voice.say(list[i].word, 'en'); }
   v.addEventListener('click', function (e) {
     var b = e.target.closest('button'); if (!b) return;
     if (b.hasAttribute('data-prev')) move(-1); else if (b.hasAttribute('data-next')) move(1);
     else if (b.hasAttribute('data-play')) play();
-    else if (b.hasAttribute('data-mean')) { showMean = !showMean; store.set('jwm2.picMean', showMean); $$('[data-m]', v).forEach(function (m) { m.hidden = !showMean; }); }
+    else if (b.hasAttribute('data-mean')) { showMean = !showMean; store.set('jwm2.picMean', showMean); $$('[data-m]', v).forEach(function (m) { m.hidden = !showMean; }); fitText(); }
     else if (b.dataset.sayw) Voice.say(b.dataset.sayw, 'en');
     else if (b.hasAttribute('data-zoom')) { var z = document.createElement('div'); z.className = 'zoom'; z.innerHTML = '<img alt="" src="' + $('img', b).src + '">'; z.onclick = function () { z.remove(); }; document.body.appendChild(z); }
     else if (b.hasAttribute('data-day') && HC) { var ds = daysWithPics(); var h = '<div class="daygrid">' + ds.map(function (d) { return '<button class="chip' + (d === day ? ' on' : '') + '" data-d="' + d + '">' + d + '</button>'; }).join('') + '</div><p class="help">그림이 있는 Day만 보여요.</p>'; sheet('그림 기억 · Day', h, function (el) { el.addEventListener('click', function (e2) { var c = e2.target.closest('[data-d]'); if (c) { closeSheet(); stopPlay(); setDay(+c.dataset.d, 0); } }); }); }
@@ -1152,7 +1179,7 @@ VIEWS.settings = function (v) {
       + '<div class="field"><b>뒷면 · 보이고 읽어 줄 항목</b>' + grid('back', [['meaning', '한국어 뜻'], ['synonyms', '동의어'], ['synColl', '동의어 콜로케이션'], ['example', '예문 영어'], ['paraphrase', '패러프레이징'], ['korean', '예문 한국어']]) + '</div>'
       + '<div class="field"><b>단어 화면</b><div class="list"><button class="row" data-sw="rail"><span class="tx"><b>오른쪽 단어 목록</b></span>' + sw(S.rail) + '</button><button class="row" data-sw="autoSpeak"><span class="tx"><b>단어 넘길 때 자동 발음</b></span>' + sw(S.autoSpeak) + '</button></div></div>';
     var picH = APP === 'onestory' ? '' : ''
-      + '<div class="field"><b>전체 재생 때 읽을 항목</b>' + grid('pic', [['pw', '표제어 영어'], ['pm', '표제어 한국어 뜻'], ['pc', '표제어 콜로케이션'], ['pck', '콜로케이션 한국어 뜻'], ['pe', '표제어 예문'], ['pek', '예문 한국어 뜻'], ['sw', '동의어 영어'], ['sc', '동의어 핵심 한 줄'], ['sd', '동의어 설명 문장'], ['scol', '동의어 콜로케이션'], ['scolk', '동의어 콜로케이션 뜻']]) + '</div>'
+      + '<div class="field"><b>화면에 보이고 읽어 줄 항목</b>' + grid('pic', [['pw', '표제어 영어'], ['pm', '표제어 한국어 뜻'], ['pc', '표제어 콜로케이션'], ['pck', '콜로케이션 한국어 뜻'], ['pe', '표제어 예문'], ['pek', '예문 한국어 뜻'], ['sw', '동의어 영어'], ['sc', '동의어 핵심 한 줄'], ['sd', '동의어 설명 문장'], ['scol', '동의어 콜로케이션'], ['scolk', '동의어 콜로케이션 뜻']]) + '</div>'
       + '<div class="list" style="margin-top:12px"><button class="row" data-picmean><span class="tx"><b>뜻 보이기</b></span>' + sw(store.get('jwm2.picMean', true)) + '</button></div>';
     var pracH = APP === 'onestory' ? '' : ''
       + '<div class="field"><b>문항 수</b>' + segp('n', [[10, '10'], [20, '20'], [50, '50'], [100, '100'], [0, '전부']]) + '</div>'

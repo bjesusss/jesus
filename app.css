@@ -409,16 +409,24 @@ html.framed #app{inset:auto;top:12px;left:12px;margin:0;max-width:none;outline:1
 /* 그림 기억: 그림이 남는 높이만큼만 커짐 */
 .qwrap.pfit{overflow:hidden;padding-bottom:8px}
 .pcard{flex:1;min-height:0;display:flex;flex-direction:column;padding:12px 16px 6px;background:var(--surface);border-radius:var(--r-l)}
-.pimg{all:unset;position:relative;flex:1 1 auto;min-height:90px;cursor:zoom-in}
+.pimg{all:unset;position:relative;flex:1 1 90px;min-height:90px;cursor:zoom-in}
+.ptext{--pz:1;flex:0 1 auto;min-height:0;overflow-y:auto}
+.pgrp{margin-top:8px;border-top:.5px solid var(--line);padding-top:4px}
+.pline{all:unset;box-sizing:border-box;display:block;width:100%;padding:calc(4px*var(--pz)) 0;line-height:1.3}button.pline{cursor:pointer}
+.pline b{display:block;font-weight:500;font-size:calc(var(--t-sub)*var(--pz))}.pline small,.prow small{display:block;color:var(--ink-2);font-size:calc(14px*var(--pz));line-height:1.3}
+.prow em{display:block;font-style:normal;font-size:calc(var(--t-sub)*var(--pz));line-height:1.3}
+.ptop{display:flex;align-items:baseline;gap:10px;font-style:normal}
+.ptext [hidden]{display:none}
+.pcard.dense{padding-top:6px}.dense .pimg{min-height:76px}.dense .pgrp{margin-top:4px;padding-top:2px}
 .pimg img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
-.pw{flex:none;margin-top:8px;text-align:center;font-size:28px;font-weight:700;letter-spacing:-.02em;line-height:1.15;white-space:nowrap}
-.pmeta{flex:none;text-align:center;font-size:var(--t-cap);color:var(--ink-2)}
-.pmean{flex:none;margin-top:4px;text-align:center;font-size:var(--t-body);font-weight:600;line-height:1.35}
-.psyn{flex:none;margin-top:10px;border-top:.5px solid var(--line)}
-.prow{all:unset;box-sizing:border-box;display:flex;align-items:baseline;gap:10px;width:100%;min-height:44px;padding:11px 0;border-bottom:.5px solid var(--line);cursor:pointer}
+.pw{flex:none;margin-top:8px;text-align:center;font-size:calc(28px*var(--pz));font-weight:700;letter-spacing:-.02em;line-height:1.15;white-space:nowrap}
+.pmeta{flex:none;text-align:center;font-size:calc(var(--t-cap)*var(--pz));color:var(--ink-2)}
+.pmean{flex:none;margin-top:4px;text-align:center;font-size:calc(var(--t-body)*var(--pz));font-weight:600;line-height:1.35}
+.psyn{flex:none;margin-top:calc(10px*var(--pz));border-top:.5px solid var(--line)}
+.prow{all:unset;box-sizing:border-box;display:block;width:100%;min-height:calc(44px*var(--pz)*var(--pz));padding:calc(11px*var(--pz)*var(--pz)) 0;border-bottom:.5px solid var(--line);cursor:pointer}
 .prow:last-child{border-bottom:0}
-.prow b{flex:none;font-weight:400}
-.prow span{flex:1;min-width:0;color:var(--ink-2);font-size:var(--t-sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:right}
+.prow b{flex:none;font-weight:400;font-size:calc(var(--t-body)*var(--pz))}
+.prow span{flex:1;min-width:0;color:var(--ink-2);font-size:calc(var(--t-sub)*var(--pz));white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:right}
 
 /* 단어 카드: 휴대폰에서도 단어 목록은 옆에 */
 @media (max-width:520px){
