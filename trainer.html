@@ -837,6 +837,7 @@ body:has(#app .pdock) .toast{bottom:auto;top:calc(env(safe-area-inset-top) + 58p
 .campg img{display:block;width:100%;height:auto}
 .camact{position:sticky;bottom:calc(-24px - env(safe-area-inset-bottom));display:flex;gap:8px;flex-wrap:wrap;background:var(--bg);padding:10px 0 calc(10px + env(safe-area-inset-bottom));margin-bottom:-8px}
 .camact .btn{flex:1 1 30%;min-width:0;height:48px;font-size:16px}
+.camok{color:var(--green);font-weight:700;font-size:17px;margin-left:6px}.camok svg{width:20px;height:20px}
 .badge.cam-reading{background:var(--blue);color:#fff}.badge.cam-listening{background:#8e5cd9;color:#fff}.badge.cam-writing{background:var(--green);color:#fff}.badge.cam-speaking{background:#e08a1e;color:#fff}
 </style>
 </head>
@@ -2938,25 +2939,25 @@ const UT = { passage: ["R", ""], task1: ["T1", "t1"], task2: ["T2", ""], drill: 
 const bookMiss = new Set(), bookLoading = new Set();
 function renderBook() {
   const b = B();
-  if (!bookDocs[b.id] && !bookMiss.has(b.id) && !bookLoading.has(b.id)) { bookLoading.add(b.id); bookDoc(b.id).catch(() => bookMiss.add(b.id)).finally(() => { bookLoading.delete(b.id); if (store.screen === "book") render(); }); }
-  const missing = !bookDocs[b.id] && (bookMiss.has(b.id) || b.noStore);
+  if (!b.all && !bookDocs[b.id] && !bookMiss.has(b.id) && !bookLoading.has(b.id)) { bookLoading.add(b.id); bookDoc(b.id).catch(() => bookMiss.add(b.id)).finally(() => { bookLoading.delete(b.id); if (store.screen === "book") render(); }); }
+  const missing = !b.all && !bookDocs[b.id] && (bookMiss.has(b.id) || b.noStore);
   const chRow = ch => {
     const us = ch.units, open = ch.open && us;
     const meta = ch.busy ? `<span data-chmsg="${ch.id}">${esc(ch.msg || "살펴보는 중")}</span>` : us ? (us.length ? `${unitSummary(us)}` : "찾은 지문이 없어요") : !(AI && AIimg) ? "쪽을 골라 넣어요" : "누르면 지문·문제로 나눠요";
-    return `<div class="chap ${open ? "open" : ""}"><button class="item" data-chap="${esc(ch.id)}" ${ch.busy ? "disabled" : ""}><span class="tx"><b>${esc(ch.title)}</b><span class="small">${bPrint(b, ch.from)}–${bPrint(b, ch.to)}쪽 · ${meta}</span></span>${ch.busy ? `<span class="spin"></span>` : `<span class="chev">${I.chev}</span>`}</button>
+    return `<div class="chap ${open ? "open" : ""}"><button class="item" data-chap="${esc(ch.id)}" ${ch.busy ? "disabled" : ""}><span class="tx"><b>${esc(ch.title)}</b><span class="small">${b.all ? "" : `${bPrint(b, ch.from)}–${bPrint(b, ch.to)}쪽 · `}${meta}</span></span>${ch.busy ? `<span class="spin"></span>` : `<span class="chev">${I.chev}</span>`}</button>
       ${ch.err ? `<div class="err" style="margin:0 16px 12px">${esc(ch.err)}</div>` : ""}
       ${open ? `<div class="units">${us.map(u => `<button class="unit" data-unit="${esc(ch.id)}|${esc(u.id)}"><span class="badge ${(UT[u.type] || ["", ""])[1]} ${u.sk ? "cam-" + u.sk : ""}">${u.badge || UT[u.type][0]}</span><span class="tx"><b>${esc(u.title)}</b><span class="small">${u.type === "cam" ? esc(u.label) + " · " + u.note : `${u.pages.map(n => bPrint(b, n)).filter((v, i, a) => i === 0 || i === a.length - 1).join("–")}쪽${u.type === "passage" ? " · 정독" : u.type === "drill" ? " · 표현 연습" : " · 라이팅"}`}</span></span>${unitDone(u) ? `<span class="done">${I.check}</span>` : `<span class="chev">${I.chev}</span>`}</button>`).join("")}
         ${b.cam ? "" : `<button class="link" data-chpick="${esc(ch.id)}" style="margin:2px 12px 8px">쪽 직접 고르기</button>`}</div>` : ""}
     </div>`;
   };
-  return `<header class="nav"><div class="in"><button class="back" id="bookBack">${I.back}<span>${store.home === "write" ? "라이팅" : "리딩"}</span></button><div class="ttl">${esc(b.name)}</div><div class="right"><button class="link" id="bookMore">편집</button></div></div></header>
+  return `<header class="nav"><div class="in"><button class="back" id="bookBack">${I.back}<span>${store.home === "write" ? "라이팅" : "리딩"}</span></button><div class="ttl">${esc(b.name)}</div><div class="right">${b.all ? "" : `<button class="link" id="bookMore">편집</button>`}</div></div></header>
   <main><div class="wrap">
     <div class="fitbox fitlist" id="fx-book">
     ${b.state === "toc" ? `<section class="card"><div class="row" style="gap:12px"><span class="spin"></span><div><b>교재를 나누는 중</b><div class="small" id="bookMsg">${esc(b.msg || "")}</div></div></div><div class="small" style="margin-top:10px">목차를 읽어 단원으로 나눠요. 1분 안팎 걸려요.</div></section>` : ""}
     ${missing ? `<section class="card"><b>이 기기에 PDF가 없어요</b><div class="small" style="margin-top:4px">같은 교재 PDF를 다시 고르면 이어서 쓸 수 있어요.</div><label class="btn wide lbl" for="bookRepick" style="margin-top:12px;justify-content:center">PDF 다시 고르기<input type="file" id="bookRepick" accept="application/pdf,.pdf"></label></section>` : ""}
     ${b.state === "manual" && b.msg ? `<div class="card small">${esc(b.msg)}</div>` : ""}
     ${b.state === "stopped" || b.state === "new" ? `<section class="card"><b>단원 나누기가 멈췄어요</b><div class="small" style="margin-top:4px">다시 누르면 목차부터 나눠요.</div><button class="btn wide" id="bookRetoc2" style="margin-top:12px">다시 나누기</button></section>` : ""}
-    ${b.chapters ? `<div class="sec">${b.state === "manual" ? "쪽 묶음" : "단원"} · ${b.pages}쪽</div><div class="list chaps">${b.chapters.map(chRow).join("")}</div>` : ""}
+    ${b.chapters ? `<div class="sec">${b.state === "manual" ? "쪽 묶음" : "단원"}${b.all ? " · 영역별 PDF" : ` · ${b.pages}쪽`}</div><div class="list chaps">${b.chapters.map(chRow).join("")}</div>` : ""}
     <p class="small" style="margin:14px 4px">교재 PDF는 이 기기에만 보관돼요. 옮긴 지문과 문제는 내 기록에만 남아요.</p>
   </div></div></main>`;
 }
@@ -4962,7 +4963,8 @@ document.addEventListener("keydown", e => {
 });
 /* ---------- Cambridge IELTS 12~21 (책 내용은 없음 · 쪽 번호만) ----------
    tests: [listening 시작, reading 시작, writing 시작, speaking 시작, test 끝] · audio: 스크립트 시작 쪽들 + 끝 쪽
-   쪽 번호는 PDF 쪽 번호예요. 책 PDF는 사용자가 고르면 이 기기(IndexedDB)에만 보관돼요. */
+   쪽 번호는 PDF 쪽 번호예요. 고른 PDF는 이 기기(IndexedDB)에만 보관돼요.
+   두 가지 방식: ① 권별 PDF(권마다 한 파일) ② 영역별 PDF 4개(Reading·Listening·Writing·Speaking only, 목차 'Book N Test M') */
 const CAM = {
   12: { f: "Cambridge-IELTS-12-Academic.pdf", t: [[11,17,28,30,30],[31,37,51,53,53],[54,60,72,74,74],[75,81,93,95,95]], a: [96,101,106,111,116] },
   13: { f: "IELTS-Cambridge-13.pdf", t: [[9,15,28,30,30],[31,37,50,52,52],[53,59,72,74,74],[75,81,93,95,95]], a: [96,101,107,111,115] },
@@ -4977,6 +4979,7 @@ const CAM = {
 };
 const CAM_SK = [["reading", "R", "Reading"], ["listening", "L", "Listening"], ["writing", "W", "Writing"], ["speaking", "S", "Speaking"]];
 const camSpan = (a, z) => { const o = []; for (let n = a; n <= z; n++) o.push(n); return o; };
+const camPr = r => r[0] === r[1] ? `${r[0]}쪽` : `${r[0]}–${r[1]}쪽`;
 function camRanges(n, t, sk) {
   const [l, r, w, s, e] = CAM[n].t[t - 1], au = CAM[n].a;
   if (sk === "reading") return [[r, w - 1]];
@@ -4985,39 +4988,75 @@ function camRanges(n, t, sk) {
   const out = [[l, r - 1]]; if (au) out.push([au[t - 1], au[t] - 1]); return out;
 }
 const camNeed = n => Math.max(...CAM[n].t.map(x => x[4]), CAM[n].a ? CAM[n].a[4] - 1 : 0);
+const camQn = (n, t) => CAM[n].t[t - 1][1] - CAM[n].t[t - 1][0];
 const camBook = n => store.books["cam" + n];
+store.camAll = store.camAll || {};
+const camAllOn = () => CAM_SK.some(([sk]) => store.camAll[sk]);
 function camChapters(n) {
   return CAM[n].t.map((x, i) => {
     const t = i + 1;
     return { id: "t" + t, title: `Test ${t}`, from: x[0], to: x[4], open: t === 1, cam: true, units: CAM_SK.map(([sk, bd, nm]) => {
       const rg = camRanges(n, t, sk), pages = rg.flatMap(([a, z]) => camSpan(a, z));
-      const pr = r => r[0] === r[1] ? `${r[0]}쪽` : `${r[0]}–${r[1]}쪽`;
-      const label = sk === "listening" ? `문제 ${pr(rg[0])} · ${rg[1] ? `스크립트 ${pr(rg[1])}` : "스크립트 없음"}` : pr(rg[0]);
+      const label = sk === "listening" ? `문제 ${camPr(rg[0])} · ${rg[1] ? `스크립트 ${camPr(rg[1])}` : "스크립트 없음"}` : camPr(rg[0]);
       return { id: sk, type: "cam", sk, n, t, badge: bd, title: nm, pages, label, note: `${pages.length}쪽` };
     }) };
   });
 }
+/* 영역별 PDF 4개로 여는 권: 쪽은 그 영역 파일의 쪽 */
+function camChaptersAll(n, old) {
+  return CAM[n].t.map((x, i) => {
+    const t = i + 1, was = old && old.find(c => c.id === "t" + t);
+    return { id: "t" + t, title: `Test ${t}`, from: null, to: null, open: was ? was.open : t === 1, cam: true, units: CAM_SK.map(([sk, bd, nm]) => {
+      const A = store.camAll[sk], m = A && A.map[n + "-" + t];
+      if (!m) return { id: sk, type: "cam", sk, n, t, badge: bd, title: nm, pages: [], label: `${nm} PDF를 아직 고르지 않았어요`, note: "고르기 전" };
+      const pages = camSpan(m[0], m[1]);
+      let label = `${nm} 파일 ${camPr(m)}`;
+      if (sk === "listening") { const q = Math.min(camQn(n, t), pages.length), s = pages.length - q; label = `문제 ${q}쪽 · ${s ? `스크립트 ${s}쪽` : "스크립트 없음"}`; }
+      return { id: sk, type: "cam", sk, n, t, badge: bd, title: nm, pages, label, note: `${pages.length}쪽` };
+    }) };
+  });
+}
+function camSyncAll() {
+  if (!camAllOn()) return;
+  for (const n of Object.keys(CAM)) {
+    const id = "cam" + n, b = store.books[id];
+    if (b && !b.all) continue; /* 권별 PDF가 있으면 그것을 씀 */
+    store.books[id] = { id, name: `Cambridge IELTS ${n}`, size: 0, pages: 0, offset: 0, kind: "cam", cam: +n, all: true, chapters: camChaptersAll(n, b && b.chapters), state: "ready", createdAt: b ? b.createdAt : Date.now() };
+  }
+}
+camSyncAll();
 function camRows() {
   const have = Object.keys(CAM).filter(n => camBook(n)).length;
   return `<div class="sec">Cambridge IELTS</div><div class="list"><button class="item" data-camhub="1"><span class="badge book">C</span><span class="tx"><b>Cambridge 12~21</b><span class="small">10권 · Test 40개 · 리딩·리스닝·라이팅·스피킹${have ? ` · 이 기기에 ${have}권` : ""}</span></span><span class="chev">${I.chev}</span></button></div>`;
 }
 function renderCam() {
+  const allRow = ([sk, bd, nm]) => {
+    const A = store.camAll[sk];
+    return `<label class="item lbl" for="camAll-${sk}"><span class="badge cam-${sk}">${bd}</span><span class="tx"><b>${nm}</b><span class="small">${A ? `${A.pages}쪽 · Test ${Object.keys(A.map).length}개` : `고르기 · 예: Cambridge12-21_${nm}_only.pdf`}</span></span>${A ? `<span class="camok">✓</span>` : `<span class="chev">${I.plus}</span>`}<input type="file" id="camAll-${sk}" accept="application/pdf,.pdf"></label>`;
+  };
+  const allN = CAM_SK.filter(([sk]) => store.camAll[sk]).length;
   return `<header class="nav"><div class="in"><button class="back" id="camBack">${I.back}<span>${store.home === "write" ? "라이팅" : "리딩"}</span></button><div class="ttl">Cambridge 12~21</div><div class="right"></div></div></header>
   <main><div class="wrap"><div class="fitbox fitlist" id="fx-cam">
-    <section class="card"><b>권마다 PDF를 한 번만 고르세요</b><div class="small" style="margin-top:6px;font-size:15px;line-height:1.55">고른 PDF는 이 기기에만 보관돼요. 앱이 Test마다 Reading · Listening · Writing · Speaking 쪽을 나눠 보여 주고, 지문이나 라이팅 과제로 불러올 수 있어요.</div></section>
+    <div class="sec">영역별 PDF 4개 · ${allN}/4</div>
+    <div class="list">${CAM_SK.map(allRow).join("")}</div>
+    ${allN < 4 ? `<label class="btn wide lbl" for="camAllMulti" style="margin:10px 0 0;justify-content:center">4개 한 번에 고르기<input type="file" id="camAllMulti" accept="application/pdf,.pdf" multiple></label>` : ""}
+    <div class="sec">권별</div>
     <div class="list">${Object.keys(CAM).map(n => {
       const b = camBook(n);
-      if (b) return `<button class="item" data-book="${esc(b.id)}"><span class="badge book">${n}</span><span class="tx"><b>Cambridge IELTS ${n}</b><span class="small">Test 1~4 · 4영역 16칸 · ${b.pages}쪽</span></span><span class="chev">${I.chev}</span></button>`;
-      return `<label class="item lbl" for="camPick-${n}"><span class="badge plus">${n}</span><span class="tx"><b>Cambridge IELTS ${n}</b><span class="small">PDF 고르기 · 예: ${esc(CAM[n].f)}</span></span><span class="chev">${I.plus}</span><input type="file" id="camPick-${n}" accept="application/pdf,.pdf"></label>`;
+      if (b) return `<button class="item" data-book="${esc(b.id)}"><span class="badge book">${n}</span><span class="tx"><b>Cambridge IELTS ${n}</b><span class="small">Test 1~4 · ${b.all ? "영역별 PDF" : `권별 PDF · ${b.pages}쪽`}</span></span><span class="chev">${I.chev}</span></button>`;
+      return `<label class="item lbl" for="camPick-${n}"><span class="badge plus">${n}</span><span class="tx"><b>Cambridge IELTS ${n}</b><span class="small">권 PDF 고르기 · 예: ${esc(CAM[n].f)}</span></span><span class="chev">${I.plus}</span><input type="file" id="camPick-${n}" accept="application/pdf,.pdf"></label>`;
     }).join("")}</div>
-    <p class="small" style="margin:14px 4px">쪽 번호는 PDF 쪽 번호예요. 책 내용은 앱에 들어 있지 않아요.</p>
+    <p class="small" style="margin:14px 4px">고른 PDF는 이 기기에만 보관돼요. 책 내용은 앱에 들어 있지 않아요.</p>
   </div></div></main>`;
+}
+async function camOpen(file) {
+  const L = await getPdfLib();
+  return L.getDocument({ data: new Uint8Array(await file.arrayBuffer()), isEvalSupported: false }).promise;
 }
 async function camAdd(n, file) {
   try {
     toast("PDF를 여는 중");
-    const L = await getPdfLib();
-    const doc = await L.getDocument({ data: new Uint8Array(await file.arrayBuffer()), isEvalSupported: false }).promise;
+    const doc = await camOpen(file);
     if (doc.numPages < camNeed(n)) { toast(`이 PDF는 ${doc.numPages}쪽이에요. Cambridge ${n}권 파일은 ${camNeed(n)}쪽 이상이에요.`); return; }
     const id = "cam" + n;
     store.books[id] = { id, name: `Cambridge IELTS ${n}`, size: file.size, pages: doc.numPages, offset: 0, kind: "cam", cam: +n, chapters: camChapters(n), state: "ready", createdAt: Date.now() };
@@ -5027,46 +5066,128 @@ async function camAdd(n, file) {
     if (Math.abs(doc.numPages - camNeed(n)) > 40) toast("쪽 수가 예상과 많이 달라요. 쪽을 열어 맞는지 확인해 주세요");
   } catch (e) { toast(e && e.name === "PasswordException" ? "암호가 걸린 PDF는 열 수 없어요." : "PDF를 열지 못했어요."); }
 }
+/* 데이터로 계산한 영역별 파일 쪽 위치 (표지 1쪽 다음부터) */
+function camCalcMap(sk) {
+  const map = {}; let pos = 2;
+  for (const n of Object.keys(CAM)) for (let t = 1; t <= 4; t++) {
+    const len = camRanges(n, t, sk).reduce((s, [a, z]) => s + z - a + 1, 0);
+    map[n + "-" + t] = [pos, pos + len - 1]; pos += len;
+  }
+  return { map, total: pos - 1 };
+}
+/* 파일 목차('Book N Test M')로 쪽 위치 찾기 */
+async function camTocMap(doc) {
+  let ol = null; try { ol = await doc.getOutline(); } catch (e) {}
+  if (!ol || !ol.length) return null;
+  const starts = {};
+  for (const o of ol) {
+    const m = /Book\s*(\d+)\D+Test\s*(\d)/i.exec(o.title || ""); if (!m || !CAM[m[1]]) continue;
+    const key = +m[1] + "-" + +m[2]; if (starts[key]) continue;
+    try { let d = o.dest; if (typeof d === "string") d = await doc.getDestination(d); if (!d) continue; starts[key] = (await doc.getPageIndex(d[0])) + 1; } catch (e) {}
+  }
+  const keys = Object.keys(starts).sort((a, b) => starts[a] - starts[b]);
+  if (keys.length < 30) return null;
+  const map = {};
+  keys.forEach((k, i) => { map[k] = [starts[k], i + 1 < keys.length ? starts[keys[i + 1]] - 1 : doc.numPages]; });
+  return map;
+}
+function camGuessSk(name) {
+  const s = (name || "").toLowerCase();
+  if (/listen|리스닝|듣기/.test(s)) return "listening";
+  if (/writ|라이팅|쓰기/.test(s)) return "writing";
+  if (/speak|스피킹|말하기/.test(s)) return "speaking";
+  if (/read|리딩|읽기/.test(s)) return "reading";
+  return "";
+}
+async function camAddAll(sk, file, quiet) {
+  const nm = (CAM_SK.find(x => x[0] === sk) || [])[2];
+  try {
+    if (!quiet) toast(`${nm} PDF를 여는 중`);
+    const doc = await camOpen(file);
+    let map = await camTocMap(doc), src = "toc";
+    if (!map) { const c = camCalcMap(sk); if (doc.numPages !== c.total) { toast(`${nm} 파일의 목차를 찾지 못했어요. Cambridge12-21_${nm}_only.pdf 파일인지 확인해 주세요`); return false; } map = c.map; src = "calc"; }
+    const id = "camall-" + sk;
+    if (bookDocs[id]) { try { bookDocs[id].destroy(); } catch (e) {} }
+    bookDocs[id] = doc;
+    store.camAll[sk] = { pages: doc.numPages, size: file.size, map, src, at: Date.now() };
+    try { await idbPut(id, file); } catch (e) { store.camAll[sk].noStore = true; toast("이 기기에 저장하지 못했어요. 앱을 다시 열면 다시 골라야 해요"); }
+    camSyncAll(); saveLocal();
+    if (!quiet) { render(); toast(`${nm} · Test ${Object.keys(map).length}개를 열었어요`); }
+    return true;
+  } catch (e) { toast(e && e.name === "PasswordException" ? "암호가 걸린 PDF는 열 수 없어요." : `${nm} PDF를 열지 못했어요.`); return false; }
+}
+async function camAddMany(files) {
+  let ok = 0, skip = [];
+  toast("PDF를 여는 중");
+  for (const f of files) {
+    const sk = camGuessSk(f.name);
+    if (!sk) { skip.push(f.name); continue; }
+    if (await camAddAll(sk, f, true)) ok++;
+  }
+  render();
+  toast(skip.length ? `${ok}개를 열었어요. 영역을 알 수 없는 파일은 위 줄에서 하나씩 골라 주세요` : `${ok}개를 열었어요`);
+}
+/* 칸 하나의 쪽: 권별이면 권 파일 쪽, 영역별이면 그 영역 파일 쪽 */
+async function camSrc(b, u) {
+  if (b.all) {
+    const A = store.camAll[u.sk]; if (!A) throw { code: "need" };
+    const m = A.map[u.n + "-" + u.t]; if (!m) throw { code: "nomap" };
+    const doc = await bookDoc("camall-" + u.sk), all = camSpan(m[0], m[1]);
+    if (u.sk !== "listening") return { doc, all, Q: all, S: [] };
+    const q = Math.min(camQn(u.n, u.t), all.length);
+    return { doc, all, Q: all.slice(0, q), S: all.slice(q) };
+  }
+  const doc = await bookDoc(b.id), rg = camRanges(u.n, u.t, u.sk), Q = camSpan(...rg[0]), S = rg[1] ? camSpan(...rg[1]) : [];
+  return { doc, all: [...Q, ...S], Q, S };
+}
 let camCur = null;
 async function camSheet(b, u) {
-  let doc; try { doc = await bookDoc(b.id); } catch (e) { toast("이 기기에 PDF가 없어요. 같은 파일을 다시 골라 주세요"); return; }
-  camCur = { b, u, doc, sel: new Set() };
+  const nm = (CAM_SK.find(x => x[0] === u.sk) || [])[2];
+  let src;
+  try { src = await camSrc(b, u); }
+  catch (e) {
+    if (e && e.code === "need") { toast(`Cambridge 화면에서 ${nm} PDF를 먼저 골라 주세요`); return; }
+    if (e && e.code === "nomap") { toast("이 파일에서 이 Test의 쪽을 찾지 못했어요"); return; }
+    toast(b.all ? `이 기기에 ${nm} PDF가 없어요. Cambridge 화면에서 다시 골라 주세요` : "이 기기에 PDF가 없어요. 같은 파일을 다시 골라 주세요"); return;
+  }
+  camCur = { b, u, doc: src.doc, Q: src.Q, S: src.S, all: src.all, sel: new Set() };
   const n = u.n, t = u.t, sk = u.sk;
   const acts = sk === "reading" ? [1, 2, 3].map(k => `<button class="btn ${k === 1 ? "" : "gray"}" data-camgo="r${k}">지문 ${k}</button>`).join("")
-    : sk === "listening" ? (CAM[n].a ? `<button class="btn" data-camgo="ls">스크립트를 지문으로 불러오기</button>` : "")
+    : sk === "listening" ? (src.S.length ? `<button class="btn" data-camgo="ls">스크립트를 지문으로 불러오기</button>` : "")
     : sk === "writing" ? `<button class="btn" data-camgo="w1">Task 1 라이팅으로</button><button class="btn gray" data-camgo="w2">Task 2 라이팅으로</button>` : "";
   const note = sk === "reading" ? "지문 하나를 골라 정독 지문으로 불러와요. 쪽을 누르면 그 쪽만 불러와요."
-    : sk === "listening" ? (CAM[n].a ? "문제 쪽과 스크립트 쪽을 함께 읽어 지문으로 만들어요." : "20권 파일에는 스크립트가 따로 없어요. 문제 쪽만 볼 수 있어요.")
+    : sk === "listening" ? (src.S.length ? "문제 쪽과 스크립트 쪽을 함께 읽어 지문으로 만들어요." : "20권 파일에는 스크립트가 따로 없어요. 문제 쪽만 볼 수 있어요.")
     : sk === "writing" ? "과제 쪽을 읽어 라이팅 과제로 불러와요. 쪽을 누르면 그 쪽으로 불러와요." : "스피킹 질문 쪽을 볼 수 있어요.";
+  const tag = p => sk === "listening" && src.S.length ? (src.S.includes(p) ? " · 스크립트" : " · 문제") : "";
   openSheet(`<div class="sheethead"><button class="link" id="closeSheet">닫기</button><h2>${n}권 Test ${t} · ${esc(u.title)}</h2><span style="width:48px"></span></div>
     <div class="small" style="font-size:15px">${esc(u.label)} · ${esc(note)}</div>
-    <div class="campages" id="camPages">${u.pages.map(p => `<button class="campg" data-campg="${p}" aria-label="${p}쪽"><span class="pn">${p}쪽</span><span class="ph"></span></button>`).join("")}</div>
+    <div class="campages" id="camPages">${src.all.map(p => `<button class="campg" data-campg="${p}" aria-label="${p}쪽"><span class="pn">${p}쪽${tag(p)}</span><span class="ph"></span></button>`).join("")}</div>
     ${acts ? `<div class="camact">${acts}</div>` : ""}`);
-  for (const p of u.pages) {
-    const box = document.querySelector(`#camPages [data-campg="${p}"] .ph`); if (!box || camCur.u !== u) return;
-    try { const c = await pdfCanvas(doc, p, 900), bl = await canvasBlob(c, 0.8); c.width = c.height = 0; const im = new Image(); im.alt = ""; im.src = URL.createObjectURL(bl); box.replaceChildren(im); } catch (e) { box.textContent = "쪽을 그리지 못했어요"; }
+  const me = camCur;
+  for (const p of src.all) {
+    const box = document.querySelector(`#camPages [data-campg="${p}"] .ph`); if (!box || camCur !== me) return;
+    try { const c = await pdfCanvas(src.doc, p, 900), bl = await canvasBlob(c, 0.8); c.width = c.height = 0; const im = new Image(); im.alt = ""; im.src = URL.createObjectURL(bl); box.replaceChildren(im); } catch (e) { box.textContent = "쪽을 그리지 못했어요"; }
   }
 }
 function camGo(kind) {
   const c = camCur; if (!c) return;
-  const { b, u, doc } = c, n = u.n, t = u.t, picked = [...c.sel].sort((x, y) => x - y);
+  const { u, doc } = c, n = u.n, t = u.t, picked = [...c.sel].sort((x, y) => x - y);
   const items = list => list.map(p => ({ key: "s" + (++srcSeq), kind: "pdf", doc, n: p, sel: true, url: "", label: p + "쪽", book: true }));
   if (kind[0] === "r") {
-    const k = +kind[1], R = camSpan(...camRanges(n, t, "reading")[0]), L = R.length;
+    const k = +kind[1], R = c.all, L = R.length;
     const pg = picked.length ? picked : R.slice(Math.max(0, Math.floor((k - 1) * L / 3) - 1), Math.min(L, Math.ceil(k * L / 3) + 1));
     openImport(false); imp.src = { items: items(pg.slice(0, 8)), max: 8 }; imp.step = "photos"; imp.hint = `READING PASSAGE ${k}`; imp.title = "";
     imp.note = `자료는 Cambridge IELTS ${n}권 Test ${t}의 쪽입니다. 쪽 머리나 제목 위에 'READING PASSAGE ${k}'라고 적힌 지문과 그 지문의 문제만 옮기고, title에는 그 지문의 실제 제목을 넣는다.`;
     drawImport(); runOCR(); return;
   }
   if (kind === "ls") {
-    const rg = camRanges(n, t, "listening"), Q = camSpan(...rg[0]), S = rg[1] ? camSpan(...rg[1]) : [];
-    const pg = picked.length ? picked : [...S, ...Q];
+    const pg = picked.length ? picked : [...c.S, ...c.Q];
     openImport(false); imp.src = { items: items(pg.slice(0, 12)), max: 12 }; imp.step = "photos"; imp.hint = ""; imp.title = `Cambridge ${n} Test ${t} Listening`;
     imp.note = "이 자료는 IELTS Listening의 오디오 스크립트 쪽과 문제 쪽입니다. 오디오 스크립트(대화·강의 원문)를 paragraphs에 순서대로 옮기되, 화자 이름은 문단 앞에 그대로 두고 PART가 바뀌면 문단을 나눈다. 문제 쪽의 문제는 questions에 옮긴다. title은 'Cambridge " + n + " Test " + t + " Listening'.";
     drawImport(); runOCR(); return;
   }
   if (kind[0] === "w") {
-    const k = +kind[1], W = camSpan(...camRanges(n, t, "writing")[0]);
+    const k = +kind[1], W = c.all;
     const pg = picked.length ? picked.slice(0, 2) : [k === 1 ? W[0] : W[1] || W[0]];
     openWImport(false); wimp.type = k; wimp.src = { items: items(pg), max: 2 }; wimp.hint = `WRITING TASK ${k}`; wOCR(); return;
   }
@@ -5079,7 +5200,10 @@ document.addEventListener("click", e => {
   if (e.target.closest("#camBack")) { store.screen = "lib"; saveLocal(); render(); scrollTo(0, 0); }
 });
 document.addEventListener("change", e => {
-  const id = e.target.id || ""; if (!id.startsWith("camPick-")) return;
+  const id = e.target.id || "";
+  if (id === "camAllMulti") { const fs = [...(e.target.files || [])]; e.target.value = ""; if (fs.length) camAddMany(fs); return; }
+  if (id.startsWith("camAll-")) { const f = e.target.files && e.target.files[0]; e.target.value = ""; if (f) camAddAll(id.slice(7), f); return; }
+  if (!id.startsWith("camPick-")) return;
   const f = e.target.files && e.target.files[0]; e.target.value = ""; if (f) camAdd(+id.slice(8), f);
 });
 if (!passageOf(store.current)) { store.current = SAMPLE.id; store.screen = "lib"; }
@@ -5888,7 +6012,7 @@ JSON 하나로만 답해. 다른 말은 쓰지 마.
   if (c0 && ["xw", "xhub", "xles"].includes(c0.store.screen)) c0.render();
 })();
 </script>
-<script src="swipe-hl.js?v=2.17.0"></script>
-<script src="trainer-hl.js?v=2.17.0"></script>
+<script src="swipe-hl.js?v=2.17.2"></script>
+<script src="trainer-hl.js?v=2.17.2"></script>
 </body>
 </html>
