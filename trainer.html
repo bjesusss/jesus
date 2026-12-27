@@ -454,8 +454,19 @@ body{font-size:18px}
 .tipline b{color:var(--blue);margin-right:4px}
 .large{padding-bottom:4px}
 .homeseg{margin-top:10px}
-.tabbar.t5 .in{grid-template-columns:repeat(5,minmax(0,1fr))}
-.tabbar.t5 button{font-size:11.5px}
+.tabbar.tools .in{grid-template-columns:repeat(6,minmax(0,1fr));padding:4px 6px}
+.tabbar.tools button{height:50px;margin:2px;border-radius:12px;font-size:12px;color:var(--sub)}
+.tabbar.tools button.on{background:var(--fill);color:var(--blue);font-weight:600}
+.rcard.fold{padding:10px 14px}
+.rcard .rtop{width:100%;text-align:left;background:none;border:0;padding:0;font:inherit;color:inherit;align-items:center}
+.rcard.fold .rtop .f,.rcard.fold .segs{display:none}
+.rcard.fold .rnum b{font-size:26px}
+.rcard .rchev{flex:none;color:var(--ter);transform:rotate(90deg);transition:transform .2s}
+.rcard.open .rchev{transform:rotate(-90deg)}
+.rcard.fold .ract{margin-top:10px}
+.pws{border-radius:4px;cursor:pointer;background:rgba(31,107,79,.06)}
+.pws.on{background:rgba(31,107,79,.18);box-shadow:0 0 0 2px rgba(31,107,79,.18)}
+
 .lseg{margin:12px 0 0}
 .lseg button{font-size:15px}
 .pwq{margin-top:10px;display:flex;flex-direction:column;gap:2px}
@@ -498,6 +509,10 @@ body{font-size:18px}
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]){--hy:rgba(255,204,0,.30);--hg:rgba(48,209,88,.26);--hb:rgba(10,132,255,.30);--hp:rgba(255,55,95,.26)}}
 :root[data-theme=dark]{--hy:rgba(255,204,0,.30);--hg:rgba(48,209,88,.26);--hb:rgba(10,132,255,.30);--hp:rgba(255,55,95,.26)}
+
+:root[data-theme=dark] .btn:not(.gray):not(.tint):not(.sm.gray){color:#03241a}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .btn:not(.gray):not(.tint):not(.sm.gray){color:#03241a}}
+.mtext{font-size:calc(var(--rfs,18px) - 2px)!important}
 </style>
 </head>
 <body>
@@ -1076,7 +1091,7 @@ function heroCard() {
   const p = passageOf(id), n = Object.keys(prog(id).rounds).length, rd = ROUNDS[Math.min(n, 19)];
   return `<button class="hero" data-open="${esc(id)}"><div class="row between"><div style="flex:1"><div class="eyebrow">이어서 읽기</div><h2>${esc(p.title)}</h2><div class="small">${n + 1}회째 · ${esc(rd[0])}</div></div>${ring(n, 56, 11)}</div><div class="btn wide go">계속하기</div></button>`;
 }
-const TABS = [["read", "20회독", I.book], ["listen", "듣기", I.speaker], ["para", "패러프레이징", I.swap], ["memo", "요약", I.layers], ["pw", "쓰기", I.pen]];
+const TABS = [["read", "읽기", I.book], ["listen", "듣기", I.speaker], ["para", "짝 찾기", I.swap], ["blank", "빈칸", I.doc], ["memo", "메모", I.layers], ["pw", "쓰기", I.pen]];
 function pMenu() {
   const t = store.tab, hl = t === "read" || t === "para" || t === "listen";
   const row = (k, ic, n, sub) => `<button class="item" data-pm="${k}"><span class="pmic">${ic}</span><span class="tx"><b>${n}</b>${sub ? `<span class="small">${sub}</span>` : ""}</span></button>`;
@@ -1100,11 +1115,10 @@ document.addEventListener("click", e => {
 }, true);
 function renderPassage() {
   const LS = P().kind === "listen";
-  if (store.tab === "blank") { store.tab = "listen"; store.lmode = "blank"; }
-  const fn = { read: renderRead, analyze: renderAnalyze, memo: renderMemo, para: renderPara, listen: () => lSeg() + (store.lmode === "blank" ? renderBlank() : renderListen()), pw: renderPW }[store.tab] || renderRead;
+  const fn = { read: renderRead, analyze: renderAnalyze, memo: renderMemo, para: renderPara, listen: renderListen, blank: renderBlank, pw: renderPW }[store.tab] || renderRead;
   return `<header class="nav"><div class="in"><button class="back" id="toLib">${I.back}<span>${P().kind === "listen" ? "대본" : "지문"}</span></button><div class="ttl">${esc(P().title)}</div><div class="right">${HL.on ? `<button class="link" id="hlBtn">완료</button>` : `<button class="icobtn" id="pmenu" aria-label="더 보기">${I.more}</button>`}</div></div></header>
   <main><div class="wrap">${fn()}</div></main>
-  <nav class="tabbar t5"><div class="in">${TABS.map(([k, n, ic]) => `<button data-tab="${k}" class="${store.tab === k ? "on" : ""}" aria-label="${n}">${ic}<span>${n}</span></button>`).join("")}</div></nav>`;
+  <nav class="tabbar tools" aria-label="본문 도구"><div class="in">${TABS.map(([k, n, ic]) => `<button data-tab="${k}" class="${store.tab === k ? "on" : ""}" aria-label="${n}" aria-pressed="${store.tab === k}">${ic}<span>${n}</span></button>`).join("")}</div></nav>`;
 }
 
 /* ---------- 쓰기: 이 지문으로 예문 · 바꿔 쓰기 ---------- */
@@ -1130,13 +1144,15 @@ function renderPW() {
     ${r ? "" : `<div class="row" style="margin-top:12px"><button class="btn" id="pwCheck" style="flex:2" ${s.busy ? "disabled" : ""}>${s.busy ? "AI가 보는 중" : AI ? "첨삭 받기" : "확인"}</button><button class="btn gray" id="pwNext" style="flex:1">다음</button></div>`}
   </section>
   ${r ? `<section class="card xres pwres ${r.self ? "" : r.ok === 1 ? "ok" : r.ok === 2 ? "close" : "no"}"><h2 style="margin:0">${r.self ? "스스로 비교해 보세요" : r.ok === 1 ? "잘 썼어요" : r.ok === 2 ? "거의 맞았어요" : "한 번 더 써 봐요"}</h2>${r.note ? `<div class="small" style="margin-top:6px">${esc(r.note)}</div>` : ""}${tutor}
-    <div class="row" style="margin-top:14px">${r.ai && r.ok !== 1 && s.tries < 2 ? `<button class="btn tint" id="pwRetry" style="flex:1">다시 써 보기</button>` : ""}<button class="btn" id="pwNext" style="flex:1">다음</button></div></section>` : ""}`;
+    <div class="row" style="margin-top:14px">${r.ai && r.ok !== 1 && s.tries < 2 ? `<button class="btn tint" id="pwRetry" style="flex:1">다시 써 보기</button>` : ""}<button class="btn" id="pwNext" style="flex:1">다음</button></div></section>` : ""}
+  <section class="card fitbox pwbody" id="rbox" data-hscope="P:${esc(store.current)}">${s.mode === "para" ? `<div class="small" style="margin:0 0 6px">본문 문장을 누르면 그 문장을 바꿔 써요</div>` : ""}${P().paragraphs.map(x => `<div class="para"><div class="plabel"><span class="L">${esc(x.id)}</span></div><div class="ptext">${s.mode === "para" ? sentencesOf(x.text).map(t => { const k = list.indexOf(t.trim()); return k >= 0 ? `<span class="pws ${k === s.i ? "on" : ""}" data-pws="${k}">${esc(t)}</span> ` : esc(t) + " "; }).join("") : paraHTML(x)}</div></div>`).join("")}</section>`;
 }
 document.addEventListener("click", async e => {
-  const b = e.target.closest && e.target.closest("[data-pwm], #pwCheck, #pwNext, #pwRetry"); if (!b || !PW) return;
+  const b = e.target.closest && e.target.closest("[data-pwm], #pwCheck, #pwNext, #pwRetry, [data-pws]"); if (!b || !PW) return;
   e.preventDefault(); e.stopPropagation();
   const s = PW, el = $("pwIn"); if (el && !s.res) s.ans = el.value;
   if (b.dataset.pwm) { s.mode = b.dataset.pwm; s.i = 0; s.ans = ""; s.res = null; s.tries = 0; render(); return; }
+  if (b.dataset.pws != null) { s.i = +b.dataset.pws; s.ans = ""; s.res = null; s.tries = 0; render(); scrollTo(0, 0); setTimeout(() => { const t = $("pwIn"); if (t) t.focus(); }, 30); return; }
   if (b.id === "pwNext") { s.i++; s.ans = ""; s.res = null; s.tries = 0; render(); return; }
   if (b.id === "pwRetry") { s.tries++; s.res = null; render(); setTimeout(() => { const t = $("pwIn"); if (t) t.focus(); }, 30); return; }
   if (!s.ans.trim()) { toast("영어 문장을 써 주세요"); return; }
@@ -1159,9 +1175,9 @@ function renderRead() {
   const p = P(), g = prog(), done = Object.keys(g.rounds).length, nr = nextRound(), cur = viewRound || Math.min(nr, 20), rd = ROUNDS[cur - 1], rec = g.rounds[cur];
   const voice = voiceReady();
   return `
-  <section class="card rcard">
-    <div class="rtop"><div class="rnum">${done >= 20 && !viewRound ? `<b>20</b>` : `<b>${cur}</b>`}<span>/20</span></div>
-      <div class="tx"><div class="n">${done >= 20 && !viewRound ? "20회 완독" : esc(rd[0])}</div><div class="f">${done >= 20 && !viewRound ? "메모만 보고 글 전체를 요약하며 마무리하세요." : esc(rd[1])}</div></div></div>
+  <section class="card rcard ${store.rexp ? "open" : "fold"}">
+    <button class="rtop" id="rexp" aria-expanded="${!!store.rexp}"><div class="rnum">${done >= 20 && !viewRound ? `<b>20</b>` : `<b>${cur}</b>`}<span>/20</span></div>
+      <div class="tx"><div class="n">${done >= 20 && !viewRound ? "20회 완독" : esc(rd[0])}</div><div class="f">${done >= 20 && !viewRound ? "메모만 보고 글 전체를 요약하며 마무리하세요." : esc(rd[1])}</div></div><span class="rchev">${I.chev}</span></button>
     <div class="segs" aria-label="회차">${Array.from({ length: 20 }, (_, i) => i + 1).map(n => `<button class="${g.rounds[n] ? "done" : ""} ${n === cur && !g.rounds[n] ? "cur" : ""}" data-round="${n}" aria-label="${n}회${g.rounds[n] ? " 완료" : ""}"><i></i></button>`).join("")}</div>
     ${rec ? `<div class="focus"><div class="k">${cur}회 기록</div><div>${esc(rec.date)}${rec.sec ? ` · ${fmt(rec.sec)} · 분당 ${rec.wpm}단어` : ""}${rec.acc != null ? ` · 정확도 ${rec.acc}%` : ""}${rec.mode === "voice" ? " · 소리 내어" : ""}</div></div>
       <div class="actions ${viewRound ? "" : "one"}"><button class="btn gray" id="undoRound">기록 지우기</button>${viewRound ? `<button class="btn tint" id="toNext">다음 회차로</button>` : ""}</div>` : done >= 20 && !viewRound ? "" : `
@@ -1173,6 +1189,7 @@ function renderRead() {
     ${p.paragraphs.map((x, xi) => `<div class="para"><div class="plabel"><span class="L">${esc(x.id)}</span><button class="say ico" data-say="${esc(x.id)}" aria-label="${esc(x.id)}문단 듣기">${speaking === x.id ? I.stop : I.speaker}</button></div><div class="ptext">${paraHTML(x)}</div></div>`).join("")}
   </section>`;
 }
+document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("#rexp"); if (!b) return; e.preventDefault(); e.stopPropagation(); store.rexp = !store.rexp; saveLocal(); render(); }, true);
 function finishRound(sec) {
   const n = viewRound || nextRound(); if (n > 20) return;
   prog().rounds[n] = { date: today(), at: Date.now(), sec: Math.round(sec), wpm: sec ? Math.round(words(P()) / (sec / 60)) : 0 };
@@ -3086,7 +3103,7 @@ function renderBlank() {
     }
     return `<div class="para"><div class="plabel"><span class="L">${esc(x.id)}</span><button class="say" data-say="${esc(x.id)}">${speaking === x.id ? I.stop + "정지" : I.speaker + "듣기"}</button></div><div class="ptext bltext">${out}</div></div>`;
   }).join("");
-  if (!n) return `<section class="card"><b>아직 빈칸이 없어요</b><div class="small" style="margin-top:6px">${AI ? "분석을 마치면 문제의 힌트가 빈칸이 돼요. " : ""}듣기 탭에서 형광펜으로 칠한 곳도 빈칸이 돼요.</div><button class="btn wide" data-lmode="see" style="margin-top:12px">대본 보며 듣기로</button></section>`;
+  if (!n) return `<section class="card"><b>아직 빈칸이 없어요</b><div class="small" style="margin-top:6px">${AI ? "분석을 마치면 문제의 힌트가 빈칸이 돼요. " : ""}형광펜으로 칠한 곳도 빈칸이 돼요.</div><button class="btn wide" data-tab="listen" style="margin-top:12px">듣기로</button></section>`;
   return `<section class="card rcard lcard"><div class="rtop"><div class="tx"><div class="f">${chk ? `${okN} / ${n}개 맞았어요` : `빈칸 ${n}개 · 들리는 말을 그대로 적어요`}</div></div></div>
     <div class="ract"><button class="rbtn" data-sayall="1" data-lab="전체" aria-label="전체 듣기">${speaking === "all" ? I.stop : I.speaker}<span>${speaking === "all" ? "정지" : "전체"}</span></button><button class="btn" id="blCheck">${chk ? "다시 풀기" : "채점"}</button></div></section>
   <section class="card fitbox" id="rbox">${html}</section>`;
@@ -3391,7 +3408,7 @@ render();
 
 }
 </script>
-<script src="swipe-hl.js?v=2.13.0"></script>
-<script src="trainer-hl.js?v=2.13.0"></script>
+<script src="swipe-hl.js?v=2.14.0"></script>
+<script src="trainer-hl.js?v=2.14.0"></script>
 </body>
 </html>
