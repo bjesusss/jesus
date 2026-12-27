@@ -13,7 +13,7 @@ var LOOK = CFG.look === 'classic' ? 'classic' : 'clean';  /* 처음 디자인(cl
 if (LOOK === 'classic') document.documentElement.classList.add('classic');
 if (APP === 'onestory') document.documentElement.classList.add('story');         /* 단어장 앱에서 원스토리 앱으로 가는 주소 */
 var ASSET = CFG.assetBase || '';            /* 원스토리 페이지·PDF 위치 (배포 사이트에서는 빈 값) */
-var VERSION = '2.9.0';
+var VERSION = '2.10.0';
 function $(s, el) { return (el || document).querySelector(s); }
 function $$(s, el) { return Array.prototype.slice.call((el || document).querySelectorAll(s)); }
 function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -397,7 +397,7 @@ VIEWS.home = function (v) {
   +   '<span class="nwbox"><b class="nw">' + esc(w.word) + '</b></span><span class="nm">' + esc(shortMean(w.meaning)) + '</span><span class="nex">' + esc(plain(w.example)) + '</span>'
   +   '<span class="bar"><i style="width:' + pct + '%"></i></span><span class="go">이어서 공부하기' + icon('chev') + '</span></button>'
   +  (Object.keys(S.homeRows).some(function (k) { return k !== 'story' && S.homeRows[k]; }) ? '<div class="glist">' : '<div class="glist" hidden>')
-  +   (S.homeRows.practice ? row('practice', 'pencil', '단어 연습', '') : '') + (S.homeRows.picture ? row('picture', 'photo', '그림 기억', '') : '') + (S.homeRows.mywords ? row('mywords', 'star', '내 단어장', cu + WEAK.size ? '외울 단어 ' + cu + ' · 틀린 ' + WEAK.size : '') : '') + (S.homeRows.trainer ? row('trainer', 'read', 'Reading+', '읽기 · 분석 · 메모 · 라이팅') : '')
+  +   (S.homeRows.practice ? row('practice', 'pencil', '단어 연습', '') : '') + (S.homeRows.picture ? row('picture', 'photo', '그림 기억', '') : '') + (S.homeRows.mywords ? row('mywords', 'star', '내 단어장', cu + WEAK.size ? '외울 단어 ' + cu + ' · 틀린 ' + WEAK.size : '') : '') + (S.homeRows.trainer ? row('trainer', 'read', 'Reading+', '20회독 · 패러프레이징') : '')
   +  '</div>'
   +  (S.homeRows.story ? '<a class="storylink" href="' + esc(STORY_URL) + '"' + (/^https?:/.test(STORY_URL) ? ' target="_blank" rel="noopener"' : '') + '>' + icon('books') + '<span>원스토리 앱 열기</span>' + icon('chev') + '</a>' : '')
   + '</div>';
@@ -448,7 +448,7 @@ function storyClassic(v) {
   + '<header class="chh"><span class="brandname">원스토리</span><button class="nb" data-set aria-label="설정">' + icon('gear') + '</button></header>'
   + '<a class="cread" href="' + esc(osLink(L.b, L.en)) + '"><img src="' + (L.en ? 'onestory_en' : 'onestory') + L.b + '.jpg" alt="" onerror="this.style.visibility=\'hidden\'"><span class="tx"><small>' + (L.fresh ? '원스토리 시작하기' : '이어 읽기') + '</small><b>' + (L.en ? 'Book ' + L.b + ' · ' + esc(OS_EN[L.b - 1]) : '제' + L.b + '권 · ' + esc(OS_KO[L.b - 1])) + '</b><em>' + esc(L.h || '') + '</em></span><span class="cplay">' + icon('play') + '</span></a>'
   + '<section class="cshelf"><div class="csh"><b>하영이의 한 이야기</b><div class="cseg"><button data-sl="ko"' + (en ? '' : ' class="on"') + '>한국어</button><button data-sl="en"' + (en ? ' class="on"' : '') + '>English</button></div></div><div class="ccovers" id="ccov">' + covers(en) + '</div></section>'
-  + '<div class="capps">' + app('oneday', 'speaker', '하루 원스토리', 1) + app('audio', 'play', '원스토리 음성', 2) + app('goods', 'shirt', '굿즈', 3) + app('hntd', 'globe', '3D 성경', 4) + '</div>'
+  + '<div class="capps">' + app('oneday', 'speaker', '하루 원스토리', 1) + app('audio', 'play', '원스토리 음성', 2) + app('goods', 'shirt', '굿즈', 3) + '</div>'
   + '<button class="cverse" data-say="verse"><span class="kicker">오늘의 말씀 · ' + esc(vs[1]) + '</span><q>' + esc(vs[0]) + '</q></button>'
   + '</div>';
   function app(k, ic, t, n) { return '<button class="capp" data-k="' + k + '"><span class="cai g' + n + '">' + icon(ic) + '</span><b>' + t + '</b></button>'; }
@@ -1022,7 +1022,7 @@ VIEWS.bible = function (v) {
     else if (b.hasAttribute('data-crop')) { crop = !crop; store.set('jwm2.bibleCrop', crop); b.classList.toggle('on', crop); b.setAttribute('aria-pressed', String(crop)); fitFrame(); }
     else if (b.hasAttribute('data-ext')) openExt(url());
     else if (b.hasAttribute('data-listen')) listen(b);
-    else if (b.hasAttribute('data-more')) sheet('함께 보기', '<div class="list">' + [['hntd', 'globe', '3D하나성경', '지도와 3D로 읽는 성경'], ['qt', 'sheet', '매일성경 오늘 본문', '성서유니온 · 본문과 해설'], ['life', 'video', '21세기 말씀의 삶', '유튜브']].map(function (x) { return '<button class="row" data-l2="' + x[0] + '"><span class="ic">' + icon(x[1]) + '</span><span class="tx"><b>' + x[2] + '</b><small>' + x[3] + '</small></span><span class="chev">' + icon('ext') + '</span></button>'; }).join('') + '</div>', function (el) { el.addEventListener('click', function (e2) { var r = e2.target.closest('[data-l2]'); if (r) { closeSheet(); openExt(LINKS[r.dataset.l2]); } }); });
+    else if (b.hasAttribute('data-more')) sheet('함께 보기', '<div class="list">' + [['qt', 'sheet', '매일성경 오늘 본문', '성서유니온 · 본문과 해설'], ['life', 'video', '21세기 말씀의 삶', '유튜브']].map(function (x) { return '<button class="row" data-l2="' + x[0] + '"><span class="ic">' + icon(x[1]) + '</span><span class="tx"><b>' + x[2] + '</b><small>' + x[3] + '</small></span><span class="chev">' + icon('ext') + '</span></button>'; }).join('') + '</div>', function (el) { el.addEventListener('click', function (e2) { var r = e2.target.closest('[data-l2]'); if (r) { closeSheet(); openExt(LINKS[r.dataset.l2]); } }); });
     else if (b.hasAttribute('data-pick')) {
       var h = '<div class="seg" style="margin-bottom:12px"><button data-t="o" class="on">구약</button><button data-t="n">신약</button></div><div class="chips" id="bkList"></div><div id="chList" style="margin-top:16px"></div>';
       sheet('성경 고르기', h, function (el) {
@@ -1072,7 +1072,7 @@ VIEWS.plan = function (v, p) {
         + '<svg class="ring" viewBox="0 0 92 92"><circle cx="46" cy="46" r="' + r + '" stroke="rgba(255,255,255,.25)" stroke-width="8" fill="none"/><circle cx="46" cy="46" r="' + r + '" stroke="currentColor" stroke-width="8" fill="none" stroke-linecap="round" stroke-dasharray="' + (C * pct / 100) + ' ' + C + '" transform="rotate(-90 46 46)"/><text x="46" y="51" text-anchor="middle" font-size="16" font-weight="700" fill="currentColor">' + pct + '%</text></svg></div>';
       if (n < 1) h += '<div class="card" style="margin-top:12px">' + md(d0(S2.start)) + '에 시작해요.</div>';
       else if (n > 90) h += '<div class="card" style="margin-top:12px">90일 일정이 끝났어요 · ' + nDone() + '/90일 읽음</div>';
-      else { var q = PL[n - 1], dn = S2.done[n]; h += '<div class="card" style="margin-top:12px"><div class="cardhead"><span class="kicker">오늘의 진도 · ' + cnt(q) + '장</span><button class="btn sm" data-tab2="cal">진도표</button></div><div class="big">' + lab(q) + '</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px"><button class="btn ' + (dn ? 'good' : 'pri') + '" data-tog="' + n + '">' + icon('check') + (dn ? '읽음' : '읽기 완료') + '</button><button class="btn" data-l2="hntd">' + icon('globe') + '3D 성경</button></div></div>'; }
+      else { var q = PL[n - 1], dn = S2.done[n]; h += '<div class="card" style="margin-top:12px"><div class="cardhead"><span class="kicker">오늘의 진도 · ' + cnt(q) + '장</span><button class="btn sm" data-tab2="cal">진도표</button></div><div class="big">' + lab(q) + '</div><div style="display:grid;grid-template-columns:1fr;gap:8px;margin-top:12px"><button class="btn ' + (dn ? 'good' : 'pri') + '" data-tog="' + n + '">' + icon('check') + (dn ? '읽음' : '읽기 완료') + '</button></div></div>'; }
       var late = []; for (var i = 1; i < Math.min(n, 91); i++) if (!S2.done[i]) late.push(i);
       var qq = S2.qt[todayKey()];
       h += '<div class="list" style="margin-top:12px">' + (late.length ? '<button class="row" data-tab2="cal"><span class="ic" style="background:var(--bad-soft);color:var(--bad)">' + icon('plan') + '</span><span class="tx"><b>밀린 진도 ' + late.length + '일</b><small>가장 오래된 날: Day ' + late[0] + ' · ' + lab(PL[late[0] - 1]) + '</small></span><span class="chev">' + icon('chev') + '</span></button>' : '') + '<button class="row" data-tab2="qt"><span class="ic">' + icon('sheet') + '</span><span class="tx"><b>매일성경 큐티</b><small>' + (qq && qq.ok ? '오늘 큐티를 마쳤어요' : '오늘 본문 읽고 묵상 노트 쓰기') + '</small></span><span class="chev">' + icon('chev') + '</span></button></div>';
