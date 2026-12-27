@@ -493,7 +493,7 @@ html.classic .mode .ic,html.classic .row .ic{color:var(--accent)}
 .pill svg{width:18px;height:18px}
 .cwd .kicker+.cwbox{margin-top:auto}
 .cvs .pills{margin-top:auto}
-.capps{flex:none;display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+.capps{flex:none;display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
 .capp{display:flex;flex-direction:column;align-items:center;gap:6px;padding:2px 0;border:0;background:none;color:var(--ink)}
 .cai{display:grid;place-items:center;width:54px;height:54px;border-radius:17px;color:#fff;box-shadow:0 6px 14px rgba(31,107,79,.22)}
 .cai svg{width:26px;height:26px}
@@ -598,20 +598,3 @@ html.hastb .setsub .list .row{min-height:44px;padding-top:4px;padding-bottom:4px
 .qtgo .qtt{display:block;font-size:20px;font-weight:700;letter-spacing:-.01em;margin-top:2px}
 .qtgo .qtsub{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
 .qtgo .qtsub .btn{width:100%;white-space:nowrap;font-size:15px}
-
-/* v2.8 원스토리 앱 → 단어장 앱 */
-.osh .lthr{display:flex;align-items:center;gap:4px}
-.osh .tolink{display:inline-flex;align-items:center;gap:5px;height:36px;padding:0 12px;border-radius:18px;background:var(--fill);color:var(--ink);font-size:15px;font-weight:600;text-decoration:none}
-.osh .tolink svg{width:17px;height:17px;color:var(--accent)}
-/* v2.8 성경: 단추가 꺾이지 않게, 본문만 단추는 위쪽 줄에 */
-.bhead .crop{flex:none;margin-left:auto}
-.view .toolbar .btn{white-space:nowrap}
-.fw{-webkit-overflow-scrolling:touch}
-.bhead .crop.on{background:var(--accent-soft)!important;color:var(--accent)!important;box-shadow:none!important}
-
-/* v2.11 단어 카드 재생 · 연속재생 (처음 앱 방식) */
-.wtools{justify-content:center;gap:14px}
-.contbtn{height:44px;padding:0 14px 0 10px;border:0;border-radius:22px;background:var(--fill);color:var(--accent);display:inline-flex;align-items:center;gap:4px;font-size:15px;font-weight:600;white-space:nowrap}
-.contbtn svg{width:18px;height:18px}
-.contbtn.on{background:var(--accent);color:var(--accent-ink)}
-.wtools .icb[data-loop][aria-pressed=true]{background:var(--accent-soft);color:var(--accent)}
