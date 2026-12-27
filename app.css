@@ -593,3 +593,8 @@ html.hastb .setsub .list .row{min-height:44px;padding-top:4px;padding-bottom:4px
 @media (max-height:620px){.setsub .list .row{min-height:44px;padding-top:4px;padding-bottom:4px}.setsub .row small{display:none}}
 .setsub .field:has(.tgrid)>b,.setsub .field:has(.seg)>b{display:block;font-size:13px;font-weight:600;color:var(--ink-2);margin:0 4px}
 .setsub .field:has(.tgrid):first-child,.setsub .field:has(.seg):first-child{margin-top:6px!important}
+
+/* v2.6 큐티: 매일성경 바로가기 */
+.qtgo .qtt{display:block;font-size:20px;font-weight:700;letter-spacing:-.01em;margin-top:2px}
+.qtgo .qtsub{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.qtgo .qtsub .btn{width:100%;white-space:nowrap;font-size:15px}

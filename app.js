@@ -12,7 +12,7 @@ var LOOK = CFG.look === 'classic' ? 'classic' : 'clean';  /* 처음 디자인(cl
 if (LOOK === 'classic') document.documentElement.classList.add('classic');
 if (APP === 'onestory') document.documentElement.classList.add('story');         /* 단어장 앱에서 원스토리 앱으로 가는 주소 */
 var ASSET = CFG.assetBase || '';            /* 원스토리 페이지·PDF 위치 (배포 사이트에서는 빈 값) */
-var VERSION = '2.6.0';
+var VERSION = '2.6.1';
 function $(s, el) { return (el || document).querySelector(s); }
 function $$(s, el) { return Array.prototype.slice.call((el || document).querySelectorAll(s)); }
 function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -340,6 +340,7 @@ var LINKS = {
   life: 'https://www.youtube.com/results?search_query=' + encodeURIComponent('21세기 말씀의 삶'),
   hntd: 'https://hntd.schana.or.kr/',
   qt: 'https://sum.su.or.kr:8888/bible/today',
+  qtHome: 'https://www.su.or.kr/',
   qtApp: 'https://apps.apple.com/KR/app/id821689528'
 };
 function openExt(url) { var a = document.createElement('a'); a.href = url; a.target = '_blank'; a.rel = 'noopener'; document.body.appendChild(a); a.click(); a.remove(); }
@@ -1079,7 +1080,7 @@ VIEWS.plan = function (v, p) {
       h += '<h3 class="sect">전체 진도표</h3><div class="list">' + PL.map(function (q, i) { var k2 = i + 1; return '<button class="row" data-tog="' + k2 + '"' + (k2 === n ? ' data-now' : '') + '><span class="tx"><b' + (k2 === n ? ' style="color:var(--accent)"' : '') + '>Day ' + k2 + ' · ' + lab(q) + '</b><small>' + md(dayDate(k2)) + ' · ' + cnt(q) + '장</small></span><span class="chev' + (S2.done[k2] ? ' done' : '') + '">' + icon(S2.done[k2] ? 'check' : 'chev') + '</span></button>'; }).join('') + '</div>';
     } else if (t === 'qt') {
       var key = todayKey(), qn = S2.qt[key] || {};
-      h += '<div class="list"><button class="row" data-l2="qt"><span class="ic">' + icon('sheet') + '</span><span class="tx"><b>오늘의 매일성경 본문 열기</b><small>성서유니온 · 본문과 해설</small></span><span class="chev">' + icon('ext') + '</span></button><button class="row" data-l2="qtApp"><span class="ic">' + icon('ext') + '</span><span class="tx"><b>매일성경 앱으로 열기</b></span><span class="chev">' + icon('ext') + '</span></button></div>'
+      h += '<div class="card qtgo"><span class="kicker">' + md(today()) + ' 매일성경</span><b class="qtt">오늘 본문과 해설</b><small class="help" style="margin:2px 0 0">성서유니온 매일성경 홈페이지에서 그대로 열려요</small><button class="btn wide pri" style="margin-top:12px" data-l2="qt">' + icon('sheet') + '오늘 본문 · 해설 보기</button><div class="qtsub"><button class="btn sm" data-l2="qtHome">매일성경 홈</button><button class="btn sm" data-l2="qtApp">매일성경 앱</button></div></div>'
         + '<div class="card" style="margin-top:12px"><span class="kicker">' + md(today()) + ' 묵상 노트</span>'
         + [['ref', '본문', '예) 요한복음 3:1-15'], ['see', '관찰 · 깨달음', '본문에서 보이는 하나님, 사람, 반복되는 말'], ['do', '적용', '오늘 내 삶에서 할 한 가지'], ['pr', '기도', '짧은 기도']].map(function (fq) { return '<label class="lbl">' + fq[1] + '<textarea class="note" id="qt-' + fq[0] + '" data-q="' + fq[0] + '" rows="' + (fq[0] === 'ref' ? 1 : 3) + '" placeholder="' + fq[2] + '">' + esc(qn[fq[0]]) + '</textarea></label>'; }).join('')
         + '<button class="btn wide ' + (qn.ok ? 'good' : 'pri') + '" style="margin-top:12px" data-qok>' + icon('check') + (qn.ok ? '큐티 완료 · 취소하려면 누르기' : '큐티 완료') + '</button><p class="help">쓰는 즉시 이 기기에 저장돼요.</p></div>';
