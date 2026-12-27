@@ -871,7 +871,7 @@ var MODES={c:'듣기',r:'따라 말하기',m:'내가 낭독'};
 function render(){var d=doc();ov.classList.add('v3','sj');ov.classList.remove('v3-lib');
  $('rpTitle').innerHTML=(d?esc(d.title):'Reading+')+' <span class="sj-caret">▾</span>';$('rpKey').hidden=hasAI();try{hdrVoice();tmPaint()}catch(e){}
  var B=$('rpBody'),dk=$('flDock');if(dk)dk.hidden=!d;TAB='txt';V3.tab='read';
- try{if(!d){B.innerHTML='<div class="sj-empty"><div class="rp-em-ic">'+icon('cam')+'</div><b>지문을 찍어 주세요</b><p>지문과 문제 사진을 한 번에 15장까지</p><button type="button" class="rp-b pri wide" data-a="libnew">사진 고르기</button><button type="button" class="rp-b wide" data-a="libpaste">글로 붙여 넣기</button></div>';return}
+ try{if(!d){B.innerHTML='<div class="sj-empty"><div class="rp-em-ic">'+icon('cam')+'</div><b>지문을 찍어 주세요</b><p>지문과 문제 사진을 한 번에 15장까지</p><button type="button" class="rp-b pri wide" data-a="libnew">사진 고르기</button><button type="button" class="rp-b wide" data-a="libpaste">글로 붙여 넣기</button><button type="button" class="rp-b wide" data-a="cambooks">Cambridge IELTS 12~21 · 권별 Test</button></div>';return}
   rRead(B,d);var O=rdOv();if(O.q)B.insertAdjacentHTML('beforeend','<div id="sjTest"></div>');if(O.q){var T=document.getElementById('sjTest');rTest(T,d)}
   if(FL.id!==d.id){FL.id=d.id;FL.p=0;FL.s=0}FLcur=null;flMark(FL.p,FL.s,-1,true,true);flUI()}
  catch(e){try{console.error(e)}catch(_){}B.innerHTML='<div class="rp-err">화면을 그리다 문제가 생겼어요. 다시 열어 주세요.<br><small>'+esc(e&&e.message)+'</small></div>'}}
