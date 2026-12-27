@@ -6,8 +6,13 @@
 
 /* ================= 기본 도구 ================= */
 var CFG = window.JWM || {};
+var APP = CFG.app === 'onestory' ? 'onestory' : 'vocab'; /* 단어장 앱 · 원스토리 앱 */
+var STORY_URL = CFG.storyUrl || 'story.html';
+var LOOK = CFG.look === 'classic' ? 'classic' : 'clean';  /* 처음 디자인(classic) · 새 디자인(clean) */
+if (LOOK === 'classic') document.documentElement.classList.add('classic');
+if (APP === 'onestory') document.documentElement.classList.add('story');         /* 단어장 앱에서 원스토리 앱으로 가는 주소 */
 var ASSET = CFG.assetBase || '';            /* 원스토리 페이지·PDF 위치 (배포 사이트에서는 빈 값) */
-var VERSION = '2.1.2';
+var VERSION = '2.3.2';
 function $(s, el) { return (el || document).querySelector(s); }
 function $$(s, el) { return Array.prototype.slice.call((el || document).querySelectorAll(s)); }
 function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -84,6 +89,7 @@ var P = {
   pause: '<path d="M8 5h3v14H8zM13 5h3v14h-3z" fill="currentColor" stroke="none"/>',
   video: '<rect x="3" y="5.5" width="18" height="13" rx="3.5"/><path d="M10.5 9.5v5l4.5-2.5z" fill="currentColor"/>',
   shirt: '<path d="M8 4l-4 3 2 4 2-1v10h8V10l2 1 2-4-4-3c-.5 1.5-2 2.5-4 2.5S8.5 5.5 8 4z"/>',
+  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6l1.4 1.4M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4L6 18M18 6l1.4-1.4"/>',
   speaker: '<path d="M4 9.5v5h3.5l4.5 4V5.5l-4.5 4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/>',
   list: '<path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/>',
   loop: '<path d="M17 2l3 3-3 3"/><path d="M4 11V9a4 4 0 0 1 4-4h12"/><path d="M7 22l-3-3 3-3"/><path d="M20 13v2a4 4 0 0 1-4 4H4"/>',
@@ -252,7 +258,7 @@ function loadData() {
 
 /* ================= 화면 이동 ================= */
 var app, VIEWS = {}, cur = { name: '', params: {} }, depth = 0, cleanup = null;
-var TOP = { home: 1, bible: 1, plan: 1, books: 1 };
+var TOP = APP === 'onestory' ? { home: 1, bible: 1, plan: 1 } : { home: 1 };
 function go(name, params, opt) {
   opt = opt || {};
   Voice.stop();
@@ -285,11 +291,12 @@ function bindBack(v) { $$('[data-back]', v).forEach(function (b) { b.onclick = b
 
 var TABS = {
   home: ['홈', 'home'], words: ['단어장', 'cards'], practice: ['연습', 'pencil'], picture: ['그림 기억', 'photo'], reading: ['Reading+', 'read'],
-  bible: ['성경 읽기', 'cross'], plan: ['원스토리 통독', 'plan'], books: ['원스토리', 'books'], life: ['말씀의 삶', 'video'], goods: ['굿즈', 'shirt'], mywords: ['내 단어장', 'star']
+  bible: ['성경', 'cross'], plan: ['통독', 'plan'], books: ['원스토리', 'books'], life: ['말씀의 삶', 'video'], goods: ['굿즈', 'shirt'], mywords: ['내 단어장', 'star']
 };
 function tabbar(active) {
+  if (APP === 'vocab') return document.createDocumentFragment();
   var n = document.createElement('nav'); n.className = 'tabbar'; n.setAttribute('aria-label', '아래 메뉴');
-  var items = ['home'].concat(S.tabs.filter(function (k) { return TABS[k] && k !== 'home'; }).slice(0, 4));
+  var items = ['home', 'plan', 'bible', 'life'];
   n.innerHTML = items.map(function (k) { return '<button data-tab="' + k + '"' + (k === active ? ' class="on" aria-current="page"' : '') + '>' + icon(TABS[k][1]) + '<span>' + TABS[k][0] + '</span></button>'; }).join('');
   n.addEventListener('click', function (e) { var b = e.target.closest('[data-tab]'); if (b) open(b.dataset.tab); });
   return n;
@@ -333,32 +340,86 @@ var OS_EN = ['The Road Away', 'A Land Waiting for Rain', 'In Search of the True 
 function osLink(b, en) { return ASSET + 'onestory.html?b=' + b + (en ? '&lang=en' : ''); }
 
 VIEWS.home = function (v) {
-  var w = DATA[dayIndex() % DATA.length], vs = VERSES[dayIndex() % VERSES.length];
-  var pd = S.pos.day, list = byDay(pd), pi = Math.min(S.pos.i, Math.max(0, list.length - 1));
-  var L = store.get('jw.os.last', null) || { b: 1, en: 0, c: 0, n: 34, h: '들어가며: 아빠의 성경', fresh: 1 };
+  if (LOOK === 'classic') return APP === 'onestory' ? storyClassic(v) : vocabClassic(v);
+  if (APP === 'onestory') return VIEWS.books(v);
+  var pd = S.pos.day, list = byDay(pd), pi = Math.min(S.pos.i, Math.max(0, list.length - 1)), w = list[pi] || DATA[0];
   var now = new Date(), WD = '일월화수목금토';
   var pct = Math.round((pi + 1) / Math.max(1, list.length) * 100);
-  v.innerHTML = nav('', { noBack: true, cls: 'brand', left: '<span class="brandname">Jesus Way Maker</span>', center: '<span></span>', right: '<button class="nb" data-go="settings" aria-label="설정">' + icon('gear') + '</button>' })
-  + '<div class="home">'
-  +  '<div class="hello"><h2>오늘의 영어</h2><span>' + (now.getMonth() + 1) + '월 ' + now.getDate() + '일 ' + WD[now.getDay()] + '요일</span></div>'
-  +  '<div class="duo">'
-  +   '<button class="wd" data-ex aria-label="오늘의 단어 ' + esc(w.word) + ', 예문 보기"><span class="kicker">오늘의 단어</span><span class="day">Day ' + w.day + (w.pos ? ' · ' + esc(w.pos) : '') + '</span><b>' + esc(w.word) + '</b><small>' + esc(shortMean(w.meaning)) + '</small><em>' + esc(plain(w.example)) + '</em><span class="sp" data-say="word" role="button" aria-label="단어 듣기">' + icon('speaker') + '</span></button>'
-  +   '<button class="vs" data-say="verse" aria-label="오늘의 말씀 듣기"><span class="kicker">오늘의 말씀</span><q>' + esc(vs[0]) + '</q><small>' + esc(vs[1]) + '</small><span class="sp">' + icon('speaker') + '</span></button>'
+  var cu = 0; for (var id in MARK) if (MARK[id].v === 'u') cu++;
+  v.innerHTML = '<div class="home">'
+  +  '<header class="lt"><small>' + (now.getMonth() + 1) + '월 ' + now.getDate() + '일 ' + WD[now.getDay()] + '요일</small><div><h1>단어장</h1><button class="nb" data-go="settings" aria-label="설정">' + icon('gear') + '</button></div></header>'
+  +  '<button class="now" data-go="words" aria-label="Day ' + pd + ' 이어서 공부하기, 지금 단어 ' + esc(w.word) + '"><span class="top"><span class="fn">Day ' + pd + ' · ' + (pi + 1) + ' / ' + list.length + '</span><span class="sp" data-say="word" role="button" aria-label="단어 듣기">' + icon('speaker') + '</span></span>'
+  +   '<span class="nwbox"><b class="nw">' + esc(w.word) + '</b></span><span class="nm">' + esc(shortMean(w.meaning)) + '</span><span class="nex">' + esc(plain(w.example)) + '</span>'
+  +   '<span class="bar"><i style="width:' + pct + '%"></i></span><span class="go">이어서 공부하기' + icon('chev') + '</span></button>'
+  +  '<div class="glist">'
+  +   row('practice', 'pencil', '단어 연습', '') + row('picture', 'photo', '그림 기억', '') + row('mywords', 'star', '내 단어장', cu + WEAK.size ? '외울 단어 ' + cu + ' · 틀린 ' + WEAK.size : '') + row('reading', 'read', 'Reading+', '지문 분석 · 낭독')
   +  '</div>'
-  +  '<button class="cta" data-go="words"><span class="tx"><small>Day ' + pd + ' · ' + (pi + 1) + ' / ' + list.length + ' 단어</small><b>이어서 공부하기</b></span><span class="ring2" style="--p:' + pct + '"><i>' + icon('play') + '</i></span></button>'
-  +  '<div class="apps">' + app('words', 'cards', '단어장') + app('practice', 'pencil', '단어 연습') + app('picture', 'photo', '그림 기억') + app('reading', 'read', 'Reading+') + '</div>'
-  +  '<a class="faith" href="' + esc(osLink(L.b, L.en)) + '"><span class="covers">' + [1, 2, 3, 4, 5].map(function (b) { return '<img src="' + (L.en ? 'onestory_en' : 'onestory') + b + '.jpg" alt="" onerror="this.style.visibility=\'hidden\'">'; }).join('') + '</span><span class="tx"><small>원스토리 · ' + (L.en ? 'Book ' : '제') + L.b + (L.en ? '' : '권') + '</small><b>' + (L.fresh ? '시작하기' : '이어 읽기') + '</b></span><span class="chev">' + icon('chev') + '</span></a>'
+  +  '<a class="storylink" href="' + esc(STORY_URL) + '"' + (/^https?:/.test(STORY_URL) ? ' target="_blank" rel="noopener"' : '') + '>' + icon('books') + '<span>원스토리 앱 열기</span>' + icon('chev') + '</a>'
   + '</div>';
-  function app(k, ic, t) { return '<button class="app" data-go="' + k + '"><span class="ai">' + icon(ic) + '</span><b>' + t + '</b></button>'; }
+  function row(k, ic, t, sub) { return '<button class="row" data-go="' + k + '"><span class="ic">' + icon(ic) + '</span><span class="tx"><b>' + t + '</b>' + (sub ? '<small>' + sub + '</small>' : '') + '</span><span class="chev">' + icon('chev') + '</span></button>'; }
+  requestAnimationFrame(function () { fit($('.nw', v), 34 * S.scale / 100, 18); });
   v.addEventListener('click', function (e) {
-    var s = e.target.closest('[data-say]'); if (s) { e.stopPropagation(); if (s.dataset.say === 'word') Voice.say(w.word, 'en'); else Voice.say(vs[0], 'en'); return; }
+    var s = e.target.closest('[data-say]'); if (s) { e.stopPropagation(); Voice.say(w.word, 'en'); return; }
     var g = e.target.closest('[data-go]'); if (g) { open(g.dataset.go); return; }
-    if (e.target.closest('[data-ex]')) {
-      sheet('오늘의 단어', '<div class="card"><div class="tw-word">' + esc(w.word) + '</div><div class="tw-meta">' + esc(w.pos) + (w.ipa ? ' · ' + esc(w.ipa) : '') + '</div><div class="tw-mean">' + esc(w.meaning) + '</div><div class="tw-ex"><span class="sent">' + marked(w.example) + '</span><small>' + esc(w.ko) + '</small></div></div><button class="btn pri wide" style="margin-top:12px" data-sx>' + icon('speaker') + '예문 듣기</button>', function (el) { $('[data-sx]', el).onclick = function () { Voice.say(w.example, 'en'); }; });
-      Voice.say(w.word, 'en');
-    }
   });
 };
+
+
+/* ================= 처음 디자인(classic) 홈 =================
+   예전 앱의 좋은 점(단어·말씀 나란히, 앱 아이콘, 원스토리 표지 띠)을 살리고 한 화면에 맞췄어요. */
+function vocabClassic(v) {
+  var vs = VERSES[dayIndex() % VERSES.length];
+  var pd = S.pos.day, list = byDay(pd), pi = Math.min(S.pos.i, Math.max(0, list.length - 1)), w = list[pi] || DATA[0];
+  var pct = Math.round((pi + 1) / Math.max(1, list.length) * 100);
+  v.innerHTML = '<div class="ch">'
+  + '<header class="chh"><span class="brandname">Jesus Way Maker</span><button class="nb" data-go="settings" aria-label="설정">' + icon('gear') + '</button></header>'
+  + '<section class="cpanel">'
+  +  '<div class="cptitle"><h2>오늘의 영어</h2><button class="lnk" data-day>Day 바꾸기 ›</button></div>'
+  +  '<div class="cduo">'
+  +   '<div class="cvs"><span class="kicker">오늘의 영어 성경</span><q>' + esc(vs[0]) + '</q><small>' + esc(vs[1]) + '</small><div class="pills"><button class="pill" data-say="verse" aria-label="말씀 듣기">' + icon('speaker') + '</button></div></div>'
+  +   '<div class="cwd"><span class="kicker">지금 단어 · Day ' + pd + '</span><div class="cwbox"><b class="cw">' + esc(w.word) + '</b></div><span class="cm">' + esc(shortMean(w.meaning)) + '</span><div class="pills"><button class="pill" data-say="word" aria-label="단어 듣기">' + icon('speaker') + '</button><button class="pill txt" data-ex>예문</button></div></div>'
+  +  '</div>'
+  +  '<div class="capps">' + app('picture', 'photo', '그림 기억', 1) + app('words', 'cards', 'Day ' + pd, 2) + app('practice', 'pencil', '단어 연습', 3) + app('reading', 'read', 'Reading+', 4) + '</div>'
+  + '</section>'
+  + '<button class="ccont" data-go="words"><span class="cic">' + icon('play') + '</span><span class="tx"><small>이어서 공부하기</small><b>Day ' + pd + ' · ' + (pi + 1) + ' / ' + list.length + ' 단어</b></span><span class="cbar"><i style="width:' + pct + '%"></i></span></button>'
+  + '<button class="cmine" data-go="mywords">' + icon('star') + '<span>내 단어장</span>' + icon('chev') + '</button>'
+  + '<a class="ctray" href="' + esc(STORY_URL) + '"' + (/^https?:/.test(STORY_URL) ? ' target="_blank" rel="noopener"' : '') + '><span class="covers">' + [1, 2, 3, 4, 5].map(function (b) { return '<img src="onestory' + b + '.jpg" alt="" onerror="this.style.visibility=\'hidden\'">'; }).join('') + '</span><span class="tt">원스토리 앱<small>하영이의 한 이야기</small></span></a>'
+  + '</div>';
+  function app(k, ic, t, n) { return '<button class="capp" data-go="' + k + '"><span class="cai c' + n + '">' + icon(ic) + '</span><b>' + esc(t) + '</b></button>'; }
+  requestAnimationFrame(function () { fit($('.cw', v), 28 * S.scale / 100, 15); });
+  v.addEventListener('click', function (e) {
+    var s = e.target.closest('[data-say]'); if (s) { Voice.say(s.dataset.say === 'word' ? w.word : vs[0], 'en'); return; }
+    if (e.target.closest('[data-ex]')) { sheet(w.word, '<div class="card"><div class="tw-meta">' + esc(w.pos) + (w.ipa ? ' · ' + esc(w.ipa) : '') + '</div><div class="tw-mean">' + esc(w.meaning) + '</div><div class="tw-ex"><span class="sent">' + marked(w.example) + '</span><small>' + esc(w.ko) + '</small></div></div><button class="btn pri wide" style="margin-top:12px" data-sx>' + icon('speaker') + '예문 듣기</button>', function (el) { $('[data-sx]', el).onclick = function () { Voice.say(w.example, 'en'); }; }); return; }
+    if (e.target.closest('[data-day]')) { dayPicker(pd, function (d) { S.pos = { day: d, i: 0 }; saveS(); go('home', {}, { replace: true, anim: false }); }); return; }
+    var g = e.target.closest('[data-go]'); if (g) { open(g.dataset.go); return; }
+  });
+}
+function storyClassic(v) {
+  var vs = VERSES[dayIndex() % VERSES.length];
+  var L = store.get('jw.os.last', null) || { b: 1, en: 0, c: 0, n: 34, h: '들어가며: 아빠의 성경', fresh: 1 };
+  var en = !!L.en;
+  function covers(en) { return [1, 2, 3, 4, 5].map(function (b) { return '<a href="' + esc(osLink(b, en)) + '" aria-label="' + (en ? 'Book ' + b : '제' + b + '권') + '"><img src="' + (en ? 'onestory_en' : 'onestory') + b + '.jpg" alt="" onerror="this.style.visibility=\'hidden\'"><small>' + (en ? 'Book ' + b : b + '권') + '</small></a>'; }).join(''); }
+  v.innerHTML = '<div class="ch">'
+  + '<header class="chh"><span class="brandname">원스토리</span><button class="nb" data-set aria-label="설정">' + icon('gear') + '</button></header>'
+  + '<a class="cread" href="' + esc(osLink(L.b, L.en)) + '"><img src="' + (L.en ? 'onestory_en' : 'onestory') + L.b + '.jpg" alt="" onerror="this.style.visibility=\'hidden\'"><span class="tx"><small>' + (L.fresh ? '원스토리 시작하기' : '이어 읽기') + '</small><b>' + (L.en ? 'Book ' + L.b + ' · ' + esc(OS_EN[L.b - 1]) : '제' + L.b + '권 · ' + esc(OS_KO[L.b - 1])) + '</b><em>' + esc(L.h || '') + '</em></span><span class="cplay">' + icon('play') + '</span></a>'
+  + '<section class="cshelf"><div class="csh"><b>하영이의 한 이야기</b><div class="cseg"><button data-sl="ko"' + (en ? '' : ' class="on"') + '>한국어</button><button data-sl="en"' + (en ? ' class="on"' : '') + '>English</button></div></div><div class="ccovers" id="ccov">' + covers(en) + '</div></section>'
+  + '<div class="capps">' + app('oneday', 'speaker', '하루 원스토리', 1) + app('audio', 'play', '원스토리 음성', 2) + app('goods', 'shirt', '굿즈', 3) + app('hntd', 'globe', '3D 성경', 4) + '</div>'
+  + '<button class="cverse" data-say="verse"><span class="kicker">오늘의 말씀 · ' + esc(vs[1]) + '</span><q>' + esc(vs[0]) + '</q></button>'
+  + '</div>';
+  function app(k, ic, t, n) { return '<button class="capp" data-k="' + k + '"><span class="cai g' + n + '">' + icon(ic) + '</span><b>' + t + '</b></button>'; }
+  v.addEventListener('click', function (e) {
+    var sl = e.target.closest('[data-sl]'); if (sl) { $$('[data-sl]', v).forEach(function (x) { x.classList.toggle('on', x === sl); }); $('#ccov', v).innerHTML = covers(sl.dataset.sl === 'en'); return; }
+    if (e.target.closest('[data-set]')) { go('settings', {}); return; }
+    if (e.target.closest('[data-say]')) { Voice.say(vs[0], 'en'); return; }
+    var a = e.target.closest('[data-k]'); if (!a) return;
+    var k = a.dataset.k;
+    if (k === 'oneday') location.href = ASSET + 'oneday.html';
+    else if (k === 'audio') sheet('원스토리 음성', '<p style="margin:0 4px 8px;color:var(--ink-2)">원스토리 책을 소리로 들을 수 있는 화면을 준비하고 있어요.</p>');
+    else if (k === 'goods') go('goods', {});
+    else if (k === 'hntd') openExt(LINKS.hntd);
+  });
+  v.appendChild(tabbar('home'));
+}
 
 /* ================= 기본 단어장 (카드) ================= */
 function dayPicker(curDay, onPick, title) {
@@ -515,8 +576,8 @@ VIEWS.practice = function (v, p) {
   function dayText() { var d = PR.days.slice().sort(function (a, b) { return a - b; }); return weakOnly ? '틀린 단어 ' + WEAK.size + '개' : d.length === maxDay() ? '전체 Day' : d.length > 3 ? 'Day ' + d[0] + ' 외 ' + (d.length - 1) + '개' : 'Day ' + d.join(', '); }
   function paint() {
     var cu = 0; for (var id in MARK) if (MARK[id].v === 'u') cu++;
-    v.innerHTML = nav('', { center: '<h1>단어 연습</h1>' })
-      + '<div class="fill">'
+    v.innerHTML = nav('', { center: '<span></span>' })
+      + '<div class="fill"><h1 class="ltitle">단어 연습</h1>'
       + '<div class="modes">' + MODES.map(function (m) { return '<button class="mode" data-mode="' + m[0] + '"><span class="ic">' + icon(m[1]) + '</span><span class="tx"><b>' + m[2] + '</b><small>' + m[3] + '</small></span><span class="chev">' + icon('chev') + '</span></button>'; }).join('') + '</div>'
       + '<button class="setrow" data-set><span class="tx"><small>범위 · 문항 · 시간</small><b>' + esc(dayText()) + ' · ' + (PR.n ? PR.n + '문항' : '전부') + ' · ' + (PR.sec ? PR.sec + '초' : '시간 제한 없음') + '</b></span><span class="lnk">바꾸기</span></button>'
       + '<button class="setrow" data-go2="mywords"><span class="tx"><small>내 단어장</small><b>외울 단어 ' + cu + '개 · 틀린 단어 ' + WEAK.size + '개</b></span><span class="chev">' + icon('chev') + '</span></button>'
@@ -608,7 +669,7 @@ VIEWS.quiz = function (v, p) {
     if (good) { score++; if (p.weak) { WEAK.delete(q.x.id); saveWeak(); } setTimeout(function () { k++; show(); }, 650); }
     else {
       wrong.push(q); WEAK.add(q.x.id); saveWeak(); if (mark(q.x.id) !== 'u') setMark(q.x.id, 'u');
-      $('#qF', B).innerHTML = '<div class="card" style="margin-top:12px"><span class="kicker">' + (n === -2 ? '시간이 다 됐어요' : '정답') + '</span><div style="font-weight:600;margin-top:4px">' + esc(q.x.word) + ' · ' + esc(q.x.meaning) + '</div><div class="ko" style="margin-top:6px">' + marked(q.x.example) + '</div></div><button class="btn pri wide" style="margin-top:12px" data-next>다음</button>';
+      $('#qF', B).innerHTML = '<div class="card qfb"><span class="kicker">' + (n === -2 ? '시간이 다 됐어요' : '정답') + '</span><div style="font-weight:600;margin-top:4px">' + esc(q.x.word) + ' · ' + esc(q.x.meaning) + '</div><div class="ko qfx">' + marked(q.x.example) + '</div></div><button class="btn pri wide qnext" data-next>다음</button>';
       if (PR.sound) Voice.say(q.x.word, 'en');
     }
   }
@@ -977,20 +1038,25 @@ VIEWS.plan = function (v, p) {
 
 /* ================= 원스토리 책 ================= */
 VIEWS.books = function (v) {
-  function shelf(en) { return '<div class="shelf">' + [1, 2, 3, 4, 5].map(function (b) { return '<a href="' + esc(osLink(b, en)) + '"><img src="' + (en ? 'onestory_en' : 'onestory') + b + '.jpg" alt="" loading="lazy" onerror="this.style.visibility=\'hidden\'"><b>' + (en ? 'Book ' + b : '제' + b + '권') + '</b><small>' + esc(en ? OS_EN[b - 1] : OS_KO[b - 1]) + '</small></a>'; }).join('') + '</div>'; }
+  function shelf(en) { return '<div class="shelf grid">' + [1, 2, 3, 4, 5].map(function (b) { return '<a href="' + esc(osLink(b, en)) + '"><img src="' + (en ? 'onestory_en' : 'onestory') + b + '.jpg" alt="" loading="lazy" onerror="this.style.visibility=\'hidden\'"><b>' + (en ? 'Book ' + b : '제' + b + '권') + '</b><small>' + esc(en ? OS_EN[b - 1] : OS_KO[b - 1]) + '</small></a>'; }).join('') + '</div>'; }
   var L = store.get('jw.os.last', null) || { b: 1, en: 0, c: 0, n: 34, h: '들어가며: 아빠의 성경', t: '떠나는 길', fresh: 1 };
   var osPct = Math.round(((L.c || 0) + 1) / (L.n || 1) * 100);
-  v.innerHTML = nav('', { noBack: true, center: '<h1>원스토리</h1>' }) + '<div class="scroll"><div class="pad">'
+  var vs = VERSES[dayIndex() % VERSES.length];
+  v.innerHTML = '<div class="osh" style="padding-top:calc(var(--safe-t) + 10px)"><div class="pad"><div class="lthead"><h1 class="ltitle">원스토리</h1>' + (APP === 'onestory' ? '<button class="nb" data-set aria-label="설정">' + icon('gear') + '</button>' : '') + '</div>'
     + '<a class="cta" href="' + esc(osLink(L.b, L.en)) + '"><img class="cover" src="' + (L.en ? 'onestory_en' : 'onestory') + L.b + '.jpg" alt="" onerror="this.style.visibility=\'hidden\'"><span class="tx"><b>' + (L.fresh ? '원스토리 시작하기' : '이어 읽기') + '</b><small>' + (L.en ? 'Book ' + L.b : '제' + L.b + '권') + ' · ' + esc(L.h) + '</small></span><span class="ring2" style="--p:' + osPct + '"></span></a>'
     + '<div class="shelfhead"><h3 class="sect">하영이의 한 이야기</h3><div class="seg sm"><button data-sl="ko"' + (L.en ? '' : ' class="on"') + '>한국어</button><button data-sl="en"' + (L.en ? ' class="on"' : '') + '>English</button></div></div>'
     + '<div id="shelfBox">' + shelf(!!L.en) + '</div>'
-    + '<div class="list" style="margin-top:12px"><a class="row" href="' + esc(ASSET + 'oneday.html') + '" style="color:inherit"><span class="ic">' + icon('speaker') + '</span><span class="tx"><b>하루 원스토리</b><small>하루 10~20분 듣기 · 79일</small></span><span class="chev">' + icon('chev') + '</span></a><button class="row" data-goods><span class="ic">' + icon('shirt') + '</span><span class="tx"><b>굿즈</b></span><span class="chev">' + icon('chev') + '</span></button></div>'
+    + '<div class="list" style="margin-top:12px"><a class="row" href="' + esc(ASSET + 'oneday.html') + '" style="color:inherit"><span class="ic">' + icon('speaker') + '</span><span class="tx"><b>하루 원스토리</b><small>하루 10~20분 · 79일</small></span><span class="chev">' + icon('chev') + '</span></a><button class="row" data-audio><span class="ic">' + icon('play') + '</span><span class="tx"><b>원스토리 음성</b><small>준비 중</small></span><span class="chev">' + icon('chev') + '</span></button><button class="row" data-goods><span class="ic">' + icon('shirt') + '</span><span class="tx"><b>굿즈</b></span><span class="chev">' + icon('chev') + '</span></button></div>'
+    + (APP === 'onestory' ? '<button class="vrs" data-say="verse" style="margin-top:20px" aria-label="오늘의 말씀 듣기"><span class="top"><span class="fn">오늘의 말씀 · ' + esc(vs[1]) + '</span>' + icon('speaker') + '</span><q>' + esc(vs[0]) + '</q></button>' : '')
     + '</div></div>';
   v.addEventListener('click', function (e) {
     if (e.target.closest('[data-goods]')) { go('goods', {}); return; }
+    if (e.target.closest('[data-set]')) { go('settings', {}); return; }
+    if (e.target.closest('[data-audio]')) { sheet('원스토리 음성', '<p style="margin:0 4px 8px;color:var(--ink-2)">원스토리 책을 소리로 들을 수 있는 화면을 준비하고 있어요.</p>'); return; }
+    if (e.target.closest('[data-say]')) { Voice.say(vs[0], 'en'); return; }
     var sl = e.target.closest('[data-sl]'); if (sl) { $$('[data-sl]', v).forEach(function (x) { x.classList.toggle('on', x === sl); }); $('#shelfBox', v).innerHTML = shelf(sl.dataset.sl === 'en'); }
   });
-  v.appendChild(tabbar('books'));
+  v.appendChild(tabbar(APP === 'onestory' ? 'home' : 'books'));
 };
 
 /* ================= 굿즈 ================= */
@@ -1004,17 +1070,21 @@ VIEWS.goods = function (v) {
 VIEWS.settings = function (v) {
   function vopts(lang) {
     var L = Voice.list(lang), cur = S.voice[lang];
-    return '<option value="">자동 (가장 좋은 목소리)</option>' + L.map(function (x) { return '<option value="' + esc(x.voiceURI) + '"' + (x.voiceURI === cur ? ' selected' : '') + '>' + esc(x.name) + ' · ' + esc(x.lang) + '</option>'; }).join('');
+    return '<option value="">자동</option>' + L.map(function (x) { return '<option value="' + esc(x.voiceURI) + '"' + (x.voiceURI === cur ? ' selected' : '') + '>' + esc(x.name) + ' · ' + esc(x.lang) + '</option>'; }).join('');
   }
   function sw(on) { return '<span class="switch' + (on ? ' on' : '') + '" role="switch" aria-checked="' + !!on + '"></span>'; }
+  var sec = null;
+  var HELP = '목소리가 기계음 같으면 아이폰 설정 → 손쉬운 사용 → 읽기 및 말하기 → 음성 → 영어에서 ‘Ava(향상됨)’이나 ‘Zoe(프리미엄)’을 내려받은 뒤, 위에서 고르세요. 소리가 안 나면 무음 스위치와 음량을 확인해 주세요.';
   function paint() {
     var allTabs = ['words', 'practice', 'picture', 'reading', 'mywords', 'bible', 'plan', 'books', 'life', 'goods'];
     var order = S.tabs.concat(allTabs.filter(function (k) { return S.tabs.indexOf(k) < 0; }));
-    v.innerHTML = nav('', { center: '<h1>설정</h1>' }) + '<div class="scroll"><div class="pad">'
+    var TT = { screen: '화면', sound: '소리', card: '단어 카드', data: '학습 기록' };
+    var screenH = ''
       + '<div class="field" style="margin-top:8px"><b>화면</b><div class="list">'
       + '<div class="row"><span class="tx"><b>화면 모드</b></span><div class="seg" style="width:190px">' + [['auto', '자동'], ['light', '밝게'], ['dark', '어둡게']].map(function (x) { return '<button data-theme="' + x[0] + '"' + (S.theme === x[0] ? ' class="on"' : '') + '>' + x[1] + '</button>'; }).join('') + '</div></div>'
       + '<div class="row" style="display:block"><div style="display:flex;justify-content:space-between"><b style="font-weight:600">글자 크기</b><span class="val" id="scV">' + S.scale + '%</span></div><input class="range" type="range" min="85" max="125" step="5" value="' + S.scale + '" id="sc" aria-label="글자 크기"></div>'
-      + '</div></div>'
+      + '</div></div>';
+    var soundH = ''
       + '<div class="field"><b>소리</b><div class="list">'
       + '<label class="row"><span class="tx"><b>영어 목소리</b></span><select id="vEn">' + vopts('en') + '</select></label>'
       + '<label class="row"><span class="tx"><b>한국어 목소리</b></span><select id="vKo">' + vopts('ko') + '</select></label>'
@@ -1022,17 +1092,30 @@ VIEWS.settings = function (v) {
       + '<label class="row"><span class="tx"><b>항목 사이 쉬는 시간</b></span><select id="gp">' + [[0.2, '짧게'], [0.4, '보통'], [0.8, '길게']].map(function (x) { return '<option value="' + x[0] + '"' + (Math.abs(S.gap - x[0]) < 0.01 ? ' selected' : '') + '>' + x[1] + '</option>'; }).join('') + '</select></label>'
       + '<button class="row" data-sw="autoSpeak"><span class="tx"><b>단어 넘길 때 발음</b></span>' + sw(S.autoSpeak) + '</button>'
       + '<button class="row" data-test><span class="ic">' + icon('speaker') + '</span><span class="tx"><b>소리 시험</b><small>지금 고른 목소리로 들어 보기</small></span></button>'
-      + '</div><p class="help">목소리가 기계음 같으면 아이폰 설정 → 손쉬운 사용 → 읽기 및 말하기 → 음성 → 영어에서 ‘Ava(향상됨)’이나 ‘Zoe(프리미엄)’을 내려받은 뒤, 위에서 고르세요. 소리가 안 나면 무음 스위치와 음량을 확인해 주세요.</p></div>'
-      + '<div class="field"><b>단어 카드</b><div class="list"><button class="row" data-cardopts><span class="tx"><b>카드에 보일 항목</b><small>앞면 · 뒷면 · 재생할 항목</small></span><span class="chev">' + icon('chev') + '</span></button><button class="row" data-sw="rail"><span class="tx"><b>오른쪽 단어 목록</b></span>' + sw(S.rail) + '</button></div></div>'
-      + '<div class="field"><b>아래 메뉴 (홈 + 최대 4개)</b><div class="list">' + order.map(function (k, n) { var on = S.tabs.indexOf(k) >= 0; return '<div class="row"><span class="ic">' + icon(TABS[k][1]) + '</span><span class="tx"><b>' + TABS[k][0] + '</b></span>' + (on ? '<button class="icb" data-up="' + k + '" aria-label="위로"' + (S.tabs.indexOf(k) === 0 ? ' disabled style="opacity:.3"' : '') + '>' + icon('up') + '</button>' : '') + '<button style="all:unset;cursor:pointer" data-tabk="' + k + '" aria-label="' + TABS[k][0] + ' 켜기/끄기">' + sw(on) + '</button></div>'; }).join('') + '</div></div>'
-      + '<div class="field"><b>학습 기록</b><div class="list"><button class="row" data-wipe="marks"><span class="tx"><b style="color:var(--bad)">내 단어장 비우기</b><small>외울 · 외운 · 틀린 단어 표시를 모두 지워요</small></span></button></div><p class="help">학습 기록은 이 기기의 브라우저에만 저장돼요. 다른 기기와는 이어지지 않아요.</p></div>'
-      + '<p class="foot">Jesus Way Maker v' + VERSION + '<br>단어 ' + DATA.length + '개 · Day ' + maxDay() + '개</p>'
-      + '</div></div>';
+      + '<button class="row" data-vhelp><span class="tx"><b>더 자연스러운 목소리 받기</b></span><span class="chev">' + icon('chev') + '</span></button></div></div>';
+    var cardH = ''
+      + (APP === 'onestory' ? '' : '<div class="field"><b>단어 카드</b><div class="list"><button class="row" data-cardopts><span class="tx"><b>카드에 보일 항목</b><small>앞면 · 뒷면 · 재생할 항목</small></span><span class="chev">' + icon('chev') + '</span></button><button class="row" data-sw="rail"><span class="tx"><b>오른쪽 단어 목록</b></span>' + sw(S.rail) + '</button></div></div>');
+    var dataH = ''
+      + (APP === 'onestory' ? '' : '<div class="field"><b>학습 기록</b><div class="list"><button class="row" data-wipe="marks"><span class="tx"><b style="color:var(--bad)">내 단어장 비우기</b><small>외울 · 외운 · 틀린 단어 표시를 모두 지워요</small></span></button></div><p class="help">학습 기록은 이 기기의 브라우저에만 저장돼요. 다른 기기와는 이어지지 않아요.</p></div>');
+    var footH = ''
+      + '<p class="foot">' + (APP === 'onestory' ? 'One Story · Jesus Way Maker' : 'Jesus Way Maker 단어장') + ' v' + VERSION + '<br>단어 ' + DATA.length + '개 · Day ' + maxDay() + '개</p>';
+    var vname = S.voice.en ? (Voice.list('en').filter(function (x) { return x.voiceURI === S.voice.en; })[0] || {}).name : '';
+    var menu = '<div class="list setmenu">'
+      + '<button class="row" data-sec="screen"><span class="ic">' + icon('sun') + '</span><span class="tx"><b>화면</b><small>' + ({ auto: '자동', light: '밝게', dark: '어둡게' }[S.theme] || '자동') + ' · 글자 ' + S.scale + '%</small></span><span class="chev">' + icon('chev') + '</span></button>'
+      + '<button class="row" data-sec="sound"><span class="ic">' + icon('speaker') + '</span><span class="tx"><b>소리</b><small>' + esc(vname || '자동 목소리') + ' · ' + S.rate.toFixed(2) + 'x</small></span><span class="chev">' + icon('chev') + '</span></button>'
+      + (APP === 'onestory' ? '' : '<button class="row" data-sec="card"><span class="ic">' + icon('cards') + '</span><span class="tx"><b>단어 카드</b><small>보일 항목 · 옆 목록</small></span><span class="chev">' + icon('chev') + '</span></button>'
+      + '<button class="row" data-sec="data"><span class="ic">' + icon('star') + '</span><span class="tx"><b>학습 기록</b><small>내 단어장 비우기</small></span><span class="chev">' + icon('chev') + '</span></button>')
+      + '</div>';
+    var body = !sec ? menu + footH : sec === 'screen' ? screenH : sec === 'sound' ? soundH : sec === 'card' ? cardH : dataH;
+    v.innerHTML = nav('', { center: '<h1>' + (sec ? TT[sec] : '설정') + '</h1>' }) + '<div class="scroll"><div class="pad' + (sec ? ' setsub' : '') + '">' + body + '</div></div>';
     bindBack(v);
+    if (sec) $('[data-back]', v).onclick = function () { sec = null; paint(); };
   }
   paint();
   v.addEventListener('click', function (e) {
     var b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.sec) { sec = b.dataset.sec; paint(); return; }
+    if (b.hasAttribute('data-vhelp')) { sheet('더 자연스러운 목소리', '<p style="margin:0 4px 8px;line-height:1.6;color:var(--ink-2)">' + esc(HELP) + '</p>'); return; }
     if (b.dataset.theme) { S.theme = b.dataset.theme; saveS(); applyLook(); paint(); }
     else if (b.dataset.sw) { S[b.dataset.sw] = !S[b.dataset.sw]; saveS(); paint(); }
     else if (b.hasAttribute('data-test')) Voice.say('This is how your study words will sound.', 'en').then(function (r) { if (r === 'ok') Voice.say('한국어 뜻은 이렇게 들려요.', 'ko', { keep: true }); });
