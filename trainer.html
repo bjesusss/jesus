@@ -404,6 +404,17 @@ td:nth-child(3),th:nth-child(3){white-space:nowrap}
 .shl-pv{background:var(--hy,#fff3a3);border-radius:3px;box-shadow:0 0 0 2px var(--hy,#fff3a3)}
 .shl-er{text-decoration:line-through;opacity:.45}
 .hl{border-radius:3px}
+.rtext.lst{font-size:19px;line-height:1.55}
+.rtext .rpara{margin:0 0 14px}
+.rtext .rs{padding:10px 12px;margin:0 -12px 2px;border-radius:12px;transition:background .25s;cursor:pointer;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.rtext .rs.cur{background:#e6f2ec}
+.rtext.lst .rw{color:var(--sub)}
+.rtext.lst .rw.ok,.rtext .rs.cur .rw{color:var(--ink)}
+.rtext .rs.rep{box-shadow:inset 3px 0 0 var(--blue)}
+.rtext .rko{font:400 14px/1.45 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo",system-ui,sans-serif;color:var(--sub);margin-top:4px}
+.rtext .rs .rw.now{background:none;box-shadow:none;text-decoration:underline 2px var(--blue);text-underline-offset:5px}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .rtext .rs.cur{background:rgba(76,195,138,.16)}}
+:root[data-theme=dark] .rtext .rs.cur{background:rgba(76,195,138,.16)}
 @media (max-height:760px){
  .card:has(>.rhead){padding:12px 14px}
  .rhead .ring{width:40px;height:40px}
@@ -2731,6 +2742,41 @@ function align(units, heard) {
   return { st, pos: p, subs };
 }
 let RA = null, raTimer = null, rec = null;
+/* 낭독할 때 문장 보기: 문장 한 줄씩 + 아래 해석, 지금 문장은 연한 초록, 누르면 듣기, 길게 누르면 반복 */
+function raSplit(T) { const out = [], re = /[^.!?]+(?:[.!?]+["'”’)\]]*)?/g; let m; while ((m = re.exec(T))) { if (!m[0].trim()) continue; const s0 = m.index + (m[0].length - m[0].trimStart().length); out.push({ s: s0, e: m.index + m[0].length }); } return out; }
+function raParaHTML(x) {
+  const S = raSplit(x.text), tk = tokens(x.text), ks = (x.sentences || []).map(q => String(q.ko || "").replace(/\s*\/\s*/g, " ").trim());
+  const useKo = ks.length === S.length;
+  return `<div class="rpara">${S.map((q, i) => { const w = []; tk.forEach((t, k) => { if (t.s >= q.s && t.s < q.e) w.push(`<span class="rw" data-key="${esc(x.id)}:${k}">${esc(t.t)}</span>`); }); return w.length ? `<div class="rs" data-ri="${esc(x.id)}|${i}"><div class="rsen">${w.join(" ")}</div>${useKo && ks[i] ? `<div class="rko">${esc(ks[i])}</div>` : ""}</div>` : ""; }).join("")}</div>`;
+}
+function raCenter(el) { const body = $("raBody"); if (!body || !el) return; const r = el.getBoundingClientRect(), br = body.getBoundingClientRect(); body.scrollBy({ top: r.top + r.height / 2 - (br.top + br.height / 2), behavior: "smooth" }); }
+let raRep = null;
+function raSentText(rs) { return [...rs.querySelectorAll(".rw")].map(w => w.textContent).join(" "); }
+function raStopRep() { if (raRep) { raRep.tok++; raRep = null; } document.querySelectorAll("#rtext .rs.rep").forEach(x => x.classList.remove("rep")); }
+function raMark(rs) { document.querySelectorAll("#rtext .rs.cur").forEach(x => x.classList.remove("cur")); rs.classList.add("cur"); raCenter(rs); }
+function raSayOnce(text) { return new Promise(res => { try { const u = new SpeechSynthesisUtterance(text), vs = speechSynthesis.getVoices(); u.voice = vs.find(v => /en-GB/i.test(v.lang) && /(Premium|Enhanced|Serena|Daniel|Kate|Arthur|Google UK)/i.test(v.name)) || vs.find(v => /en-GB/i.test(v.lang)) || vs.find(v => /^en/i.test(v.lang)) || null; u.lang = u.voice ? u.voice.lang : "en-GB"; u.rate = 0.92 * store.rate; u.onend = () => res(true); u.onerror = () => res(false); speechSynthesis.cancel(); speechSynthesis.speak(u); } catch (e) { res(false); } }); }
+async function raRepeat(rs) {
+  raStopRep(); stopSpeak(); const my = { tok: 1 }; raRep = my; const t0 = my.tok, text = raSentText(rs);
+  rs.classList.add("rep"); raMark(rs); toast("이 문장만 계속 들려줘요. 누르면 멈춰요");
+  while (raRep === my && my.tok === t0 && RA && !RA.on) { const ok = await raSayOnce(text); if (!ok || raRep !== my) break; await new Promise(r => setTimeout(r, 700 + text.split(/\s+/).length * 430 / (store.rate || 1))); }
+  rs.classList.remove("rep");
+}
+(function () {
+  let lp = null, quiet = 0;
+  document.addEventListener("pointerdown", e => { const rs = e.target.closest && e.target.closest("#rtext .rs"); if (!rs || !RA || RA.on || RA.res) return; lp = { x: e.clientX, y: e.clientY, t: setTimeout(() => { lp = null; quiet = Date.now(); raRepeat(rs); }, 550) }; }, true);
+  const cancel = () => { if (lp) { clearTimeout(lp.t); lp = null; } };
+  document.addEventListener("pointermove", e => { if (lp && Math.hypot(e.clientX - lp.x, e.clientY - lp.y) > 10) cancel(); }, true);
+  document.addEventListener("pointerup", cancel, true); document.addEventListener("pointercancel", cancel, true);
+  document.addEventListener("contextmenu", e => { if (e.target.closest && e.target.closest("#rtext .rs")) e.preventDefault(); }, true);
+  document.addEventListener("click", e => {
+    const rs = e.target.closest && e.target.closest("#rtext .rs"); if (!rs || !RA || RA.res) return;
+    e.preventDefault(); e.stopPropagation();
+    if (Date.now() - quiet < 600) return;
+    if (RA.on) return;
+    if (raRep) { raStopRep(); speechSynthesis.cancel(); return; }
+    raMark(rs); raSayOnce(raSentText(rs));
+  }, true);
+})();
 function openRA() {
   const p = P();
   RA = { pids: p.paragraphs.map(x => x.id), all: true, on: false, finals: "", partial: "", t0: 0, used: 0, res: null, msg: "" };
@@ -2744,7 +2790,7 @@ function drawRA() {
   el.innerHTML = `<div class="top"><div class="in"><button class="link" id="raClose" style="justify-self:start">닫기</button><div class="ttl">소리 내어 읽기</div><div class="tm" id="raTime">${fmt(raElapsed())}</div></div></div>
     <div class="body" id="raBody"><div class="wrap">
       ${RA.res ? raResult() : `${started ? "" : `<div class="pick">${[["all", "전체"], ...p.paragraphs.map(x => [x.id, x.id + "문단"])].map(([k, n]) => `<button class="chip ${(k === "all" ? RA.all : !RA.all && RA.pids[0] === k) ? "on" : ""}" data-rap="${esc(k)}">${n}</button>`).join("")}</div>`}
-      <div class="rtext" id="rtext">${p.paragraphs.filter(x => RA.pids.includes(x.id)).map(x => `<p>${tokens(x.text).map((tk, k) => `<span class="rw" data-key="${esc(x.id)}:${k}">${esc(tk.t)}</span>`).join(" ")}</p>`).join("")}</div>`}
+      <div class="rtext lst" id="rtext">${p.paragraphs.filter(x => RA.pids.includes(x.id)).map(raParaHTML).join("")}</div>`}
     </div></div>
     ${RA.res ? `<div class="dock"><div class="in"><button class="btn gray" id="raAgain" style="flex:1">다시 읽기</button><button class="btn" id="raDone" style="flex:1">완료</button></div></div>` : `<div class="dock"><div class="in"><div class="st" id="raSt"></div><button class="mic ${RA.on ? "on" : ""}" id="raMic" aria-label="${RA.on ? "멈추기" : "읽기 시작"}"><i></i></button></div></div>`}`;
   if (!RA.res) { raUpdate(); raDock(); }
@@ -2754,7 +2800,7 @@ function raDock() {
   const st = $("raSt"), mic = $("raMic"); if (!st || !RA) return;
   mic.classList.toggle("on", RA.on); mic.setAttribute("aria-label", RA.on ? "멈추기" : "읽기 시작");
   const a = RA.last, n = a ? a.st.filter(x => x).length : 0, tot = RA.units ? RA.units.length : 0;
-  st.innerHTML = RA.msg ? `<b>${esc(RA.msg.t)}</b>${esc(RA.msg.s || "")}` : RA.on ? `<b>듣고 있어요</b>${n} / ${tot}단어` : n ? `<b>잠시 멈췄어요</b><button class="link" id="raFinish" style="padding:0;min-height:28px">결과 보기</button> · 버튼을 누르면 이어 읽어요` : `<b>버튼을 누르고 읽어 주세요</b>읽은 곳까지 글자가 진해지고, 빠뜨린 단어는 표시돼요`;
+  st.innerHTML = RA.msg ? `<b>${esc(RA.msg.t)}</b>${esc(RA.msg.s || "")}` : RA.on ? `<b>듣고 있어요</b>${n} / ${tot}단어` : n ? `<b>잠시 멈췄어요</b><button class="link" id="raFinish" style="padding:0;min-height:28px">결과 보기</button> · 버튼을 누르면 이어 읽어요` : `<b>버튼을 누르고 읽어 주세요</b>문장을 누르면 들려주고, 길게 누르면 반복해요`;
 }
 function raUpdate() {
   if (!RA || RA.res) return;
@@ -2766,11 +2812,12 @@ function raUpdate() {
   const nowKey = RA.on && RA.units[a.pos] ? RA.units[a.pos].key : null;
   let nowEl = null;
   document.querySelectorAll("#rtext .rw").forEach(e => { const s = byKey[e.dataset.key]; e.className = "rw" + (s === 1 ? " ok" : s === 2 ? " miss" : s === 3 ? " sub" : "") + (e.dataset.key === nowKey ? " now" : ""); if (e.dataset.key === nowKey) nowEl = e; });
-  if (nowEl) { const body = $("raBody"), r = nowEl.getBoundingClientRect(), br = body.getBoundingClientRect(); if (r.top > br.top + br.height * .6 || r.top < br.top) body.scrollBy({ top: r.top - br.top - br.height * .35, behavior: "smooth" }); }
+  if (nowEl) { const rs = nowEl.closest(".rs"); if (rs && !rs.classList.contains("cur")) { document.querySelectorAll("#rtext .rs.cur").forEach(x => x.classList.remove("cur")); rs.classList.add("cur"); raCenter(rs); } }
   raDock();
   if (RA.on && RA.units.length && a.pos >= RA.units.length && !RA.ending) { RA.ending = true; setTimeout(() => { if (RA && !RA.res) raFinish(); }, 700); }
 }
 function raStart() {
+  raStopRep(); try { speechSynthesis.cancel(); } catch (e) {}
   RA.msg = ""; RA.t0 = Date.now();
   clearInterval(raTimer); raTimer = setInterval(() => { const t = $("raTime"); if (t) t.textContent = fmt(raElapsed()); }, 500);
   if (DICT) {

@@ -81,3 +81,21 @@ html[data-theme="dark"] #rp.sj .fl-dock{background:rgba(22,22,24,.92)!important}
 #rp.sj .rp-key{background:var(--card)!important;border:0!important;box-shadow:none!important;border-radius:12px!important}
 @media (max-height:620px){#rp.sj .rp-t b{font-size:19px!important}#rp.sj .rd3 .ovt{font-size:17px!important}#rp.sj .rp-hd{font-size:16px!important}}
 html[data-theme] #rp.sj .rp-hd,html #rp.sj .rp-hd{color:var(--ink)!important}
+
+/* 낭독할 때 문장 보기 (v2.7): 문장 한 줄씩 + 아래 해석, 지금 문장은 연한 초록 카드, 지금 단어에 밑줄 */
+#rp .lko{display:none}
+#rp.sj.lst .rd3 .rp-memo,#rp.sj.lst .rd3 .ovw small,#rp.sj.lst .rd3 .ovp sup,#rp.sj.lst .rd3 .ovk,#rp.sj.lst .rd3 .ovg,#rp.sj.lst .rd3 .fl-sc{display:none!important}
+#rp.sj.lst .rd3 .ovw,#rp.sj.lst .rd3 .ovp{display:inline!important;padding:0!important;margin:0!important;border:0!important;background:none!important;box-shadow:none!important;text-decoration:none!important}
+#rp.sj.lst .rd3 .ovt{font-size:18px!important;line-height:1.5!important}
+#rp.sj.lst .rd3 .fl-s{display:block!important;padding:10px 12px!important;margin:0 -12px 2px!important;border-radius:12px;transition:background .25s;opacity:1!important}
+#rp.sj.lst .rd3 .fl-s.done{color:var(--ink2)}
+#rp.sj.lst .rd3 .fl-s .lko{display:block;font:400 14px/1.45 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo",system-ui,sans-serif;color:var(--ink2);margin-top:4px;letter-spacing:0}
+#rp.sj.lst.fl-noko .rd3 .fl-s .lko{display:none}
+#rp.sj.lst .rd3 .fl-s.cur{background:var(--g-soft)!important;color:var(--ink)}
+#rp.sj.lst .rd3 .fl-s.wait{background:var(--fill)!important}
+#rp.sj.lst .rd3 .fl-s.cur .fl-w.cw{background:none!important;box-shadow:none!important;text-decoration:underline 2px var(--g);text-underline-offset:5px}
+#rp.sj.rep .rd3 .fl-s.cur{box-shadow:inset 3px 0 0 var(--g)!important}
+#rp.sj.lst .lstx{font-weight:600}
+#rp.sj.lst .rd3{padding-top:10px!important;padding-bottom:10px!important}
+#rp .fl-w.cw{display:inline!important;max-width:none!important;font-size:inherit!important;font-weight:inherit!important;letter-spacing:inherit!important;color:inherit!important;white-space:normal!important;line-height:inherit!important;outline:0!important}
+#rp.sj.lst .rd3 .fl-w{box-shadow:none!important;outline:0!important}

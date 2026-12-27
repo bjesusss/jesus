@@ -512,7 +512,7 @@ function rFl(B,d){var G=flG(d),kt=(d.kr&&d.kr.t)||{},h='<div class="fl"><div cla
  if(!d.kr&&hasAI())krRun(d)}
 function flMark(p,s,f,force,noScroll){var el=ov.querySelector('.fl-s[data-p="'+p+'"][data-s="'+s+'"]');if(!el)return;
  if(FLcur!==el||force){[].forEach.call(ov.querySelectorAll('.fl-s'),function(x){var pp=+x.dataset.p,ss=+x.dataset.s;x.classList.remove('cur','wait');x.classList.toggle('done',pp<p||(pp===p&&ss<s))});el.classList.add('cur');FLcur=el;
-  if(!noScroll){var r=el.getBoundingClientRect();if(r.top<150||r.bottom>innerHeight-230)el.scrollIntoView({block:'center',behavior:'smooth'})}}
+  if(!noScroll){var r=el.getBoundingClientRect();if(ov.classList.contains('lst')||r.top<150||r.bottom>innerHeight-230)el.scrollIntoView({block:'center',behavior:'smooth'})}}
  var W=el.querySelectorAll('.fl-w'),old=el.querySelector('.fl-w.cw');if(f==null||f<0){if(old)old.classList.remove('cw');return}
  var L=[].map.call(W,function(w){return w.textContent.length+1}),tot=L.reduce(function(a,b){return a+b},0),c=0,ix=W.length-1;for(var i=0;i<L.length;i++){c+=L[i];if(c/tot>f){ix=i;break}}
  if(old!==W[ix]){if(old)old.classList.remove('cw');if(W[ix])W[ix].classList.add('cw')}}
@@ -520,10 +520,10 @@ function flWait(p,s,ms){var el=ov.querySelector('.fl-s[data-p="'+p+'"][data-s="'
 function flUI(){var b=$('flPlay');if(!b)return;b.innerHTML=FL.on?'<svg viewBox="0 0 24 24" width="30" height="30"><rect x="6" y="5" width="4" height="14" rx="1.2" fill="currentColor"/><rect x="14" y="5" width="4" height="14" rx="1.2" fill="currentColor"/></svg>':'<svg viewBox="0 0 24 24" width="30" height="30"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg>';
  var m=flMode();[].forEach.call(ov.querySelectorAll('[data-a=flmode]'),function(x){x.classList.toggle('on',x.dataset.m===m)});
  var r=$('flRate');if(r)r.textContent=(Math.round(RATE*100)/100)+'x';var v=$('flVoice');if(v)v.textContent=tVoice()==='dev'?'기기 목소리':tVoice();var k=$('flKo');if(k)k.classList.toggle('on',lsg('jw.rp2.flko',true));var lp=$('flLoop');if(lp)lp.classList.toggle('on',shLoop());ov.classList.toggle('fl-noko',!lsg('jw.rp2.flko',true))}
-function flStop(){FL.tok++;FL.on=false;stopSay();if(VC.auto||MX.st){VC.auto=false;VC.cyc++;MX.turn++;try{mxClose()}catch(e){}}flUI()}
+function flStop(){FL.tok++;FL.on=false;FL.rep=0;ov.classList.remove('rep');stopSay();if(VC.auto||MX.st){VC.auto=false;VC.cyc++;MX.turn++;try{mxClose()}catch(e){}}flUI()}
 function gIdx(d,p,si){var g=0;for(var i=0;i<p;i++)g+=splitSent(d.paras[i]).length;return g+si}
 function flScore(gi){var el=ov.querySelector('.fl-s[data-g="'+gi+'"]'),R=VC.res[gi];if(!el||!R)return;var b=el.querySelector('.fl-sc');if(!b){b=document.createElement('span');b.className='fl-sc';el.insertBefore(b,el.firstChild)}b.textContent=R.score+'점';b.classList.toggle('ok',R.score>=70)}
-async function flRun(){var d=doc();if(!d)return;var my=++FL.tok;FL.on=true;flUI();var md=flMode();
+async function flRun(){var d=doc();if(!d)return;var my=++FL.tok;FL.on=true;FL.rep=0;ov.classList.remove('rep');lstOn();flUI();var md=flMode();
  if(md==='m'){VC.auto=true;VC.cyc++;var okm=await mxOpen();if(my!==FL.tok)return;if(!okm){FL.on=false;VC.auto=false;flUI();return}try{if(MX.ac&&MX.ac.state==='suspended')await MX.ac.resume()}catch(e){}}
  while(true){
   for(;FL.p<d.paras.length;FL.p++,FL.s=0){var S=splitSent(d.paras[FL.p]);
@@ -878,7 +878,20 @@ dock.innerHTML='<div class="sj-bar"><button type="button" class="sj-mode" id="fl
 var _flUI0=flUI;flUI=function(){_flUI0();var m=$('flMode');if(m)m.textContent=MODES[flMode()]||'듣기';var g=$('sjGoal');if(g){var x=days()[today()]||{n:0};g.textContent='오늘 '+x.n+' / '+goal()+'회'+(x.st?' '+x.st:'')}};
 
 /* ---------- 열기 연결 ---------- */
-window.RP2={open:open,close:close};
+function lstOn(){if(!ov.classList.contains('lst')){ov.classList.add('lst');try{document.dispatchEvent(new CustomEvent('rp2-lst',{detail:true}))}catch(e){}}}
+function lstOff(){if(ov.classList.contains('lst')){ov.classList.remove('lst');try{document.dispatchEvent(new CustomEvent('rp2-lst',{detail:false}))}catch(e){}}}
+async function flRepeat(p,s){var d=doc();if(!d)return;var my=++FL.tok;stopSay();FL.p=p;FL.s=s;FL.on=true;FL.rep=1;lstOn();ov.classList.add('rep');flUI();flMark(p,s,-1,true);
+ var S=splitSent(d.paras[p]||'');if(!S[s]){FL.on=false;flUI();return}
+ while(my===FL.tok){var ok=await speak(d,p,s,function(f){if(my===FL.tok)flMark(p,s,f)});if(my!==FL.tok)return;
+  if(ok==='blocked'){FL.on=false;FL.rep=0;ov.classList.remove('rep');flUI();toast('▶를 한 번 더 눌러 주세요');return}
+  if(!ok){FL.on=false;FL.rep=0;ov.classList.remove('rep');flUI();return}
+  flMark(p,s,-1);var ms=Math.round((700+S[s].split(/\s+/).length*430/RATE)*shMul());flWait(p,s,ms);await zz(ms);if(my!==FL.tok)return;var we=ov.querySelector('.fl-s.wait');if(we)we.classList.remove('wait')}}
+window.RP2={open:open,close:close,
+ sentKo:function(i,k,t){var d=doc();return d?ovSentKo(d,i,k,t):''},
+ needKo:function(){var d=doc();if(!d||!hasAI()||(d.kr&&d.kr.t)||KRT[d.id])return null;return krRun(d)},
+ repeat:function(p,s){toast('이 문장만 계속 들려줘요. 따라 말해 보세요. 멈추려면 ■');return flRepeat(p,s)},
+ lstOn:lstOn,lstOff:function(){lstOff()},
+ playing:function(){return !!FL.on}};
 function RPOPEN(ev){if(ev){ev.preventDefault();ev.stopImmediatePropagation()}open()}
 function hook(){['h3r','jwTileReadP'].forEach(function(id){var e=$(id);if(e&&e.onclick!==RPOPEN){e.onclick=RPOPEN}if(e&&!e._rp){e._rp=1;e.addEventListener('click',function(ev){ev.preventDefault();ev.stopImmediatePropagation();open()},true)}})}
 hook();setInterval(hook,1500);
