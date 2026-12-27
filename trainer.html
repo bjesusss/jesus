@@ -454,6 +454,15 @@ body{font-size:18px}
 .tipline b{color:var(--blue);margin-right:4px}
 .large{padding-bottom:4px}
 .homeseg{margin-top:10px}
+.tabbar.t5 .in{grid-template-columns:repeat(5,minmax(0,1fr))}
+.tabbar.t5 button{font-size:11.5px}
+.lseg{margin:12px 0 0}
+.lseg button{font-size:15px}
+.pwq{margin-top:10px;display:flex;flex-direction:column;gap:2px}
+.pwq b{font-size:24px;letter-spacing:-.01em}
+.pwq span{font-size:16px;color:var(--sub)}
+.pwsent{margin-top:8px}
+.tback{border:0;background:none;padding:0;font:inherit}
 .qnav button{width:36px;height:36px;font-size:15px}
 .qnav button.on{background:var(--blue);color:#fff}
 .xres{scroll-margin-top:64px}
@@ -1036,13 +1045,14 @@ function rpOldRow() {
   if (!n) return "";
   return `<div class="sec">Reading+ 지문</div><div class="list"><a class="item" href="./#reading" style="color:inherit;text-decoration:none"><span class="badge">R+</span><span class="tx"><b>Reading+에서 넣은 지문 ${n}개</b><span class="small">사진 분석 · 낭독 · 쉐도잉</span></span><span class="chev">${I.chev}</span></a></div>`;
 }
-function libIds() { const L = store.home === "listen"; return ids().filter(id => { const p = passageOf(id); return !!(p && p.kind === "listen") === L; }); }
+function libIds() { return ids().filter(id => !!passageOf(id)); }
 function renderLib() {
-  const LS = store.home === "listen";
+  if (store.home === "listen") store.home = "read";
+  const LS = false;
   const list = libIds().map(id => {
     const p = passageOf(id), g = prog(id), n = Object.keys(g.rounds).length;
     const last = Object.values(g.rounds).map(r => r.date).sort().pop();
-    return `<button class="item" data-open="${esc(id)}">${ring(n, 44, 12)}<span class="tx"><b>${esc(p.title)}</b><span class="small">${isSample(id) ? "예시 지문 · " : ""}${p.paragraphs.length}문단 · ${words(p)}단어${last ? " · 최근 " + esc(last.slice(5).replace("-", "/")) : ""}</span></span><span class="chev">${I.chev}</span></button>`;
+    return `<button class="item" data-open="${esc(id)}">${ring(n, 44, 12)}<span class="tx"><b>${esc(p.title)}</b><span class="small">${p.kind === "listen" ? "리스닝 · " : ""}${isSample(id) ? "예시 지문 · " : ""}${p.paragraphs.length}문단 · ${words(p)}단어${last ? " · 최근 " + esc(last.slice(5).replace("-", "/")) : ""}</span></span><span class="chev">${I.chev}</span></button>`;
   }).join("");
   return `<main class="lib"><div class="wrap">
     ${homeHead("read")}
@@ -1051,6 +1061,7 @@ function renderLib() {
     <div class="fitbox fitlist" id="fx-lib">${wrRow()}<div class="sec">${LS ? "내 대본" : "내 지문"}</div>
     ${list ? `<div class="list">${list}</div>` : `<div class="card small">${LS ? "대본과 문제를 사진, PDF, 글로 넣어요. 여러 장도 한 번에 돼요." : "지문과 문제를 사진, PDF, 글로 넣어요. 여러 장도 한 번에 돼요."}</div>`}
     ${bookRows()}
+    <div class="sec">라이팅</div><div class="list"><button class="item" data-home="write"><span class="pmic">${I.pen}</span><span class="tx"><b>표현 연습 · 라이팅 과제</b><span class="small">표현집 16과, Task 1·2 첨삭</span></span><span class="chev">${I.chev}</span></button></div>
     <p class="small" style="margin:14px 4px">${DB ? "기록은 내 Claude 계정에 저장되어 다른 기기에서도 이어집니다." : "기록은 이 기기에 저장됩니다."}</p>
   </div></div></main>`;
 }
@@ -1065,13 +1076,14 @@ function heroCard() {
   const p = passageOf(id), n = Object.keys(prog(id).rounds).length, rd = ROUNDS[Math.min(n, 19)];
   return `<button class="hero" data-open="${esc(id)}"><div class="row between"><div style="flex:1"><div class="eyebrow">이어서 읽기</div><h2>${esc(p.title)}</h2><div class="small">${n + 1}회째 · ${esc(rd[0])}</div></div>${ring(n, 56, 11)}</div><div class="btn wide go">계속하기</div></button>`;
 }
-const TABS = [["read", "20회독", I.book], ["para", "패러프레이징", I.swap], ["memo", "요약", I.pen], ["analyze", "분석", I.layers]];
+const TABS = [["read", "20회독", I.book], ["listen", "듣기", I.speaker], ["para", "패러프레이징", I.swap], ["memo", "요약", I.layers], ["pw", "쓰기", I.pen]];
 function pMenu() {
   const t = store.tab, hl = t === "read" || t === "para" || t === "listen";
   const row = (k, ic, n, sub) => `<button class="item" data-pm="${k}"><span class="pmic">${ic}</span><span class="tx"><b>${n}</b>${sub ? `<span class="small">${sub}</span>` : ""}</span></button>`;
   openSheet(`<div class="sheethead"><b>${esc(P().title)}</b><button class="link" id="closeSheet">닫기</button></div><div class="list">
     ${row("fs", `<b style="font-size:15px">Aa</b>`, "글자 크기", "")}
     ${hl ? row("hl", I.pen, "형광펜 색 · 지우기", "칠하기는 단어 위를 가로로 그으면 돼요") : ""}
+    ${row("an", I.layers, "분석 보기", "단어 · 구문 · 문단 흐름")}
     ${wrCollect().length ? row("wr", I.book, "틀린 단어 모아 보기", `${wrCollect().length}개`) : ""}
     ${isSample(store.current) ? "" : row("edit", I.plus, "지문 · 문제 고치기", "사진이나 글 더 넣기")}
   </div>`);
@@ -1083,17 +1095,62 @@ document.addEventListener("click", e => {
   if (k === "fs") fsSheet();
   else if (k === "hl") { HL.on = true; HL.anchor = null; HL.erase = false; if (typeof stopSpeak === "function") stopSpeak(); render(); }
   else if (k === "wr") wrOpen();
+  else if (k === "an") { if (typeof stopSpeak === "function") stopSpeak(); store.tab = "analyze"; saveLocal(); render(); scrollTo(0, 0); }
   else if (k === "edit") openImport(true);
 }, true);
 function renderPassage() {
   const LS = P().kind === "listen";
-  if (LS && (store.tab === "read" || store.tab === "memo")) store.tab = "listen";
-  if (!LS && (store.tab === "listen" || store.tab === "blank")) store.tab = "read";
-  const fn = { read: renderRead, analyze: renderAnalyze, memo: renderMemo, para: renderPara, listen: renderListen, blank: renderBlank }[store.tab] || renderRead;
+  if (store.tab === "blank") { store.tab = "listen"; store.lmode = "blank"; }
+  const fn = { read: renderRead, analyze: renderAnalyze, memo: renderMemo, para: renderPara, listen: () => lSeg() + (store.lmode === "blank" ? renderBlank() : renderListen()), pw: renderPW }[store.tab] || renderRead;
   return `<header class="nav"><div class="in"><button class="back" id="toLib">${I.back}<span>${P().kind === "listen" ? "대본" : "지문"}</span></button><div class="ttl">${esc(P().title)}</div><div class="right">${HL.on ? `<button class="link" id="hlBtn">완료</button>` : `<button class="icobtn" id="pmenu" aria-label="더 보기">${I.more}</button>`}</div></div></header>
   <main><div class="wrap">${fn()}</div></main>
-  <nav class="tabbar"><div class="in">${(LS ? LTABS : TABS).map(([k, n, ic]) => `<button data-tab="${k}" class="${store.tab === k ? "on" : ""}" aria-label="${n}">${ic}<span>${n}</span></button>`).join("")}</div></nav>`;
+  <nav class="tabbar t5"><div class="in">${TABS.map(([k, n, ic]) => `<button data-tab="${k}" class="${store.tab === k ? "on" : ""}" aria-label="${n}">${ic}<span>${n}</span></button>`).join("")}</div></nav>`;
 }
+
+/* ---------- 쓰기: 이 지문으로 예문 · 바꿔 쓰기 ---------- */
+let PW = null;
+function pwItems(mode) {
+  const p = P();
+  if (mode === "ex") return (p.vocab || []).filter(v => v[0] && v[1]).map(v => ({ w: v[0], ko: v[1] }));
+  const out = []; p.paragraphs.forEach(x => sentencesOf(x.text).forEach(t => { const n = t.split(/\s+/).length; if (n >= 8 && n <= 32) out.push(t.trim()); }));
+  return out;
+}
+function renderPW() {
+  if (!PW || PW.id !== store.current) PW = { id: store.current, mode: "ex", i: 0, ans: "", res: null, busy: false, tries: 0 };
+  const s = PW, list = pwItems(s.mode), r = s.res;
+  if (s.i >= list.length) s.i = 0;
+  const seg = `<div class="seg lseg">${[["ex", "예문 쓰기"], ["para", "바꿔 쓰기"]].map(([k, n]) => `<button data-pwm="${k}" class="${s.mode === k ? "on" : ""}">${n}</button>`).join("")}</div>`;
+  if (!list.length) return seg + `<section class="card"><b>${s.mode === "ex" ? "아직 이 지문의 단어가 없어요" : "바꿔 쓸 문장이 없어요"}</b><div class="small" style="margin-top:6px">${s.mode === "ex" ? "지문을 분석하면 핵심 표현이 생겨요." : "8단어 이상인 문장이 있으면 나와요."}</div></section>`;
+  const it = list[s.i];
+  const q = s.mode === "ex" ? `<div class="small">${s.i + 1} / ${list.length} · 이 표현을 넣어 영어 문장을 쓰세요</div><div class="pwq"><b>${esc(it.w)}</b><span>${esc(it.ko)}</span></div>`
+    : `<div class="small">${s.i + 1} / ${list.length} · 같은 뜻, 다른 말로 바꿔 쓰세요</div><div class="modeltext pwsent">${esc(it)}</div>`;
+  const tutor = r ? `${r.errors && r.errors.length ? `<div class="sec" style="margin-top:12px">고칠 곳</div>${r.errors.map(x => `<div class="fix"><div class="o">${esc(x.part)}</div><div class="y">${esc(x.why)}</div>${s.tries >= 1 || r.ok === 1 ? `<div class="n">${esc(x.fix)}</div>` : ""}</div>`).join("")}` : ""}${r.better && r.better.length ? `<div class="sec" style="margin-top:12px">더 좋은 표현</div>${r.better.map(x => `<div class="pair"><span>${esc(x.ko)}</span><span>${esc(x.en)}</span></div>`).join("")}` : ""}${r.tip ? `<div class="tipline"><b>다음 요령</b> ${esc(r.tip)}</div>` : ""}${(s.tries >= 1 || r.ok === 1 || !(r.errors && r.errors.length)) && r.fixed && norm(r.fixed) !== norm(s.ans) ? `<div class="sec" style="margin-top:12px">내 답을 고치면</div><div class="modeltext">${esc(r.fixed)}</div>` : ""}` : "";
+  return seg + `<section class="card">${q}
+    <textarea id="pwIn" rows="3" style="margin-top:12px" placeholder="${s.mode === "ex" ? "영어 문장으로 써 보세요" : "단어나 문장 구조를 바꿔 써 보세요"}" autocapitalize="sentences" spellcheck="false" ${r ? "readonly" : ""}>${esc(s.ans)}</textarea>
+    ${r ? "" : `<div class="row" style="margin-top:12px"><button class="btn" id="pwCheck" style="flex:2" ${s.busy ? "disabled" : ""}>${s.busy ? "AI가 보는 중" : AI ? "첨삭 받기" : "확인"}</button><button class="btn gray" id="pwNext" style="flex:1">다음</button></div>`}
+  </section>
+  ${r ? `<section class="card xres pwres ${r.self ? "" : r.ok === 1 ? "ok" : r.ok === 2 ? "close" : "no"}"><h2 style="margin:0">${r.self ? "스스로 비교해 보세요" : r.ok === 1 ? "잘 썼어요" : r.ok === 2 ? "거의 맞았어요" : "한 번 더 써 봐요"}</h2>${r.note ? `<div class="small" style="margin-top:6px">${esc(r.note)}</div>` : ""}${tutor}
+    <div class="row" style="margin-top:14px">${r.ai && r.ok !== 1 && s.tries < 2 ? `<button class="btn tint" id="pwRetry" style="flex:1">다시 써 보기</button>` : ""}<button class="btn" id="pwNext" style="flex:1">다음</button></div></section>` : ""}`;
+}
+document.addEventListener("click", async e => {
+  const b = e.target.closest && e.target.closest("[data-pwm], #pwCheck, #pwNext, #pwRetry"); if (!b || !PW) return;
+  e.preventDefault(); e.stopPropagation();
+  const s = PW, el = $("pwIn"); if (el && !s.res) s.ans = el.value;
+  if (b.dataset.pwm) { s.mode = b.dataset.pwm; s.i = 0; s.ans = ""; s.res = null; s.tries = 0; render(); return; }
+  if (b.id === "pwNext") { s.i++; s.ans = ""; s.res = null; s.tries = 0; render(); return; }
+  if (b.id === "pwRetry") { s.tries++; s.res = null; render(); setTimeout(() => { const t = $("pwIn"); if (t) t.focus(); }, 30); return; }
+  if (!s.ans.trim()) { toast("영어 문장을 써 주세요"); return; }
+  const it = pwItems(s.mode)[s.i];
+  if (s.mode === "para" && norm(s.ans) === norm(it)) { s.res = { ok: 0, note: "원래 문장과 같아요. 단어나 문장 구조를 바꿔 써 보세요." }; render(); return; }
+  if (!AI) { s.res = { self: true, note: s.mode === "ex" ? "표현이 들어갔는지, 뜻이 자연스러운지 스스로 확인해 보세요." : "원래 문장과 뜻이 같고, 단어나 구조를 바꿨는지 비교해 보세요." }; render(); return; }
+  s.busy = true; render();
+  try {
+    const g = await xGradeQ(s.mode === "ex" ? { type: "x", ko: it.ko + " (" + it.w + ")를 넣은 자유 문장", key: it.w, h: "주어진 표현을 넣어 자연스러운 영어 문장 쓰기" } : { type: "para", en: it }, s.ans);
+    if (PW !== s) return; s.res = g;
+  } catch (err) { if (PW !== s) return; s.res = { self: true, note: "AI가 지금 답하지 않아요. 스스로 비교해 보세요." }; }
+  s.busy = false; render();
+  setTimeout(() => { const x = document.querySelector(".pwres"); if (x) x.scrollIntoView({ block: "start", behavior: "smooth" }); }, 40);
+}, true);
 
 /* ---------- 읽기 ---------- */
 let timer = null, t0 = 0, viewRound = null;
@@ -2238,11 +2295,13 @@ function openImport(edit) {
   imp = { kind: edit ? (p.kind || "read") : (store.home === "listen" ? "listen" : "read"), step: edit ? "text" : "src", files: [], urls: [], title: p ? p.title : "", text: p ? p.paragraphs.map(x => x.text).join("\n\n") : "", qtext: p ? (p.questions || []).map(q => (q.type && q.type !== "OTHER" ? `[${q.type}] ` : "") + (q.text || q.chunks.map(c => c.t).join(""))).join("\n") : "", edit: !!edit, busy: false, err: "" };
   drawImport();
 }
+document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("[data-ikind]"); if (!b || !imp) return; e.preventDefault(); e.stopPropagation(); imp.kind = b.dataset.ikind; drawImport(); }, true);
 function drawImport() {
   if (!imp) return;
   const s = imp;
   let body = "";
   if (s.step === "src") body = `
+    <div class="seg" style="margin:4px 0 12px">${[["read", "리딩 지문"], ["listen", "리스닝 대본"]].map(([k, n]) => `<button data-ikind="${k}" class="${(s.kind || "read") === k ? "on" : ""}">${n}</button>`).join("")}</div>
     <label class="drop" for="pics">${I.camera}<b>${s.busy ? esc(s.msg || "여는 중") : AIimg ? "사진이나 PDF 고르기" : "PDF 고르기"}</b><span class="small">${AIimg ? "여러 장, 여러 파일을 한 번에 골라도 돼요" : "글자가 들어 있는 PDF를 옮길 수 있어요"}</span><input type="file" id="pics" accept="${srcAccept()}" multiple ${s.busy ? "disabled" : ""}></label>
     <div class="small hint">교재 PDF는 지문과 문제가 있는 쪽만 고르면 돼요. 한국어 해설과 정답은 빼고 옮겨요.</div>
     ${AI ? "" : `<div class="card small" style="margin-top:12px">사진 읽기와 자동 분석은 Claude에 로그인한 상태에서 켜져요. 지금은 PDF 글자를 옮기거나 글을 넣고 직접 훈련할 수 있어요.</div>`}
@@ -2527,8 +2586,8 @@ function usedVocab(text) {
 }
 
 function homeHead(mode) {
-  return `<div class="large"><div><a class="tback" href="./#home" aria-label="단어장으로 돌아가기"><svg width="10" height="17" viewBox="0 0 10 17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 1.5 1.5 8.5l7 7"/></svg>단어장</a><h1>Reading+</h1></div><button class="icobtn fill" id="settings" aria-label="설정">${I.gear}</button></div>
-  <div class="seg homeseg">${[["read", "리딩"], ["listen", "리스닝"], ["write", "라이팅"]].map(([k, n]) => `<button data-home="${k}" class="${store.home === k ? "on" : ""}">${n}</button>`).join("")}</div>`;
+  const W = store.home === "write";
+  return `<div class="large"><div>${W ? `<button class="tback" data-home="read" aria-label="Reading+로 돌아가기"><svg width="10" height="17" viewBox="0 0 10 17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 1.5 1.5 8.5l7 7"/></svg>Reading+</button><h1>라이팅</h1>` : `<a class="tback" href="./#home" aria-label="단어장으로 돌아가기"><svg width="10" height="17" viewBox="0 0 10 17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 1.5 1.5 8.5l7 7"/></svg>단어장</a><h1>Reading+</h1>`}</div><button class="icobtn fill" id="settings" aria-label="설정">${I.gear}</button></div>`;
 }
 function renderWLib() {
   const list = wIds().map(id => {
@@ -2990,6 +3049,11 @@ function lhRanges() {
     tokens(x.text).forEach((tk, k) => { if (tk.e > i && tk.s < e) ks.push(k); });
     if (ks.length) add(x.id, ks[0], ks[ks.length - 1], h.q);
   });
+  if (!(p.hints || []).length) (p.questions || []).forEach((q, qi) => (q.chunks || []).forEach(c => (c.k && c.k !== "그대로" ? c.p || [] : []).forEach(x => {
+    const t = String(x[1] || "").toLowerCase(), y = p.paragraphs.find(z => z.id === x[0] && z.text.toLowerCase().includes(t)); if (!t || !y) return;
+    const i = y.text.toLowerCase().indexOf(t), e = i + t.length, ks = []; tokens(y.text).forEach((tk, k) => { if (tk.e > i && tk.s < e) ks.push(k); });
+    if (ks.length) add(y.id, ks[0], ks[ks.length - 1], String(q.id || qi + 1));
+  })));
   hlList("P:" + store.current).forEach(h => add(h.p, h.a, h.b, ""));
   for (const k in out) { out[k].sort((m, n) => m[0] - n[0]); const m = []; out[k].forEach(r => { const l = m[m.length - 1]; if (l && r[0] <= l[1]) { l[1] = Math.max(l[1], r[1]); l[2] = l[2] || r[2]; } else m.push(r.slice()); }); out[k] = m; }
   return out;
@@ -2999,9 +3063,11 @@ function lhApply() {
   const R = lhRanges();
   for (const pid in R) R[pid].forEach(([a, b, q]) => { for (let k = a; k <= b; k++) { const e = document.querySelector(`#rbox [data-p="${CSS.escape(pid)}"][data-k="${k}"]`); if (e) { e.classList.add("lh"); if (k === a && q) e.dataset.q = "Q" + q; } } });
 }
+function lSeg() { return `<div class="seg lseg">${[["see", "대본 보며 듣기"], ["blank", "빈칸 채우기"]].map(([k, n]) => `<button data-lmode="${k}" class="${(store.lmode === "blank" ? "blank" : "see") === k ? "on" : ""}">${n}</button>`).join("")}</div>`; }
+document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("[data-lmode]"); if (!b) return; e.preventDefault(); e.stopPropagation(); if (typeof stopSpeak === "function") stopSpeak(); store.lmode = b.dataset.lmode; saveLocal(); render(); }, true);
 function renderListen() {
   const p = P(), R = lhRanges(), nh = Object.values(R).reduce((a, b) => a + b.length, 0);
-  return `<section class="card rcard"><div class="rtop"><div class="tx"><div class="n">대본 보며 듣기</div><div class="f">${nh ? `노란 밑줄 ${nh}곳이 문제의 힌트예요` : "형광펜으로 칠한 곳이 빈칸이 돼요"}</div></div></div>
+  return `<section class="card rcard"><div class="rtop"><div class="tx"><div class="f">${nh ? `노란 밑줄 ${nh}곳이 문제의 힌트예요` : "형광펜으로 칠한 곳이 빈칸이 돼요"}</div></div></div>
     <div class="ract"><button class="btn" data-sayall="1" data-lab="전체 듣기">${speaking === "all" ? I.stop + "정지" : I.speaker + "전체 듣기"}</button></div></section>
   <section class="card fitbox" id="rbox" data-hscope="P:${esc(store.current)}">${p.paragraphs.map(x => `<div class="para"><div class="plabel"><span class="L">${esc(x.id)}</span><button class="say" data-say="${esc(x.id)}" aria-label="${esc(x.id)} 듣기">${speaking === x.id ? I.stop + "정지" : I.speaker + "듣기"}</button></div><div class="ptext">${paraHTML(x)}</div></div>`).join("")}</section>`;
 }
@@ -3020,8 +3086,8 @@ function renderBlank() {
     }
     return `<div class="para"><div class="plabel"><span class="L">${esc(x.id)}</span><button class="say" data-say="${esc(x.id)}">${speaking === x.id ? I.stop + "정지" : I.speaker + "듣기"}</button></div><div class="ptext bltext">${out}</div></div>`;
   }).join("");
-  if (!n) return `<section class="card"><b>아직 빈칸이 없어요</b><div class="small" style="margin-top:6px">${AI ? "분석을 마치면 문제의 힌트가 빈칸이 돼요. " : ""}듣기 탭에서 형광펜으로 칠한 곳도 빈칸이 돼요.</div><button class="btn wide" data-tab="listen" style="margin-top:12px">듣기 탭으로</button></section>`;
-  return `<section class="card rcard lcard"><div class="rtop"><div class="tx"><div class="n">들으며 빈칸 채우기</div><div class="f">${chk ? `${okN} / ${n}개 맞았어요` : `빈칸 ${n}개 · 들리는 말을 그대로 적어요`}</div></div></div>
+  if (!n) return `<section class="card"><b>아직 빈칸이 없어요</b><div class="small" style="margin-top:6px">${AI ? "분석을 마치면 문제의 힌트가 빈칸이 돼요. " : ""}듣기 탭에서 형광펜으로 칠한 곳도 빈칸이 돼요.</div><button class="btn wide" data-lmode="see" style="margin-top:12px">대본 보며 듣기로</button></section>`;
+  return `<section class="card rcard lcard"><div class="rtop"><div class="tx"><div class="f">${chk ? `${okN} / ${n}개 맞았어요` : `빈칸 ${n}개 · 들리는 말을 그대로 적어요`}</div></div></div>
     <div class="ract"><button class="rbtn" data-sayall="1" data-lab="전체" aria-label="전체 듣기">${speaking === "all" ? I.stop : I.speaker}<span>${speaking === "all" ? "정지" : "전체"}</span></button><button class="btn" id="blCheck">${chk ? "다시 풀기" : "채점"}</button></div></section>
   <section class="card fitbox" id="rbox">${html}</section>`;
 }
@@ -3149,7 +3215,7 @@ document.addEventListener("click", async e => {
   if (!b || b.disabled) return;
   const d = b.dataset, id = store.current;
   /* 목록 */
-  if (d.open) { store.current = d.open; store.screen = "passage"; resetView(); saveLocal(); render(); scrollTo(0, 0); return; }
+  if (d.open) { store.current = d.open; store.screen = "passage"; resetView(); { const pp = passageOf(d.open); if (pp && pp.kind === "listen") { store.tab = "listen"; store.lmode = "see"; } } saveLocal(); render(); scrollTo(0, 0); return; }
   if (srcClick(b, d)) return;
   if (xClick(b, d)) return;
   if (await bookClick(b, d)) return;
@@ -3325,7 +3391,7 @@ render();
 
 }
 </script>
-<script src="swipe-hl.js?v=2.12.0"></script>
-<script src="trainer-hl.js?v=2.12.0"></script>
+<script src="swipe-hl.js?v=2.13.0"></script>
+<script src="trainer-hl.js?v=2.13.0"></script>
 </body>
 </html>
