@@ -99,6 +99,3 @@ html[data-theme] #rp.sj .rp-hd,html #rp.sj .rp-hd{color:var(--ink)!important}
 #rp.sj.lst .rd3{padding-top:10px!important;padding-bottom:10px!important}
 #rp .fl-w.cw{display:inline!important;max-width:none!important;font-size:inherit!important;font-weight:inherit!important;letter-spacing:inherit!important;color:inherit!important;white-space:normal!important;line-height:inherit!important;outline:0!important}
 #rp.sj.lst .rd3 .fl-w{box-shadow:none!important;outline:0!important}
-
-/* v2.8: 자연 음성 없앰 — 목소리 고르기 단추와 목소리 안내 숨김 */
-#rp #flVoice,#rp #rpVoice,#rp .rp-vchip{display:none!important}

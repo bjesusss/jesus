@@ -328,7 +328,7 @@ function rVc(B,d){if(!vcS().length){B.innerHTML='<div class="rp-empty sm"><p>본
 function rVcRec(B,d){var S=vcS(),n=S.length;if(!n){B.innerHTML='<div class="rp-empty sm"><p>본문이 없어요.</p></div>';return}if(VC.i>=n)VC.i=0;var i=VC.i,best=d.best||{},R=VC.res[i];
  var dot=function(k,sz){if(k<0||k>=n)return '<i class="vc-d '+sz+' e"></i>';var v=best[S[k]];return '<i class="vc-d '+sz+(k===i?' cur':v!=null?(v>=70?' ok':' lo'):'')+'" data-a="vcgo" data-k="'+k+'">'+(k!==i&&v!=null?v:'')+'</i>'};
  var ph=VC.auto?VC.phase:'idle',md=vcMode(),sec=vcSec(),gap=vcGap();
- var st=ph==='listen'?'듣는 중…':ph==='rec'?'따라 읽어 보세요':ph==='next'?'✓ 다음 문장으로':ph==='tap'?'마이크를 켜지 못했어요 · 버튼을 다시 눌러 주세요':(VC.sel.length?'고른 문장만 이어서 해요':'버튼을 누르면 끝 문장까지 이어서 해요');
+ var st=ph==='listen'?'원어민 듣는 중…':ph==='rec'?'따라 읽어 보세요':ph==='next'?'✓ 다음 문장으로':ph==='tap'?'마이크를 켜지 못했어요 · 버튼을 다시 눌러 주세요':(VC.sel.length?'고른 문장만 이어서 해요':'버튼을 누르면 끝 문장까지 이어서 해요');
  B.innerHTML='<div class="vc">'
  +'<div class="vc-dots">'+dot(i-2,'s')+dot(i-1,'m')+dot(i,'l')+dot(i+1,'m')+dot(i+2,'s')+'</div>'
  +'<div class="vc-cnt">'+n+'문장 중 '+(i+1)+'번'+(VC.sel.length?' · 고른 '+vcList().length+'개':'')+'</div>'
@@ -409,9 +409,9 @@ var TTSD=null;function ttsModels(key){if(TTSD)return TTSD;TTSD=(async function()
 var TTSERR='';
 var TTSM=['gemini-2.5-flash-preview-tts','gemini-2.5-flash-tts','gemini-flash-tts-latest','gemini-3-flash-preview-tts','gemini-2.5-pro-preview-tts','gemini-2.5-pro-tts'];
 var VS={ok:null,why:''};function vsSet(ok,why){var ch=VS.ok!==ok||VS.why!==why;VS.ok=ok;VS.why=why||'';if(ch){try{if(!ov.hidden)hdrVoice()}catch(e){}if(ok===false&&why&&!vsSet['_'+why]){vsSet['_'+why]=1;toast('원어민 목소리를 쓸 수 없어 기기 목소리로 읽어요: '+why)}}}
-var VOICES=[['dev','기기 목소리']];
-function tVoice(){return 'dev'}
-function natOn(){return false}
+var VOICES=[['Kore','여성 · 차분하고 또렷함'],['Aoede','여성 · 밝고 부드러움'],['Leda','여성 · 젊고 산뜻함'],['Charon','남성 · 낮고 안정감'],['Puck','남성 · 경쾌함'],['dev','기기 목소리 (인터넷 없이)']];
+function tVoice(){return lsg('jw.rp2.voice','Kore')}
+function natOn(){return tVoice()!=='dev'&&!!gkey()}
 var IDB=null;function idb(){if(IDB)return IDB;IDB=new Promise(function(res){try{var r=indexedDB.open('jw-rp2-audio',1);r.onupgradeneeded=function(){r.result.createObjectStore('a')};r.onsuccess=function(){res(r.result)};r.onerror=function(){res(null)}}catch(e){res(null)}});return IDB}
 async function idbGet(k){var db=await idb();if(!db)return null;return new Promise(function(res){try{var q=db.transaction('a').objectStore('a').get(k);q.onsuccess=function(){res(q.result||null)};q.onerror=function(){res(null)}}catch(e){res(null)}})}
 async function idbPut(k,v){var db=await idb();if(!db)return;try{db.transaction('a','readwrite').objectStore('a').put(v,k)}catch(e){}}
@@ -503,7 +503,7 @@ function wsp(w,i){return '<span class="fl-w" data-w="'+i+'">'+esc(w)+'</span>'}
 function sentHTML(t,G){var W=t.split(/\s+/).filter(Boolean),o='',i=0,used={};while(i<W.length){var hit=null;
  for(var g=0;g<G.length&&!hit;g++){var gw=G[g].w;if(used[g]||i+gw.length>W.length)continue;var ok=true;for(var j=0;j<gw.length;j++)if(cw(W[i+j])!==gw[j]){ok=false;break}if(ok){hit=G[g];used[g]=1}}
  if(hit){o+='<span class="fl-g">';for(j=0;j<hit.w.length;j++)o+=(j?' ':'')+wsp(W[i+j],i+j);o+='<small>'+esc(hit.k)+'</small></span> ';i+=hit.w.length}else{o+=wsp(W[i],i)+' ';i++}}return o}
-function flNoteDef(){return ''}
+function flNoteDef(){return natOn()?(Date.now()<TTSOFF?'기기 목소리로 읽는 중 · 자연 음성 사용량 대기':'자연 음성 · '+tVoice()):'기기 목소리'+(gkey()?'':' · API 키를 넣으면 자연스러운 원어민 목소리')}
 function flNote(t){var e=$('flNote');if(e)e.textContent=t||flNoteDef()}
 function rFl(B,d){var G=flG(d),kt=(d.kr&&d.kr.t)||{},h='<div class="fl"><div class="fl-note" id="flNote">'+esc(flNoteDef())+'</div>';
  if(FL.id!==d.id){FL.id=d.id;FL.p=0;FL.s=0}
@@ -648,7 +648,7 @@ function calSheet(){var t=new Date();if(!CALM)CALM=[t.getFullYear(),t.getMonth()
  h+='</div><p class="cal-sum">이번 달 스티커 <b>'+cnt+'개</b></p>';$('rpSheetIn').innerHTML=h;$('rpSheet').hidden=false}
 var SH={on:false,i:0,tok:0};
 function shMul(){return lsg('jw.rp2.shmul',1.4)}function shRep(){return lsg('jw.rp2.shrep',1)}function shLoop(){return lsg('jw.rp2.shloop',true)}
-function shSet(ph,ms){var st=$('shSt');if(st)st.textContent=ph==='listen'?'듣는 중…':ph==='speak'?'따라 말해 보세요':ph==='wait'?'목소리 준비 중…':'';var b=$('shBar');if(!b)return;var i=b.querySelector('i');if(ph==='speak'){b.classList.add('on');i.style.transition='none';i.style.width='0';void i.offsetWidth;i.style.transition='width '+ms+'ms linear';i.style.width='100%'}else{b.classList.remove('on')}}
+function shSet(ph,ms){var st=$('shSt');if(st)st.textContent=ph==='listen'?'원어민 듣는 중…':ph==='speak'?'따라 말해 보세요':ph==='wait'?'목소리 준비 중…':'';var b=$('shBar');if(!b)return;var i=b.querySelector('i');if(ph==='speak'){b.classList.add('on');i.style.transition='none';i.style.width='0';void i.offsetWidth;i.style.transition='width '+ms+'ms linear';i.style.width='100%'}else{b.classList.remove('on')}}
 function shStop(){SH.tok++;SH.on=false;stopSay()}
 async function shRun(){var S=vcS();if(!S.length)return;var my=++SH.tok;SH.on=true;var L=vcList();if(L.indexOf(SH.i)<0)SH.i=L[0];render();
  while(true){for(var j=L.indexOf(SH.i);j>=0&&j<L.length;j++){SH.i=L[j];if(TAB==='vc')render();
