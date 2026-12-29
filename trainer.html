@@ -398,6 +398,8 @@ td:nth-child(3),th:nth-child(3){white-space:nowrap}
 @media (max-height:700px){.mtext{max-height:17vh}textarea[data-memo]{min-height:0;height:72px}}
 @media (max-height:620px){.mtext{max-height:11vh}textarea[data-memo]{height:60px}}
 .tback{display:inline-flex;align-items:center;gap:5px;min-height:32px;color:var(--blue);font-size:16px;text-decoration:none;margin:-4px 0 2px -2px}
+.para.clcur{background:rgba(52,199,89,.14);border-radius:12px;box-shadow:0 0 0 6px rgba(52,199,89,.14)}
+#clCard audio{height:40px}
 </style>
 <style id="swipehl">
 [data-hscope]{touch-action:pan-y}
@@ -852,8 +854,8 @@ body:has(#app .pdock) .toast{bottom:auto;top:calc(env(safe-area-inset-top) + 58p
 <div class="hlbar" id="hlbar"></div>
 <div class="sheet" id="sheet" role="dialog" aria-modal="true"><div class="grab"></div><div id="sheetBody"></div></div>
 <div class="toast" id="toast" role="status"></div>
-<script src="trainer-bridge.js?v=2.20.2"></script>
-<script src="builtin/tr-builtin.js?v=2.20.2"></script>
+<script src="trainer-bridge.js?v=2.21.0"></script>
+<script src="builtin/tr-builtin.js?v=2.21.0"></script>
 <script>
 {
 const SAMPLE = {
@@ -1564,6 +1566,7 @@ function renderRead() {
       <div class="actions ${voice ? "" : "one"}">${timer ? `<button class="btn" id="startRound">다 읽었어요 <span class="timer" id="clock" style="color:#fff">${fmt((Date.now() - t0) / 1000)}</span></button>` : `${voice ? `<button class="btn" id="openRA">${I.mic}소리 내어</button>` : ""}<button class="btn ${voice ? "gray" : ""}" id="startRound">${I.eye}눈으로 읽기</button>`}</div>
       ${timer ? "" : `<button class="tlink" id="markRound">읽은 것으로 체크만 하기</button>`}`}
   </section>
+  ${typeof camListenCard === "function" ? camListenCard() : ""}
   <section class="card fitbox" id="rbox" data-hscope="P:${esc(store.current)}">
     ${p.note ? `<p class="small" style="margin:0 0 10px">${esc(p.note)}</p>` : ""}
     ${p.paragraphs.map(x => `<div class="para"><div class="plabel"><span class="L">${esc(x.id)}</span><button class="say" data-say="${esc(x.id)}" aria-label="${esc(x.id)}문단 듣기">${speaking === x.id ? I.stop + "정지" : I.speaker + "듣기"}</button></div><div class="ptext">${paraHTML(x)}</div></div>`).join("")}
@@ -5231,7 +5234,7 @@ function renderCam() {
     <div class="list">${CAM_SK.map(allRow).join("")}</div>
     ${allN < 4 ? `<label class="btn wide lbl" for="camAllMulti" style="margin:10px 0 0;justify-content:center">4개 한 번에 고르기<input type="file" id="camAllMulti" accept="application/pdf,.pdf" multiple></label>` : ""}
     <div id="camConvBox">${camConvCard()}</div>
-    <div class="list" style="margin-top:10px"><label class="item lbl" for="camPackPick"><span class="badge book">P</span><span class="tx"><b>개인용 자료 파일 넣기</b><span class="small">받은 개인용 파일(zip·html·json)을 한 번 골라요</span></span><span class="chev">${I.plus}</span><input type="file" id="camPackPick" accept=".zip,.html,.htm,.json,application/zip,application/x-zip-compressed,text/html,application/json"></label></div>
+    <div class="list" style="margin-top:10px"><label class="item lbl" for="camPackPick"><span class="badge book">P</span><span class="tx"><b>개인용 자료 파일 넣기</b><span class="small">받은 개인용 파일(zip·html·json)을 한 번 골라요</span></span><span class="chev">${I.plus}</span><input type="file" id="camPackPick" accept=".zip,.html,.htm,.json,application/zip,application/x-zip-compressed,text/html,application/json"></label><label class="item lbl" for="camAudPick"><span class="badge cam-listening">♪</span><span class="tx"><b>리스닝 오디오 넣기</b><span class="small">${camAudCount() ? `연결된 오디오 ${camAudCount()}개 · 더 넣기` : "가진 mp3·zip을 한 번에 골라요. 이름으로 칸에 자동 연결"}</span></span><span class="chev">${I.plus}</span><input type="file" id="camAudPick" multiple accept="audio/*,.mp3,.m4a,.aac,.wav,.ogg,.zip,application/zip"></label></div>
     <div class="sec">권별</div>
     <div class="list">${Object.keys(CAM).map(n => {
       const b = camBook(n);
@@ -5722,6 +5725,131 @@ async function camUnitOpen(b, u) {
 }
 let camPgPick = null;
 document.addEventListener("click", e => { const g = e.target.closest("[data-campgsk]"); if (g && camPgPick) camPgPick(g.dataset.campgsk); });
+/* ---------- 리스닝 오디오 (가진 파일을 폰 안에만 저장) + 오디오가 없으면 스크립트를 폰 음성으로 ---------- */
+if (!store.camAud) store.camAud = {};
+function camAudCount() { return Object.values(store.camAud || {}).reduce((a, l) => a + l.length, 0); }
+function camAudParse(name) {
+  const s = name.replace(/\.[a-z0-9]+$/i, "").replace(/[_]+/g, " ");
+  let n = (/(?:cam(?:bridge)?|ielts|book|\bc)\s*-?\s*(1[2-9]|2[01])(?!\d)/i.exec(s) || /(?:^|\D)(1[2-9]|2[01])(?!\d)/.exec(s) || [])[1];
+  let t = (/(?:test|\bt)\s*-?\s*0?([1-4])(?!\d)/i.exec(s) || [])[1];
+  let p = (/(?:part|section|sec|\bs|\bp)\s*-?\s*0?([1-4])(?!\d)/i.exec(s) || [])[1];
+  if (!n || !t) { const m = /(1[2-9]|2[01])\D{1,3}([1-4])(?:\D{1,3}([1-4]))?(?!\d)/.exec(s); if (m) { n = n || m[1]; t = t || m[2]; p = p || m[3]; } }
+  if (!n || !t) return null;
+  return { n: +n, t: +t, p: p ? +p : 0 };
+}
+async function camAudImport(files) {
+  let ok = 0; const miss = [];
+  const put = async (name, blob) => {
+    const m = camAudParse(name.split("/").pop()) || camAudParse(name);
+    if (!m) { miss.push(name.split("/").pop()); return; }
+    const k = `${m.n}-${m.t}`, l = store.camAud[k] = (store.camAud[k] || []).filter(x => x.p !== m.p);
+    await idbPut(`camaud-${k}-${m.p}`, blob); l.push({ p: m.p, name: name.split("/").pop() }); l.sort((a, b) => a.p - b.p); ok++;
+    if (ok % 5 === 0) toast(`오디오 ${ok}개 연결하는 중`);
+  };
+  try {
+    for (const f of files) {
+      const head = new Uint8Array(await f.slice(0, 4).arrayBuffer());
+      if (head[0] === 0x50 && head[1] === 0x4b) {
+        const ens = (await camZipEntries(f)).filter(x => /\.(mp3|m4a|aac|wav|ogg)$/i.test(x.name) && !/(^|\/)(__MACOSX\/|\._)/.test(x.name));
+        for (const en of ens) await put(en.name, await camZipBlob(f, en, /\.m4a$/i.test(en.name) ? "audio/mp4" : /\.wav$/i.test(en.name) ? "audio/wav" : "audio/mpeg"));
+      } else await put(f.name, f);
+    }
+    saveLocal(); render();
+    toast(`오디오 ${ok}개를 칸에 연결했어요${miss.length ? ` · 이름으로 못 찾은 파일 ${miss.length}개 (예: ${miss[0]})` : ""}`);
+  } catch (e) { toast("오디오를 넣지 못했어요. 기기 저장 공간을 확인해 주세요"); }
+}
+document.addEventListener("change", e => {
+  if (e.target.id !== "camAudPick") return;
+  const fs = [...(e.target.files || [])]; e.target.value = ""; if (fs.length) camAudImport(fs);
+});
+function camListenKey() { return Object.keys(store.camPass || {}).find(k => store.camPass[k] === store.current && k.includes("-listening-")); }
+const CL = { url: "", part: null, a: null, b: null, tts: null, si: 0, rep: false, rate: 1 };
+function camListenCard() {
+  const key = camListenKey(); if (!key) return "";
+  const [, , n, t] = key.split("-"), list = (store.camAud || {})[`${n}-${t}`] || [];
+  const rates = [0.75, 0.9, 1, 1.1, 1.25];
+  const seg = `<div class="seg" style="margin-top:10px">${rates.map(r => `<button data-clrate="${r}" class="${CL.rate === r ? "on" : ""}">${r}</button>`).join("")}</div>`;
+  if (list.length) {
+    return `<section class="card" id="clCard"><div class="k" style="font-weight:600;font-size:17px">듣기 · Cambridge ${n} Test ${t}</div>
+      <div class="seg" style="margin-top:10px">${list.map(x => `<button data-clpart="${x.p}" class="${CL.part === x.p ? "on" : ""}">${x.p ? "Part " + x.p : "전체"}</button>`).join("")}</div>
+      <audio id="clAudio" controls playsinline preload="metadata" style="width:100%;margin-top:10px"${CL.url ? ` src="${CL.url}"` : ""}></audio>
+      ${seg}
+      <div class="actions" style="margin-top:10px"><button class="btn gray" id="clA">${CL.a != null ? "A " + CL.a.toFixed(0) + "초" : "A 지점"}</button><button class="btn gray" id="clB">${CL.b != null ? "B " + CL.b.toFixed(0) + "초" : "B 지점"}</button></div>
+      ${CL.a != null || CL.b != null ? `<button class="tlink" id="clAB0">구간 반복 끄기</button>` : ""}</section>`;
+  }
+  const noScr = (P().paragraphs || []).length < 3;
+  return `<section class="card" id="clCard"><div class="k" style="font-weight:600;font-size:17px">듣기 · Cambridge ${n} Test ${t}</div>
+    <div class="small" style="margin-top:4px;font-size:14px">${+n === 20 ? "이 책 자료에는 스크립트가 없어 문제만 읽어 드려요." : "오디오 파일이 없어도 스크립트를 이 폰의 음성으로 읽어 드려요. 화자가 바뀌면 목소리도 바뀌어요."}</div>
+    <div class="actions" style="margin-top:10px"><button class="btn" id="clPlay">${CL.tts ? I.stop + "정지" : I.speaker + "처음부터 듣기"}</button><button class="btn gray" id="clRep">${CL.rep ? "문장 반복 끄기" : "문장 반복"}</button></div>
+    <div id="clNow" class="small" style="margin-top:8px;font-size:15px;min-height:1.4em"></div>
+    ${seg}
+    <div class="small" style="margin-top:8px;font-size:13px">가진 오디오가 있으면 Cambridge 화면의 '리스닝 오디오 넣기'로 넣으면 여기서 바로 재생돼요.</div></section>`;
+}
+async function clLoadPart(p) {
+  const key = camListenKey(); if (!key) return; const [, , n, t] = key.split("-");
+  const blob = await idbGet(`camaud-${n}-${t}-${p}`).catch(() => null); if (!blob) { toast("오디오를 찾지 못했어요"); return; }
+  if (CL.url) URL.revokeObjectURL(CL.url); CL.url = URL.createObjectURL(blob); CL.part = p; CL.a = CL.b = null; render();
+  const au = document.getElementById("clAudio"); if (au) { au.playbackRate = CL.rate; au.play().catch(() => {}); }
+}
+document.addEventListener("timeupdate", e => {
+  const au = e.target; if (au.id !== "clAudio") return;
+  if (CL.a != null && CL.b != null && CL.b > CL.a && au.currentTime >= CL.b) au.currentTime = CL.a;
+}, true);
+document.addEventListener("loadedmetadata", e => { if (e.target.id === "clAudio") e.target.playbackRate = CL.rate; }, true);
+/* 스크립트 읽기: 문장 단위, 화자별 목소리 */
+function clSentences() {
+  const out = []; let spk = "";
+  (P().paragraphs || []).forEach((x, pi) => {
+    let t = str(x.text || x.t || "").replace(/\s+/g, " ").trim();
+    const m = /^([A-Z][A-Z'’ .]{1,18}|[A-Z][a-z]{2,12}):\s+/.exec(t); if (m) { spk = m[1].trim().toUpperCase(); t = t.slice(m[0].length); }
+    (t.match(/[^.?!]+[.?!]+["”’)]*|[^.?!]+$/g) || []).forEach(s => { s = s.trim(); if (s) out.push({ pi, s, spk }); });
+  });
+  return out;
+}
+function clVoices() {
+  const vs = speechSynthesis.getVoices().filter(v => /^en/i.test(v.lang));
+  const pick = re => vs.find(v => re.test(v.name + " " + v.lang));
+  const a = pick(/en-GB.*(Daniel|Arthur|Oliver|Male)|Daniel|Arthur/) || pick(/en-GB/) || vs[0];
+  const b = pick(/(Serena|Kate|Martha|Stephanie|Samantha|Karen|Moira|Female)/) || vs.find(v => v !== a) || a;
+  const c = pick(/en-AU|en-IE|en-ZA|Karen|Moira/) || b;
+  return [a, b, c].filter(Boolean);
+}
+const CL_F = /\b(WOMAN|GIRL|MOTHER|MUM|LADY|SARAH|EMMA|JANE|ANNA|KATE|MARIA|SUE|LUCY|AMY|SOPHIE|RACHEL|HELEN|LISA|JULIA|MARTHA|CAROL|ALICE|LOUISE|CLAIRE|JESS|ANNIE)\b/;
+function clMark(pi) {
+  document.querySelectorAll("#rbox .para").forEach((el, i) => el.classList.toggle("clcur", i === pi));
+  const el = document.querySelectorAll("#rbox .para")[pi]; if (el) el.scrollIntoView({ block: "center", behavior: "smooth" });
+}
+function clStop() { CL.tts = null; try { speechSynthesis.cancel(); } catch (e) {} document.querySelectorAll("#rbox .para.clcur").forEach(el => el.classList.remove("clcur")); }
+function clPlay(from) {
+  stopSpeak(); const ss = clSentences(); if (!ss.length) { toast("읽을 스크립트가 없어요"); return; }
+  if (!window.speechSynthesis || !window.SpeechSynthesisUtterance) { toast("이 기기에서는 음성으로 읽을 수 없어요"); return; }
+  const vs = clVoices(), map = {}; let nx = 0; const my = {}; CL.tts = my; CL.si = from || 0;
+  const voiceOf = spk => { if (!spk) return vs[0]; if (!(spk in map)) map[spk] = CL_F.test(spk) ? (vs[1] || vs[0]) : vs[(nx++ % 2 === 0) ? 0 : Math.min(2, vs.length - 1)]; return map[spk]; };
+  const step = () => {
+    if (CL.tts !== my) return;
+    if (!document.getElementById("clCard")) { clStop(); return; }
+    if (CL.si >= ss.length) { clStop(); render(); return; }
+    const it = ss[CL.si], u = new SpeechSynthesisUtterance(it.s), v = voiceOf(it.spk);
+    if (v) { u.voice = v; u.lang = v.lang; } else u.lang = "en-GB"; u.rate = 0.92 * CL.rate;
+    const now = document.getElementById("clNow"); if (now) now.textContent = (it.spk ? it.spk + ": " : "") + it.s;
+    clMark(it.pi);
+    u.onend = () => { if (CL.tts !== my) return; if (!CL.rep) CL.si++; setTimeout(step, CL.rep ? 600 : 120); };
+    u.onerror = () => { if (CL.tts === my) { CL.si++; setTimeout(step, 120); } };
+    speechSynthesis.speak(u);
+  };
+  try { speechSynthesis.cancel(); } catch (e) {} render(); setTimeout(step, 150);
+}
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-clrate],[data-clpart],#clA,#clB,#clAB0,#clPlay,#clRep"); if (!b) return;
+  const au = document.getElementById("clAudio");
+  if (b.dataset.clrate) { CL.rate = +b.dataset.clrate; if (au) au.playbackRate = CL.rate; document.querySelectorAll("[data-clrate]").forEach(x => x.classList.toggle("on", x === b)); return; }
+  if (b.dataset.clpart != null) { clLoadPart(+b.dataset.clpart); return; }
+  if (b.id === "clA" && au) { CL.a = au.currentTime; b.textContent = "A " + CL.a.toFixed(0) + "초"; return; }
+  if (b.id === "clB" && au) { CL.b = au.currentTime; if (CL.a != null && CL.b > CL.a) { au.currentTime = CL.a; toast("A~B 구간을 반복해요"); } render(); return; }
+  if (b.id === "clAB0") { CL.a = CL.b = null; render(); return; }
+  if (b.id === "clPlay") { if (CL.tts) { clStop(); render(); } else clPlay(0); return; }
+  if (b.id === "clRep") { CL.rep = !CL.rep; b.textContent = CL.rep ? "문장 반복 끄기" : "문장 반복"; return; }
+});
 
 camSyncAll();
 if (!passageOf(store.current)) { store.current = SAMPLE.id; store.screen = "lib"; }
@@ -6530,7 +6658,7 @@ JSON 하나로만 답해. 다른 말은 쓰지 마.
   if (c0 && ["xw", "xhub", "xles"].includes(c0.store.screen)) c0.render();
 })();
 </script>
-<script src="swipe-hl.js?v=2.20.2"></script>
-<script src="trainer-hl.js?v=2.20.2"></script>
+<script src="swipe-hl.js?v=2.21.0"></script>
+<script src="trainer-hl.js?v=2.21.0"></script>
 </body>
 </html>
