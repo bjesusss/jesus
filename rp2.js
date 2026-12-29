@@ -164,7 +164,7 @@ ov.addEventListener('click',function(e){var b=e.target.closest('[data-a]');var s
  if(a==='add')return pick(d?d.id:null);
  if(a==='paste'){askBox('영어 본문 붙여 넣기 (문단 사이는 빈 줄)','',true,'넣기').then(function(t){if(t&&/[A-Za-z]{3}/.test(t)){newDoc(splitParas(t),[],'');render()}});return}
  if(a==='readall'){var O2=ovGet();if(!O2.rd){O2.rd=true;lss('jw.rp2.ov',O2)}lss('jw.rp2.flmode','c');FL.p=0;FL.s=0;render();flRun();return}
- if(a==='cambooks'){location.href='trainer.html#cam';return;}
+ if(a==='cambooks'){location.href='trainer.html?t='+Math.floor(Date.now()/600000)+'#cam';return;}
  if(a==='camsheet'){$('rpSheetIn').innerHTML='<div class="rp-shh"><b>본문 넣기</b></div><button type="button" class="rp-li rp-vo" data-a="libnew"><span class="rp-lim"><b>새 본문 사진</b><small>지문과 문제를 한 번에 15장까지</small></span></button>'+(d?'<button type="button" class="rp-li rp-vo" data-a="addph"><span class="rp-lim"><b>이 본문에 사진 더하기</b><small>뒷장이나 문제 페이지</small></span></button>':'')+'<button type="button" class="rp-li rp-vo" data-a="libpaste"><span class="rp-lim"><b>글로 붙여 넣기</b><small>문단 사이는 빈 줄</small></span></button>';$('rpSheet').hidden=false;return}
  if(a==='addph'){closeSheet();pick(d?d.id:null);return}
  if(a==='gotab'){if(FL.on)flStop();TAB=b.dataset.t;lss('jw.rp2.tab',TAB);render();$('rpBody').scrollTop=0;return}
@@ -317,7 +317,7 @@ function askBox(title,val,multi,okLabel){return new Promise(function(res){var id
  $(id+'o').onclick=function(){var v=t.value;closeSheet();res(v)};$(id+'c').onclick=function(){closeSheet();res(null)}})}
 function okBox(msg,okLabel){return new Promise(function(res){$('rpSheetIn').innerHTML='<div class="rp-shh"><b>'+esc(msg)+'</b></div><div class="rp-bar"><button type="button" class="rp-b pri del" id="rpOkY">'+esc(okLabel||'확인')+'</button><button type="button" class="rp-b" id="rpOkN">취소</button></div>';$('rpSheet').hidden=false;$('rpOkY').onclick=function(){closeSheet();res(true)};$('rpOkN').onclick=function(){closeSheet();res(false)}})}
 function libSheet(){var h='<div class="rp-shh"><b>본문 목록</b><button type="button" class="rp-b sm pri" data-a="libnew">'+icon('cam')+'<span>새 사진</span></button><button type="button" class="rp-b sm" data-a="libpaste">붙여 넣기</button></div>';
- h+='<div class="rp-keys"><button type="button" class="rp-mini" data-a="glcal">스티커 달력</button>'+aiNote()+'</div>';if(!DB.docs.length)h+='<p class="rp-note">아직 저장한 본문이 없어요.</p>';
+ h+='<button type="button" class="rp-b wide" data-a="cambooks" style="margin:10px 0 2px">Cambridge 12~21 · 리딩 · 리스닝 · 라이팅 · 스피킹</button>'; h+='<div class="rp-keys"><button type="button" class="rp-mini" data-a="glcal">스티커 달력</button>'+aiNote()+'</div>';if(!DB.docs.length)h+='<p class="rp-note">아직 저장한 본문이 없어요.</p>';
  DB.docs.forEach(function(x){h+='<div class="rp-li'+(x.id===DB.cur?' cur':'')+'"><button type="button" class="rp-lim" data-a="libopen" data-id="'+x.id+'"><b>'+esc(x.title)+'</b><small>'+(x.bi?'기본 지문 · 분석 포함':fmtDate(x.date))+' · 문단 '+x.paras.length+'개</small></button>'+(x.bi?'':'<button type="button" class="rp-mini" data-a="libren" data-id="'+x.id+'">이름</button><button type="button" class="rp-mini del" data-a="libdel" data-id="'+x.id+'">삭제</button>')+'</div>'});
  $('rpSheetIn').innerHTML=h;$('rpSheet').hidden=false}
 function closeSheet(){$('rpSheet').hidden=true}

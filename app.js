@@ -13,7 +13,7 @@ var LOOK = CFG.look === 'classic' ? 'classic' : 'clean';  /* 처음 디자인(cl
 if (LOOK === 'classic') document.documentElement.classList.add('classic');
 if (APP === 'onestory') document.documentElement.classList.add('story');         /* 단어장 앱에서 원스토리 앱으로 가는 주소 */
 var ASSET = CFG.assetBase || '';            /* 원스토리 페이지·PDF 위치 (배포 사이트에서는 빈 값) */
-var VERSION = '2.21.0';
+var VERSION = '2.21.1';
 function $(s, el) { return (el || document).querySelector(s); }
 function $$(s, el) { return Array.prototype.slice.call((el || document).querySelectorAll(s)); }
 function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -355,7 +355,7 @@ function openExt(url) { var a = document.createElement('a'); a.href = url; a.tar
 function open(k) {
   if (k === 'life') return openExt(LINKS.life);
   if (k === 'reading') return openReading();
-  if (k === 'trainer') { Voice.stop(); location.href = 'trainer.html'; return; }
+  if (k === 'trainer') { Voice.stop(); location.href = 'trainer.html?t=' + Math.floor(Date.now() / 600000); return; }
   if (k === 'words') return go('words', { day: S.pos.day, i: S.pos.i });
   if (k === cur.name && TOP[k]) return;
   go(k, HIST[k] || {}, TOP[k] && TOP[cur.name] ? { replace: true } : {});
