@@ -169,6 +169,8 @@ function next(t){if(!playing||t!==tok)return;if(qi>=queue.length){speakFrom(P.p+
 function fallbackDv(t){if(!synth||!DV.length){qi++;next(t);return}var cur=G.v;G.v='dv:0';$('voice').value='dv:0';saveG();vLabel();st('인터넷 목소리를 불러오지 못해 기기 목소리로 이어 읽어요');queue=chunks(D.c[P.c].p[P.p],160);qi=0;next(t)}
 function prefetch(){var f=eng()==='st'?stUrl:eng()==='ct'?ctUrl:gmUrl,c=D.c[P.c],np=c&&c.p[P.p+1];if(qi+1<queue.length)f(queue[qi+1]).catch(function(){});else if(np)f(chunks(np,eng()==='st'?110:600)[0]).catch(function(){})}
 function ctUrl(){return Promise.reject('KEY_BAD')}
+var stLoad=null;function stLib(){if(window.STTS)return Promise.resolve();if(stLoad)return stLoad;stLoad=new Promise(function(ok,no){function add(src,cb){var x=document.createElement('script');x.src=src;x.onload=cb;x.onerror=function(){stLoad=null;no('자연 음성 파일을 불러오지 못했어요')};document.head.appendChild(x)}
+ add('https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/ort.min.js',function(){add('./st-tts.js?v=2',ok)})});return stLoad}
 function stUrl(txt){var k='st|'+G.v+'|'+txt;if(cache[k])return cache[k];var p=stLib().then(function(){return STTS.load(function(c,t){if(playing)st(vName(G.v)+' 준비 중… '+c+'/'+t)})}).then(function(){return STTS.synth(txt,G.v.slice(3),1.0)});p.catch(function(){delete cache[k]});cache[k]=p;return p}
 function showErr(err){var m={CT_OFF:'Google 고품질 목소리를 쓰려면 이 키의 프로젝트에서 "Cloud Text-to-Speech API"를 한 번 켜야 해요.',CT_BILL:'Google Cloud에 결제 계정을 연결해야 켜져요(매달 100만 자까지 무료).',KEY_BAD:'이 목소리는 더 이상 쓰지 않아요. 다른 목소리를 골라 주세요.'}[err]||String(err);
  var h='<div class="gr"></div><h4>목소리를 재생하지 못했어요</h4><p class="nt" style="font-size:14.5px;opacity:.9">'+m+'</p>';
@@ -179,6 +181,7 @@ function wav(b64){var bin=atob(b64),n=bin.length,buf=new ArrayBuffer(44+n),dv=ne
  w(0,'RIFF');dv.setUint32(4,36+n,true);w(8,'WAVE');w(12,'fmt ');dv.setUint32(16,16,true);dv.setUint16(20,1,true);dv.setUint16(22,1,true);dv.setUint32(24,24000,true);dv.setUint32(28,48000,true);dv.setUint16(32,2,true);dv.setUint16(34,16,true);w(36,'data');dv.setUint32(40,n,true);
  for(var i=0;i<n;i++)u8[44+i]=bin.charCodeAt(i);return URL.createObjectURL(new Blob([buf],{type:'audio/wav'}))}
 function gmUrl(){return Promise.reject('KEY_BAD')}
+var lastCancel=0;function halt(){playing=false;tok++;try{if(synth&&(synth.speaking||synth.pending||synth.paused)){synth.cancel();lastCancel=Date.now()}}catch(e){}try{au.pause()}catch(e){}ui()}
 function ui(){try{document.body.classList.toggle('ebplay',!!playing)}catch(e){}$('play').textContent=playing?'⏸':'▶';$('play').setAttribute('aria-label',playing?'멈춤':'듣기')}
 function st(t){$('st').textContent=t||''}
 var unlocked=false;function unlock(){try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}if(eng()!=='st'||unlocked)return;unlocked=true;try{au.src='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=';var p=au.play();if(p&&p.catch)p.catch(function(){})}catch(e){}}
