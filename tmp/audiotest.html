@@ -1,7 +1,0 @@
-<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width"><title>t</title>
-<body style="font:14px sans-serif"><div id=o></div><script>
-var id='1qwuHDEvI4BBOyZtVosr8WJambS6iUbwj';
-var U={repo:'../audio/os1_01.mp3?v=5',uc:'https://drive.usercontent.google.com/download?id='+id+'&export=download',ucopen:'https://drive.usercontent.google.com/download?id='+id+'&export=open',guc:'https://drive.google.com/uc?export=download&id='+id,docs:'https://docs.google.com/uc?export=open&id='+id};
-var o=document.getElementById('o');
-Object.keys(U).forEach(function(k){var d=document.createElement('div');d.textContent=k+': loading';o.appendChild(d);var a=new Audio();a.preload='metadata';a.onloadedmetadata=function(){d.textContent=k+': OK duration '+Math.round(a.duration)+'s'};a.onerror=function(){d.textContent=k+': ERROR code '+(a.error&&a.error.code)+' '+(a.error&&a.error.message||'')};a.src=U[k];a.load()});
-</script>
