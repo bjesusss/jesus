@@ -68,7 +68,7 @@ function build(file) {
     gr[pi] = { v: 2, s: sents.map(s => { const main = {}; s.ch.forEach(c => { if (['S', 'V', 'O', 'C'].includes(c.r) && !main[c.r]) main[c.r] = c.t.replace(/[,.;:]+$/, ''); }); return { en: s.en, pat: s.pat, main, chunks: s.ch.map((c, i) => ({ t: c.t, r: ROLE_RP[c.r], k: s.kk[i] || '' })), gp: s.gp, ko: s.ko }; }) };
     const [func, funcLong] = String(p.func || '').split(' | ');
     trParas.push({ id: p.id, func: func || '', funcLong: funcLong || func || '', text, gist: p.gist || '', memo: kw.join('\n'), signals: String(p.sig || '').split(' / ').map(sp).filter(Boolean),
-      sentences: sents.map(s => { const o = { s: s.ch.map(c => c.r + ':' + c.t).join(' | '), ko: s.kk.join(' / ') }; if (s.n) o.n = s.n; return o; }) });
+      sentences: sents.map(s => { const g = s.gp[0]; const o = { s: s.ch.map(c => c.r + ':' + c.t).join(' | '), ko: s.kk.join(' / '), n: (s.n ? s.n + ' ' : '') + '해석: ' + s.ko + (g ? '  ·  ' + g.t + ' = ' + g.name : '') }; return o; }) });
   });
   /* 단어 */
   const words = P.words.map(w => {
