@@ -852,8 +852,8 @@ body:has(#app .pdock) .toast{bottom:auto;top:calc(env(safe-area-inset-top) + 58p
 <div class="hlbar" id="hlbar"></div>
 <div class="sheet" id="sheet" role="dialog" aria-modal="true"><div class="grab"></div><div id="sheetBody"></div></div>
 <div class="toast" id="toast" role="status"></div>
-<script src="trainer-bridge.js?v=2.20.0"></script>
-<script src="builtin/tr-builtin.js?v=2.20.0"></script>
+<script src="trainer-bridge.js?v=2.20.1"></script>
+<script src="builtin/tr-builtin.js?v=2.20.1"></script>
 <script>
 {
 const SAMPLE = {
@@ -5231,7 +5231,7 @@ function renderCam() {
     <div class="list">${CAM_SK.map(allRow).join("")}</div>
     ${allN < 4 ? `<label class="btn wide lbl" for="camAllMulti" style="margin:10px 0 0;justify-content:center">4개 한 번에 고르기<input type="file" id="camAllMulti" accept="application/pdf,.pdf" multiple></label>` : ""}
     <div id="camConvBox">${camConvCard()}</div>
-    <div class="list" style="margin-top:10px"><label class="item lbl" for="camPackPick"><span class="badge book">P</span><span class="tx"><b>개인용 자료 파일 넣기</b><span class="small">따로 받은 개인용 파일이 있으면 한 번 골라요</span></span><span class="chev">${I.plus}</span><input type="file" id="camPackPick" accept=".html,.htm,.json,text/html,application/json"></label></div>
+    <div class="list" style="margin-top:10px"><label class="item lbl" for="camPackPick"><span class="badge book">P</span><span class="tx"><b>개인용 자료 파일 넣기</b><span class="small">받은 개인용 파일(zip·html·json)을 한 번 골라요</span></span><span class="chev">${I.plus}</span><input type="file" id="camPackPick" accept=".zip,.html,.htm,.json,application/zip,application/x-zip-compressed,text/html,application/json"></label></div>
     <div class="sec">권별</div>
     <div class="list">${Object.keys(CAM).map(n => {
       const b = camBook(n);
@@ -5484,7 +5484,15 @@ async function camConvOne(sk, n, t, k, tick) {
   const tx = (await camOcrPages(sk, all, "6", tick)).join("\n");
   return { parts: foSpeaking(tx), pages: all };
 }
+/* 제목을 못 찾은 지문은 첫 문장 앞부분을 제목처럼 보여 줘요 */
+function camNiceTitle(r) {
+  const t = str(r && r.title);
+  if (t && !/^Cambridge \d+ Test \d+ Passage/i.test(t)) return t;
+  const w = str(r && r.text).replace(/^[A-H]\s+/, "").split(/\s+/).filter(Boolean).slice(0, 7).join(" ");
+  return w ? w.replace(/[,.;:]+$/, "") + " …" : t;
+}
 async function camSaveTxt(key, r) {
+  r.title = camNiceTitle(r);
   await idbPut(key, new Blob([JSON.stringify(r)], { type: "application/json" }));
   store.camTxt[key] = { at: Date.now(), title: str(r.title) };
 }
@@ -5573,21 +5581,77 @@ function camPackApply(pk, mem) {
   if (mem) camPackMem = { units: pk.units || {}, pages: pk.pages || {} };
   camSyncAll(); return true;
 }
+/* zip 읽기 (라이브러리 없이): 저장(0)·압축(8) 둘 다 */
+async function camZipEntries(file) {
+  const tailLen = Math.min(file.size, 70000), tail = new DataView(await file.slice(file.size - tailLen).arrayBuffer());
+  let e = -1; for (let i = tailLen - 22; i >= 0; i--) if (tail.getUint32(i, true) === 0x06054b50) { e = i; break; }
+  if (e < 0) throw new Error("zip_bad");
+  const cnt = tail.getUint16(e + 10, true), cdSize = tail.getUint32(e + 12, true), cdOff = tail.getUint32(e + 16, true);
+  const cd = new DataView(await file.slice(cdOff, cdOff + cdSize).arrayBuffer()), dec = new TextDecoder();
+  const out = []; let o = 0;
+  for (let i = 0; i < cnt && o + 46 <= cd.byteLength; i++) {
+    if (cd.getUint32(o, true) !== 0x02014b50) break;
+    const method = cd.getUint16(o + 10, true), csize = cd.getUint32(o + 20, true), nlen = cd.getUint16(o + 28, true), xlen = cd.getUint16(o + 30, true), clen = cd.getUint16(o + 32, true), loc = cd.getUint32(o + 42, true);
+    const name = dec.decode(new Uint8Array(cd.buffer, cd.byteOffset + o + 46, nlen));
+    out.push({ name, method, csize, loc }); o += 46 + nlen + xlen + clen;
+  }
+  return out;
+}
+async function camZipBlob(file, en, type) {
+  const h = new DataView(await file.slice(en.loc, en.loc + 30).arrayBuffer());
+  const start = en.loc + 30 + h.getUint16(26, true) + h.getUint16(28, true), raw = file.slice(start, start + en.csize);
+  if (en.method === 0) return new Blob([await raw.arrayBuffer()], { type: type || "" });
+  if (en.method === 8) {
+    if (typeof DecompressionStream === "undefined") throw new Error("zip_old");
+    return new Blob([await new Response(raw.stream().pipeThrough(new DecompressionStream("deflate-raw"))).arrayBuffer()], { type: type || "" });
+  }
+  throw new Error("zip_method");
+}
+async function camPackFromObj(pk, pageFn) {
+  if (!pk || pk.format !== "jwm-cam-pack") { toast("개인용 자료 파일이 아니에요"); return false; }
+  let i = 0; const keys = Object.keys(pk.units || {});
+  for (const key of keys) { const un = pk.units[key]; if (key.startsWith("camtxt-reading")) un.title = camNiceTitle(un); await idbPut(key, new Blob([JSON.stringify(un)], { type: "application/json" })); store.camTxt[key] = { at: Date.now(), title: str(un.title) }; if (++i % 40 === 0) toast(`글자 자료 ${i}/${keys.length}`); }
+  let pg = 0;
+  for (const sk of Object.keys(pk.pages || {})) {
+    const ps = Object.keys(pk.pages[sk]);
+    for (const p of ps) { const b = await (await fetch(pk.pages[sk][p])).blob(); await idbPut(`campg-${sk}-${p}`, b); if (++pg % 50 === 0) toast(`쪽 그림 ${pg}개 넣는 중`); }
+  }
+  if (pageFn) pg += await pageFn();
+  store.camPackNote = true; camPackApply(pk, false); camSyncAll(); saveLocal(); render();
+  toast(`개인용 자료를 넣었어요 · 글자 ${keys.length}개${pg ? ` · 쪽 그림 ${pg}장` : ""}`);
+  return true;
+}
+function camPackParse(txt) {
+  const m = /<script type="application\/json" id="cam-pack">([\s\S]*?)<\/script>/.exec(txt); if (m) txt = m[1];
+  return JSON.parse(txt);
+}
 async function camPackImport(file) {
   try {
     toast("개인용 자료를 여는 중");
-    let txt = await file.text();
-    const m = /<script type="application\/json" id="cam-pack">([\s\S]*?)<\/script>/.exec(txt); if (m) txt = m[1];
-    const pk = JSON.parse(txt); txt = "";
-    if (!pk || pk.format !== "jwm-cam-pack") { toast("개인용 자료 파일이 아니에요"); return; }
-    let i = 0; const keys = Object.keys(pk.units || {});
-    for (const key of keys) { await idbPut(key, new Blob([JSON.stringify(pk.units[key])], { type: "application/json" })); store.camTxt[key] = { at: Date.now(), title: str(pk.units[key].title) }; if (++i % 40 === 0) toast(`글자 자료 ${i}/${keys.length}`); }
-    for (const sk of Object.keys(pk.pages || {})) {
-      const ps = Object.keys(pk.pages[sk]); let j = 0;
-      for (const p of ps) { const b = await (await fetch(pk.pages[sk][p])).blob(); await idbPut(`campg-${sk}-${p}`, b); if (++j % 60 === 0) toast(`${sk} 쪽 ${j}/${ps.length}`); }
+    try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {}
+    const head = new Uint8Array(await file.slice(0, 4).arrayBuffer());
+    if (head[0] === 0x50 && head[1] === 0x4b) {
+      const ens = (await camZipEntries(file)).filter(x => !/(^|\/)__MACOSX\//.test(x.name) && !/(^|\/)\._/.test(x.name) && !x.name.endsWith("/"));
+      const pj = ens.find(x => /(^|\/)pack\.json$/i.test(x.name)) || ens.find(x => /\.(json|html?)$/i.test(x.name));
+      if (!pj) { toast("zip 안에 개인용 자료가 없어요"); return; }
+      const pk = camPackParse(await (await camZipBlob(file, pj)).text());
+      const pics = ens.map(x => ({ x, m: /(?:^|\/)pages\/([a-z]+)\/(\d+)\.(jpe?g|png|webp)$/i.exec(x.name) })).filter(y => y.m);
+      await camPackFromObj(pk, async () => {
+        let j = 0;
+        for (const { x, m } of pics) {
+          const type = /png/i.test(m[3]) ? "image/png" : /webp/i.test(m[3]) ? "image/webp" : "image/jpeg";
+          await idbPut(`campg-${m[1]}-${m[2]}`, await camZipBlob(file, x, type));
+          if (++j % 50 === 0) toast(`쪽 그림 ${j}/${pics.length}`);
+        }
+        return j;
+      });
+      return;
     }
-    store.camPackNote = true; camPackApply(pk, false); camSyncAll(); saveLocal(); render(); toast(`개인용 자료를 넣었어요 · 글자 ${keys.length}개`);
-  } catch (e) { toast("개인용 자료를 열지 못했어요. 파일이 크면 Wi-Fi에서 다시 해 주세요"); }
+    await camPackFromObj(camPackParse(await file.text()));
+  } catch (e) {
+    const msg = e && e.message;
+    toast(msg === "zip_old" ? "이 기기에서는 압축된 zip을 풀 수 없어요. iOS를 업데이트하거나 압축 안 한 파일을 골라 주세요" : msg === "zip_bad" || msg === "zip_method" ? "zip 파일을 읽지 못했어요. 다시 압축하거나 원본 파일을 골라 주세요" : "개인용 자료를 열지 못했어요. 기기 저장 공간을 확인하고 Wi-Fi에서 다시 해 주세요");
+  }
 }
 (function () { const el = document.getElementById("cam-pack"); if (!el) return; try { camPackApply(JSON.parse(el.textContent), true); } catch (e) {} })();
 let camNowBusy = false;
@@ -5620,8 +5684,8 @@ function camChaptersFlat(n, old) {
       const key = camTKey(sk, n, t, k), A = store.camAll[sk], has = camHasTxt(key), ti = camTitleOf(key);
       const name = camUName(sk, k), bd = sk === "reading" ? "R" + k : sk === "writing" ? "W" + k : sk === "listening" ? "L" : "S";
       const what = sk === "writing" ? "쓰기 연습" : sk === "speaking" ? "질문 듣고 말하기" : sk === "listening" ? "스크립트 문단별 듣기" : "문단별 읽기";
-      return { id: sk[0] + k, type: "cam", flat: true, sk, n, t, k, key, badge: bd, title: ti && sk !== "listening" ? ti : name,
-        label: !A ? `${CAM_SK.find(z => z[0] === sk)[2]} PDF를 아직 고르지 않았어요` : has ? `${ti && sk !== "listening" ? name + " · " : ""}${what}` : `${ti && sk !== "listening" ? name + " · " : ""}누르면 글자로 읽어 와요`, note: has ? "바로 열기" : "1분 안팎" };
+      return { id: sk[0] + k, type: "cam", flat: true, sk, n, t, k, key, badge: bd, title: ti && sk === "reading" ? ti : name,
+        label: !A ? `${CAM_SK.find(z => z[0] === sk)[2]} PDF를 아직 고르지 않았어요` : has ? `${ti && sk === "reading" ? name + " · " : ""}${what}` : `${ti && sk === "reading" ? name + " · " : ""}누르면 글자로 읽어 와요`, note: has ? "바로 열기" : "1분 안팎" };
     });
     units.push({ id: "pg", type: "cam", flat: true, sk: "pages", n, t, badge: "쪽", title: "쪽 그림 보기", label: "책 쪽을 그대로 봐요", note: "R · L · W · S" });
     return { id: "t" + t, title: `Test ${t}`, from: null, to: null, open: was ? was.open : t === 1, cam: true, units };
@@ -6466,7 +6530,7 @@ JSON 하나로만 답해. 다른 말은 쓰지 마.
   if (c0 && ["xw", "xhub", "xles"].includes(c0.store.screen)) c0.render();
 })();
 </script>
-<script src="swipe-hl.js?v=2.20.0"></script>
-<script src="trainer-hl.js?v=2.20.0"></script>
+<script src="swipe-hl.js?v=2.20.1"></script>
+<script src="trainer-hl.js?v=2.20.1"></script>
 </body>
 </html>
