@@ -1,0 +1,42 @@
+name: One Story audio to Cloudflare Pages
+on:
+  workflow_dispatch:
+    inputs:
+      project:
+        description: Cloudflare Pages project name
+        default: onestory-audio
+  push:
+    branches: [main]
+    paths: [audio/osa-deploy.txt]
+permissions:
+  contents: read
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env:
+      PROJECT: ${{ github.event.inputs.project || 'onestory-audio' }}
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check secrets
+        run: |
+          test -n "$CLOUDFLARE_API_TOKEN" || { echo "CF_API_TOKEN secret is missing"; exit 1; }
+          test -n "$CLOUDFLARE_ACCOUNT_ID" || { echo "CF_ACCOUNT_ID secret is missing"; exit 1; }
+      - name: Install ffmpeg
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - name: Download from Drive and split files over 25 MiB (no re-encode)
+        run: python3 tools/os_audio_build.py out
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Create Pages project (once)
+        run: npx --yes wrangler@3 pages project create "$PROJECT" --production-branch main || true
+      - name: Deploy
+        run: npx --yes wrangler@3 pages deploy out --project-name "$PROJECT" --branch main --commit-dirty=true
+      - name: Check range requests
+        run: |
+          sleep 20
+          f=$(ls out | grep -m1 '\.mp3$')
+          curl -sS -o /dev/null -w "%{http_code} %{content_type}\n" -r 0-1 "https://$PROJECT.pages.dev/$f"
