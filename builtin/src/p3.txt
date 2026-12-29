@@ -1,0 +1,382 @@
+id: bi-mistakes
+title: Learning from mistakes
+date: 2026-12-29T00:00:01.000Z
+note: 연습용으로 새로 쓴 지문입니다. 연구 내용은 연습용으로 단순하게 설명했어요.
+thesis: 예전에는 실수를 막아야 한다고 봤지만, 피드백만 있으면 틀린 추측이 오히려 기억을 돕고, 문제는 실수를 부끄러워하는 마음이다.
+rel: A>B 옛 믿음 → 반박 실험 ; B>C 실험 결과 → 이유 ; C>D 이유 → 조건(한계) ; D>E 조건 → 교실의 진짜 걸림돌
+
+== A
+func: 배경 | 배경: 실수를 막아야 한다는 옛 믿음
+h: An old belief about errors
+gist: 20세기에는 실수가 기억에 굳어 정답 학습을 방해한다고 믿어 실수를 막는 수업을 했지만, 최근 연구가 이를 반박한다.
+memo: 20th C teachers: protect from mistakes / error → fixed in memory → correct answer harder / lessons: rarely wrong / recent research → challenge
+kko: 옛날: 실수를 막아야 함 / 실수 → 기억에 굳음 → 정답 어려움 / 최근 연구 → 반박
+sig: According to / therefore / however
+--
+s: M:For much of the twentieth century, | S:many teachers | V:believed | O:that students should be protected from making mistakes.
+k: 20세기 대부분 동안 | 많은 교사들은 | 믿었다 | 학생들이 실수하지 않도록 보호받아야 한다고
+pat: 3형식 S+V+O (that절)
+gp: should be protected from = 조동사 + 수동태 + from :: '~로부터 보호받아야 한다'예요 ;; from making mistakes = 전치사 + 동명사 :: 'from -ing'로 '~하는 것으로부터'예요
+ko: 20세기 대부분 동안 많은 교사들은 학생들이 실수하지 않도록 보호해야 한다고 믿었다.
+--
+s: M:According to this view, | S:an error | R:that was allowed to happen | V:might become | C:fixed in memory, | M:making the correct answer harder to learn later.
+k: 이런 생각에 따르면 | 실수는 | 일어나도록 내버려 둔 | 될 수도 있다 | 기억에 굳은 상태가 | 그래서 나중에 정답을 배우기 더 어렵게 만든다
+pat: 2형식 (become C) + 결과 분사구문 (5형식)
+gp: that was allowed to happen = 관계대명사 + be allowed to :: '일어나도록 허락된'이에요 ;; might become fixed = 2형식 become + 과거분사 :: '굳어질 수도 있다'예요 ;; making the correct answer harder to learn = 결과의 분사구문 (make O C) :: '그 결과 정답을 배우기 더 어렵게 한다'예요
+ko: 이런 생각에 따르면, 일어나도록 내버려 둔 실수는 기억에 굳어 버려서 나중에 정답을 배우기 더 어렵게 만들 수도 있었다.
+--
+s: S:Lessons | V:were | M:therefore | V:designed | M:so that learners would rarely give a wrong response.
+k: 수업은 | 되었다 | 그래서 | 설계 | 학습자가 틀린 답을 거의 하지 않도록
+pat: 수동태 + 목적 부사절 so that
+gp: were therefore designed = 수동태 + 연결부사 therefore :: '그래서 설계되었다'예요 ;; so that learners would = 목적의 so that :: '~하도록'이에요 ;; rarely = 부정 빈도부사 :: '거의 ~않다'예요
+ko: 그래서 수업은 학습자가 틀린 답을 거의 하지 않도록 짜였다.
+--
+s: S:Recent research, | J:however, | V:has begun | O:to challenge this assumption.
+k: 최근 연구는 | 그러나 | 시작했다 | 이 가정에 이의를 제기하기를
+pat: 3형식 S+V+O (to부정사)
+gp: has begun to challenge = 현재완료 + to부정사 :: '이의를 제기하기 시작했다'예요 ;; however = 연결어 (대조) :: 글의 방향이 바뀌는 신호예요
+ko: 그러나 최근 연구는 이 가정에 의문을 던지기 시작했다.
+
+== B
+func: 실험 | 근거: 추측하게 한 실험
+h: Guessing first helps memory
+gist: 단어 짝을 읽기만 한 집단보다 먼저 추측한 집단이, 추측이 대부분 틀렸는데도 나중에 더 많이 기억했고, 이는 여러 나이에서 나타났다.
+memo: exp.: group 1 read word pairs / group 2 guess first → then see / most guesses wrong / later test → guessers remember more / = errorful generation (many ages)
+kko: 실험: 읽기만 vs 먼저 추측 / 추측 대부분 틀림 / 나중 시험: 추측한 쪽이 더 기억 / 여러 나이에서
+sig: while / Yet
+--
+s: M:In a typical experiment, | S:one group of students | V:studies | O:a list of word pairs | M:by reading them, | J:while | S:a second group | V:must | M:first | V:guess | O:the answer | M:before seeing it.
+k: 전형적인 실험에서 | 한 학생 집단은 | 공부한다 | 단어 짝 목록을 | 그것을 읽어서 | 반면 | 두 번째 집단은 | 해야 한다 | 먼저 | 추측 | 답을 | 그것을 보기 전에
+pat: 3형식 + while (대조) 3형식
+gp: by reading them = by + 동명사 :: '읽는 방법으로'예요 ;; while a second group = 대조의 while :: '반면에'예요 ;; before seeing it = 전치사 before + 동명사 :: '보기 전에'예요
+ko: 전형적인 실험에서 한 집단은 단어 짝 목록을 읽으며 공부하고, 두 번째 집단은 답을 보기 전에 먼저 추측해야 한다.
+--
+s: S:Most of the guesses in the second group | V:turn out | C:to be wrong.
+k: 두 번째 집단의 추측 대부분은 | 드러난다 | 틀린 것으로
+pat: 2형식 (turn out to be C)
+gp: turn out to be = turn out to be :: '~인 것으로 드러나다'예요 ;; Most of the guesses = most of + 복수 명사 :: 동사도 복수(turn)예요
+ko: 두 번째 집단의 추측은 대부분 틀린 것으로 드러난다.
+--
+s: J:Yet | J:when | S:both groups | V:are tested | M:later, | S:those who guessed | M:usually | V:remember | O:more of the correct pairs.
+k: 그런데도 | ~할 때 | 두 집단이 모두 | 시험을 본다 | 나중에 | 추측했던 사람들이 | 대개 | 기억한다 | 올바른 짝을 더 많이
+pat: 시간 부사절 (수동태) + 주절 3형식
+gp: Yet = 대조의 연결어 :: '그런데도'라는 뜻밖의 결과를 이끌어요 ;; when both groups are tested = 시간의 부사절 + 수동태 :: '시험을 볼 때'예요 ;; those who guessed = those who :: '~한 사람들'이에요
+ko: 그런데도 나중에 두 집단을 시험해 보면, 대개 추측했던 쪽이 올바른 짝을 더 많이 기억한다.
+--
+s: S:Psychologists | V:call | O:this | C:the benefit of errorful generation, | J:and | S:it | V:has been observed | M:in learners of many different ages.
+k: 심리학자들은 | 부른다 | 이것을 | 오류 생성의 이점이라고 | 그리고 | 그것은 | 관찰되어 왔다 | 여러 다른 나이의 학습자에게서
+pat: 5형식 (call O C) + 현재완료 수동태
+gp: call this the benefit of = 5형식 call O C :: 'O를 C라고 부르다'예요 ;; has been observed = 현재완료 수동태 :: '관찰되어 왔다'예요 ;; of many different ages = 전치사구 수식 :: learners를 꾸며요
+ko: 심리학자들은 이를 '틀리며 만들어 내기의 이점'이라고 부르며, 이 현상은 여러 연령대의 학습자에게서 관찰되었다.
+
+== C
+func: 이유 | 설명: 왜 틀린 추측이 도움이 되나 (이유 2개)
+h: Why a wrong guess can help
+gist: 추측하면 뇌가 관련 정보를 찾아 정답을 저장할 준비를 하고, 틀린 걸 알게 된 놀라움이 정답을 기억에 남긴다. 틀린 답을 확신할수록 효과가 크다.
+memo: why? / ① guess → brain searches related info → ready to store answer / ② surprise (mistake) → answer more memorable / strongest: confident + wrong = hypercorrection effect
+kko: 이유 ① 추측 → 관련 정보 찾음 → 정답 저장 준비 / 이유 ② 놀람 → 정답이 기억에 남음 / 확신한 오답일수록 효과 최고 = 과잉 교정 효과
+sig: One explanation / Another
+--
+s: M:Why | V:should | S:a wrong guess | V:help?
+k: 왜 | (도대체) ~할까 | 틀린 추측이 | 도움이 되다
+pat: 의문문 (1형식)
+gp: Why should a wrong guess help? = 의문사 + should :: '도대체 왜 ~할까?'라는 놀람이 담긴 질문이에요
+ko: 틀린 추측이 왜 도움이 될까?
+--
+s: S:One explanation | V:is | C:that guessing forces the brain to search for related information, | R:which prepares it to store the right answer when it appears.
+k: 한 가지 설명은 | 이다 | 추측이 뇌가 관련 정보를 찾도록 만든다는 것 | 그것이 정답이 나타날 때 뇌가 그 답을 저장할 준비를 시킨다
+pat: 2형식 (that절 보어) + 계속적 관계절
+gp: that guessing forces = 명사절 that (보어) + 동명사 주어 :: guessing이 that절의 주어예요 ;; forces the brain to search = 5형식 force O to부정사 :: '뇌가 ~하도록 만들다'예요 ;; which prepares it to store = 계속적 관계절 + prepare O to부정사 :: 앞 내용(찾는 것)이 '저장할 준비를 시킨다'예요
+ko: 한 가지 설명은 추측을 하면 뇌가 관련 정보를 찾게 되고, 그것이 정답이 나왔을 때 뇌가 그 답을 저장할 준비를 시켜 준다는 것이다.
+--
+s: S:Another | V:is | C:that the surprise of discovering a mistake makes the correct answer more memorable.
+k: 또 하나는 | 이다 | 실수를 발견하는 놀라움이 정답을 더 잘 기억나게 만든다는 것
+pat: 2형식 (that절 보어: 5형식 make O C)
+gp: Another = 대명사 another :: another explanation의 줄임이에요 ;; the surprise of discovering = 전치사 of + 동명사 :: '발견하는 놀라움'이에요 ;; makes the correct answer more memorable = 5형식 make O C :: '정답을 더 기억에 남게 하다'예요
+ko: 또 다른 설명은 실수를 알아차릴 때의 놀라움이 정답을 더 잘 기억나게 만든다는 것이다.
+--
+s: S:This effect | V:appears to be | C:strongest | J:when | S:learners | V:are | C:confident in a wrong answer, | R:a finding that researchers have called the hypercorrection effect.
+k: 이 효과는 | ~인 것 같다 | 가장 강한 | ~할 때 | 학습자가 | 이다 | 틀린 답을 확신하는 | 연구자들이 과잉 교정 효과라고 불러 온 발견
+pat: 2형식 (appear to be C) + 시간 부사절 + 동격 명사구
+gp: appears to be strongest = appear to be + 최상급 :: '가장 강한 것 같다'예요 ;; confident in a wrong answer = confident in :: '~을 확신하는'이에요 ;; a finding that researchers have called = 동격 + 목적격 관계대명사 (5형식 call O C) :: 앞 문장 전체를 a finding으로 받아요
+ko: 이 효과는 학습자가 틀린 답을 확신할 때 가장 강한 것으로 보이는데, 연구자들은 이 발견을 '과잉 교정 효과'라고 불러 왔다.
+
+== D
+func: 조건 | 한계: 어떤 실수가 도움이 되나 (조건)
+h: The importance of feedback
+gist: 모든 실수가 유용한 건 아니다. 바로잡히지 않은 오류는 사실처럼 기억되고, 그럴듯한 추측일 때만 효과가 있어서 빠른 피드백이 필요하다.
+memo: ✕ any mistake useful / benefit ← feedback: ✕ corrected → remembered as true / reasonable guess ○, wild guess (unfamiliar) → little improvement / → feedback quickly (seconds > days)
+kko: 모든 실수가 좋은 건 아님 / 피드백 없으면 오답을 사실로 기억 / 그럴듯한 추측만 효과 / 피드백은 빨리 (몇 초 안에)
+sig: not / also / For this reason
+--
+s: S:These findings | V:do not mean | O:that any mistake is useful.
+k: 이런 발견이 | 뜻하는 것은 아니다 | 어떤 실수든 유용하다는 것을
+pat: 3형식 부정 (that절)
+gp: do not mean that = 부정 + 명사절 that :: '~라는 뜻은 아니다'예요 ;; any mistake = any (긍정문에서 '어떤 ~든') :: 모든 실수를 말해요
+ko: 이런 발견이 어떤 실수든 다 유용하다는 뜻은 아니다.
+--
+s: S:The benefit | V:depends heavily on | O:feedback: | S:an error | R:that is never corrected | V:may | M:indeed | V:be remembered | M:as if it were true.
+k: 그 이점은 | 크게 달려 있다 | 피드백에 | 오류는 | 한 번도 바로잡히지 않은 | ~할 수도 있다 | 실제로 | 기억되다 | 마치 사실인 것처럼
+pat: 3형식 (depend on) + 콜론 뒤 수동태 + as if 가정법
+gp: depends heavily on = depend on :: '~에 달려 있다'예요 ;; that is never corrected = 주격 관계대명사 + 수동태 :: an error를 꾸며요 ;; as if it were true = as if 가정법 과거 :: 사실이 아닌데 '마치 사실인 것처럼'이에요
+ko: 그 이점은 피드백에 크게 달려 있는데, 한 번도 바로잡히지 않은 오류는 실제로 마치 사실처럼 기억될 수도 있다.
+--
+s: S:Errors | M:also | V:seem to help | M:most | J:when | S:the guess | V:is | C:reasonable, | J:so | S:wild guesses about unfamiliar material | V:produce | O:little improvement.
+k: 오류는 | 또한 | 돕는 것 같다 | 가장 많이 | ~할 때 | 추측이 | 이다 | 그럴듯한 | 그래서 | 낯선 내용에 대한 엉뚱한 추측은 | 낳는다 | 향상이 거의 없음을
+pat: 1형식 (seem to do) + 시간 부사절 + so 결과 3형식
+gp: seem to help most = seem to부정사 + 부사 최상급 :: '가장 도움이 되는 것 같다'예요 ;; so wild guesses = 결과의 so :: '그래서'예요 ;; little improvement = little (거의 없는) :: 부정의 뜻이에요
+ko: 오류는 추측이 그럴듯할 때 가장 도움이 되는 것 같아서, 낯선 내용에 대해 마구 짐작하면 거의 나아지지 않는다.
+--
+s: M:For this reason, | S:researchers | V:recommend | O:that teachers give clear feedback quickly, | M:ideally within seconds rather than days.
+k: 이런 이유로 | 연구자들은 | 권한다 | 교사가 분명한 피드백을 빨리 주라고 | 되도록이면 며칠이 아니라 몇 초 안에
+pat: 3형식 (recommend that + 동사원형)
+gp: recommend that teachers give = 제안 동사 + that + (should) 동사원형 :: 3인칭 복수라 보이지 않지만 give는 동사원형이에요 ;; within seconds rather than days = rather than :: '며칠이 아니라 몇 초 안에'예요
+ko: 이런 이유로 연구자들은 교사가 분명한 피드백을 빨리, 되도록이면 며칠이 아니라 몇 초 안에 주라고 권한다.
+
+== E
+func: 걸림돌 | 해결: 감정의 문제와 학교의 대응
+h: The emotional side of mistakes
+gist: 가장 큰 걸림돌은 감정이다. 학생들이 틀리면 창피해하므로, 실수를 당연하게 여기는 분위기를 만들고 스스로 고친 과정을 칭찬하는 학교도 있다.
+memo: biggest obstacle = emotional ≠ scientific / students: embarrassed → stop participating / teachers → atmosphere: errors = normal / some schools: reward explaining self-correction ≠ only correct answers
+kko: 가장 큰 걸림돌 = 감정 / 틀리면 창피 → 참여 ✕ / 실수를 당연히 여기는 분위기 / 스스로 고친 설명을 칭찬하는 학교
+sig: rather than / therefore / rather than
+--
+s: S:Perhaps the greatest obstacle to using errors in the classroom | V:is | C:emotional | M:rather than scientific.
+k: 아마도 교실에서 오류를 활용하는 데 가장 큰 걸림돌은 | 이다 | 감정적인 | 과학적인 것이 아니라
+pat: 2형식 S+V+C (rather than)
+gp: the greatest obstacle to using = obstacle to + 동명사 :: to는 전치사라서 using이 와요 ;; emotional rather than scientific = A rather than B :: 'B가 아니라 A'예요
+ko: 교실에서 오류를 활용하는 데 가장 큰 걸림돌은 아마 과학적인 것이 아니라 감정적인 것이다.
+--
+s: S:Many students | V:feel | C:embarrassed | J:when | S:they | V:answer | M:incorrectly | M:in front of others, | J:and | S:some | V:stop | O:participating | M:altogether.
+k: 많은 학생들이 | 느낀다 | 창피하게 | ~할 때 | 그들이 | 답한다 | 틀리게 | 다른 사람들 앞에서 | 그리고 | 어떤 학생들은 | 그만둔다 | 참여하는 것을 | 아예
+pat: 2형식 (feel C) + 시간 부사절 + 3형식 (stop -ing)
+gp: feel embarrassed = 2형식 feel + 과거분사 형용사 :: '창피함을 느끼다'예요 (embarrassing과 달라요) ;; stop participating = stop + 동명사 :: '참여를 그만두다'예요 ;; altogether = 부사 :: '완전히, 아예'예요
+ko: 많은 학생들은 다른 사람들 앞에서 틀린 답을 하면 창피해하고, 일부는 아예 참여를 그만둔다.
+--
+s: S:Teachers | R:who want to benefit from mistakes | V:must | M:therefore | V:create | O:an atmosphere | R:in which errors are treated as a normal part of learning.
+k: 교사들은 | 실수에서 이득을 얻고 싶은 | 해야 한다 | 그러므로 | 만들다 | 분위기를 | 오류가 배움의 정상적인 일부로 여겨지는
+pat: 3형식 + 주격 관계대명사 + 전치사+관계대명사
+gp: who want to benefit from = 주격 관계대명사 + benefit from :: '~에서 이득을 얻다'예요 ;; in which errors are treated as = 전치사 + 관계대명사 + treat A as B 수동 :: an atmosphere를 꾸며요
+ko: 그러므로 실수에서 도움을 얻고 싶은 교사는 오류를 배움의 자연스러운 일부로 여기는 분위기를 만들어야 한다.
+--
+s: S:Some schools | V:have started | O:to reward students for explaining how they corrected their own mistakes, | M:rather than only for giving correct answers.
+k: 몇몇 학교는 | 시작했다 | 학생들이 자기 실수를 어떻게 고쳤는지 설명하는 것에 대해 보상하기를 | 정답을 맞힌 것에 대해서만이 아니라
+pat: 3형식 (to부정사 목적어)
+gp: reward students for explaining = reward A for -ing :: '~한 것에 대해 A에게 상을 주다'예요 ;; how they corrected their own mistakes = 간접의문문 :: explaining의 목적어예요 ;; rather than only for giving = rather than :: '~만이 아니라'예요
+ko: 몇몇 학교는 정답을 맞힌 것만이 아니라, 학생들이 자기 실수를 어떻게 고쳤는지 설명하는 것에도 보상하기 시작했다.
+
+== WORDS
+protected from | phr | ~로부터 보호받는 | shielded from | A | protected from making mistakes | B2 | 0
+fixed | adj | 고정된, 굳은 | stuck, established | A | fixed in memory | B2 | 0
+designed | v | 설계된 | planned | A | were therefore designed | B2 | 1
+response | n | 응답, 대답 | answer | A | a wrong response | B2 | 1
+challenge | v | 이의를 제기하다 | question | A | to challenge this assumption | B2 | 1
+assumption | n | 가정, 추정 | belief | A | this assumption | C1 | 1
+typical | adj | 전형적인 | usual, standard | B | In a typical experiment | B2 | 0
+turn out | phr | ~으로 드러나다 | prove to be | B | turn out to be wrong | B2 | 0
+generation | n | 생성, 만들어 냄 | production | B | errorful generation | C1 | 1
+observed | v | 관찰된 | seen, noticed | B | has been observed | B2 | 0
+explanation | n | 설명 | reason | C | One explanation | B2 | 0
+related | adj | 관련된 | connected | C | related information | B2 | 0
+memorable | adj | 기억에 남는 | easy to remember | C | more memorable | B2 | 0
+confident | adj | 확신하는 | sure | C | confident in a wrong answer | B2 | 0
+finding | n | (연구) 결과, 발견 | result | C | a finding | C1 | 0
+depends heavily on | phr | ~에 크게 달려 있다 | relies on | D | depends heavily on feedback | B2 | 0
+feedback | n | 피드백, 반응 | correction, comment | D | feedback | B2 | 0
+reasonable | adj | 그럴듯한, 합리적인 | sensible | D | reasonable | B2 | 0
+unfamiliar | adj | 낯선 | new, unknown | D | unfamiliar material | B2 | 0
+improvement | n | 향상 | progress | D | little improvement | B2 | 0
+ideally | adv | 이상적으로는, 되도록이면 | preferably | D | ideally within seconds | B2 | 0
+obstacle | n | 장애물, 걸림돌 | barrier, problem | E | the greatest obstacle | C1 | 0
+emotional | adj | 감정적인 | about feelings | E | emotional rather than scientific | B2 | 0
+embarrassed | adj | 창피한 | ashamed | E | feel embarrassed | B2 | 0
+participating | v | 참여하는 | taking part | E | stop participating | B2 | 1
+altogether | adv | 아예, 완전히 | completely | E | altogether | B2 | 0
+atmosphere | n | 분위기 | environment, mood | E | an atmosphere | B2 | 0
+reward | v | 보상하다, 상을 주다 | praise, give credit | E | to reward students | B2 | 0
+
+== Q Questions 27-31
+inst: Do the following statements agree with the information given in the passage?
+inst: Write TRUE if the statement agrees with the information, FALSE if the statement contradicts the information, NOT GIVEN if there is no information on this.
+--
+no: 27
+type: TFNG
+a: TRUE
+para: A
+q: Teachers in the past thought that allowing errors could make correct answers harder to remember.
+ev: According to this view, an error that was allowed to happen might become fixed in memory, making the correct answer harder to learn later.
+why: A문단: 예전 교사들은 내버려 둔 실수가 기억에 굳어 정답을 배우기 어렵게 만든다고 봤다.
+c: S | Teachers in the past | A:For much of the twentieth century, many teachers | 뜻풀이 | 과거의 교사 = 20세기 대부분 동안의 많은 교사.
+c: V | thought | A:believed ; A:According to this view | 동의어 | thought ↔ believed.
+c: O | that allowing errors | A:an error that was allowed to happen | 품사 변환 | 동명사(allowing errors) ↔ 명사+관계절(an error that was allowed).
+c: V | could make correct answers harder to remember | A:making the correct answer harder to learn later | 동의어 | remember ↔ learn later. 구조(make O C)는 같아요.
+c: M | . |  | 그대로 | 
+--
+no: 28
+type: TFNG
+a: FALSE
+para: B
+q: In the experiment described, most guesses made by the second group were correct.
+ev: Most of the guesses in the second group turn out to be wrong.
+why: B문단: 두 번째 집단의 추측은 대부분 틀린 것으로 드러난다. correct는 정반대.
+c: M | In the experiment described | B:In a typical experiment | 그대로 | 실험을 찾는 닻이에요.
+c: S | , most guesses made by the second group | B:Most of the guesses in the second group | 그대로 | 
+c: V | were correct | B:turn out to be wrong | 반의어·모순 | correct ↔ wrong → FALSE.
+c: M | . |  | 그대로 | 
+--
+no: 29
+type: TFNG
+a: FALSE
+para: B
+q: The benefit of guessing has only been found in university students.
+ev: Psychologists call this the benefit of errorful generation, and it has been observed in learners of many different ages.
+why: B문단: 이 이점은 여러 연령대의 학습자에게서 관찰되었다. '대학생에게서만'과 모순.
+c: S | The benefit of guessing | B:the benefit of errorful generation | 뜻풀이 | guessing = errorful generation (틀리며 만들어 내기).
+c: V | has only been found | B:has been observed | 동의어 | found ↔ observed. only가 함정이에요.
+c: M | in university students | B:in learners of many different ages | 반의어·모순 | 대학생만 ↔ 여러 나이의 학습자 → FALSE.
+c: M | . |  | 그대로 | 
+--
+no: 30
+type: TFNG
+a: TRUE
+para: C
+q: Learners who are very sure of a wrong answer benefit most from correction.
+ev: This effect appears to be strongest when learners are confident in a wrong answer, a finding that researchers have called the hypercorrection effect.
+why: C문단: 틀린 답을 확신할 때 효과가 가장 강하다.
+c: S | Learners | C:learners | 그대로 | 
+c: M | who are very sure of a wrong answer | C:are confident in a wrong answer | 동의어 | very sure of ↔ confident in.
+c: V | benefit most | C:This effect appears to be strongest | 구조 바꿈 | 가장 많이 이득을 본다 = 효과가 가장 강하다.
+c: M | from correction | C:the hypercorrection effect | 품사 변환 | correction ↔ hypercorrection.
+c: M | . |  | 그대로 | 
+--
+no: 31
+type: TFNG
+a: NOT GIVEN
+para: C
+q: The hypercorrection effect was first described in the 1990s.
+ev: This effect appears to be strongest when learners are confident in a wrong answer, a finding that researchers have called the hypercorrection effect.
+why: C문단은 이름만 말한다. 언제 처음 설명됐는지는 나오지 않는다.
+c: S | The hypercorrection effect | C:the hypercorrection effect | 그대로 | 닻이에요.
+c: V | was first described | C:researchers have called | 구조 바꿈 | '이름 붙였다'는 있지만 '처음'이라는 정보는 없어요.
+c: M | in the 1990s | C:researchers have called | 본문에 없음 | 연도 정보가 본문에 없어서 NOT GIVEN이에요.
+c: M | . |  | 그대로 | 
+
+== Q Questions 32-35
+inst: Complete the sentences below.
+inst: Choose NO MORE THAN TWO WORDS from the passage for each answer.
+limit: NO MORE THAN TWO WORDS
+--
+no: 32
+type: SENT
+a: feedback
+para: D
+q: Without ______, a mistake may be remembered as correct.
+ev: The benefit depends heavily on feedback: an error that is never corrected may indeed be remembered as if it were true.
+why: D문단: 이점은 피드백에 달려 있고, 바로잡히지 않은 오류는 사실처럼 기억될 수 있다.
+c: J | Without | D:never corrected | 반의어+부정 | without ↔ never (corrected). 
+c: B | ______ | D:feedback | 그대로 | 답: feedback
+c: S | , a mistake | D:an error | 동의어 | mistake ↔ error.
+c: V | may be remembered | D:may indeed be remembered | 그대로 | 
+c: M | as correct | D:as if it were true | 동의어 | correct ↔ true.
+c: M | . |  | 그대로 | 
+--
+no: 33
+type: SENT
+a: unfamiliar
+para: D
+q: Guesses about ______ material lead to very little improvement.
+ev: Errors also seem to help most when the guess is reasonable, so wild guesses about unfamiliar material produce little improvement.
+why: D문단: 낯선 내용에 대한 엉뚱한 추측은 거의 향상을 낳지 않는다.
+c: S | Guesses about | D:wild guesses about | 그대로 | wild가 빠졌어요.
+c: B | ______ | D:unfamiliar | 그대로 | 답: unfamiliar
+c: S | material | D:material | 그대로 | 
+c: V | lead to | D:produce | 동의어 | lead to ↔ produce.
+c: O | very little improvement | D:little improvement | 그대로 | 
+c: M | . |  | 그대로 | 
+--
+no: 34
+type: SENT
+a: embarrassed
+para: E
+q: Many students who answer wrongly in class feel ______.
+ev: Many students feel embarrassed when they answer incorrectly in front of others, and some stop participating altogether.
+why: E문단: 많은 학생이 다른 사람 앞에서 틀리면 창피해한다.
+c: S | Many students | E:Many students | 그대로 | 
+c: M | who answer wrongly | E:answer incorrectly | 동의어 | wrongly ↔ incorrectly.
+c: M | in class | E:in front of others | 뜻풀이 | 수업 중에 = 다른 사람들 앞에서.
+c: V | feel | E:feel | 그대로 | 
+c: B | ______ | E:embarrassed | 그대로 | 답: embarrassed (feel 뒤 형용사)
+c: M | . |  | 그대로 | 
+--
+no: 35
+type: SENT
+a: seconds
+para: D
+q: Researchers suggest that teachers should respond within ______ rather than days.
+ev: For this reason, researchers recommend that teachers give clear feedback quickly, ideally within seconds rather than days.
+why: D문단: 피드백은 되도록 며칠이 아니라 몇 초 안에.
+c: S | Researchers | D:researchers | 그대로 | 
+c: V | suggest | D:recommend | 동의어 | suggest ↔ recommend.
+c: O | that teachers should respond | D:that teachers give clear feedback quickly | 뜻풀이 | 반응하다 = 피드백을 주다.
+c: M | within | D:within | 그대로 | 
+c: B | ______ | D:seconds | 그대로 | 답: seconds
+c: M | rather than days | D:rather than days | 그대로 | 
+c: M | . |  | 그대로 | 
+
+== Q Questions 36-40
+inst: Which paragraph, A-E, contains the following information?
+inst: Write the correct letter, A-E. NB You may use any letter more than once.
+--
+no: 36
+type: INFO
+a: B
+para: B
+q: a description of a study comparing two ways of learning
+ev: In a typical experiment, one group of students studies a list of word pairs by reading them, while a second group must first guess the answer before seeing it.
+why: B문단 첫 문장: 읽기만 하는 집단과 먼저 추측하는 집단을 비교한 실험.
+c: S | a description of a study | B:In a typical experiment | 동의어 | study ↔ experiment.
+c: V | comparing | B:while | 구조 바꿈 | 비교 = while로 두 집단을 나란히 놓음.
+c: O | two ways of learning | B:by reading them ; B:must first guess the answer | 상위어·하위어 | 두 가지 학습법 ↔ 읽기 / 먼저 추측하기.
+--
+no: 37
+type: INFO
+a: E
+para: E
+q: a reason why students may stop taking part in lessons
+ev: Many students feel embarrassed when they answer incorrectly in front of others, and some stop participating altogether.
+why: E문단: 창피해서 아예 참여를 그만두는 학생이 있다.
+c: S | a reason why | E:feel embarrassed | 뜻풀이 | 이유 = 창피함.
+c: S | students | E:some | 생략·대명사 | some = some students.
+c: V | may stop taking part | E:stop participating | 동의어 | take part ↔ participate.
+c: M | in lessons | E:in front of others | 뜻풀이 | 수업 = 다른 사람들 앞.
+--
+no: 38
+type: INFO
+a: C
+para: C
+q: two possible explanations for a surprising result
+ev: One explanation is that guessing forces the brain to search for related information, which prepares it to store the right answer when it appears.
+why: C문단: One explanation, Another로 두 가지 이유를 든다.
+c: S | two possible explanations | C:One explanation ; C:Another | 그대로 | One ~ Another = 두 가지.
+c: M | for a surprising result | C:Why should a wrong guess help? | 뜻풀이 | 놀라운 결과 = 틀린 추측이 왜 도움이 될까?
+--
+no: 39
+type: INFO
+a: A
+para: A
+q: a traditional belief about the effect of errors
+ev: According to this view, an error that was allowed to happen might become fixed in memory, making the correct answer harder to learn later.
+why: A문단: 20세기 교사들의 믿음(실수가 기억에 굳는다).
+c: S | a traditional belief | A:many teachers believed ; A:this view | 품사 변환 | belief(명사) ↔ believed(동사). traditional = 20세기의 오래된.
+c: M | about the effect of errors | A:an error that was allowed to happen might become fixed in memory | 뜻풀이 | 오류의 영향 = 기억에 굳어 정답을 어렵게 함.
+--
+no: 40
+type: INFO
+a: E
+para: E
+q: an example of a school policy that values self-correction
+ev: Some schools have started to reward students for explaining how they corrected their own mistakes, rather than only for giving correct answers.
+why: E문단 마지막 문장: 스스로 실수를 고친 과정을 설명하면 보상하는 학교.
+c: S | an example of a school policy | E:Some schools have started | 뜻풀이 | 학교 정책의 예 = 몇몇 학교가 시작한 일.
+c: V | that values | E:reward | 동의어 | value(가치 있게 여기다) ↔ reward(보상하다).
+c: O | self-correction | E:how they corrected their own mistakes | 뜻풀이 | 스스로 고치기 = 자기 실수를 어떻게 고쳤는지.

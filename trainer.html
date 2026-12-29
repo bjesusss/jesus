@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>정독 트레이너</title>
+<link rel="artifact-thumbnail" href="thumb.png">
 <style>
 :root{color-scheme:light;--hy:rgba(255,214,10,.55);--hg:rgba(52,199,89,.32);--hb:rgba(0,122,255,.24);--hp:rgba(255,45,85,.24);--bg:#f2f2f7;--card:#fff;--ink:#1d1d1f;--sub:#6e6e73;--ter:#aeaeb2;--line:#e5e5ea;--soft:#f2f2f7;--fill:#e9e9ee;--blue:#1f6b4f;--green:#34c759;--gdark:#248a3d;--red:#ff3b30;--orange:#ff9500;--odark:#c93400;--purple:#af52de;--teal:#30b0c7;--sel:#ffe58f;--ok:#e3f7e8;--no:#ffe9e7;--bar:rgba(249,249,251,.86);--shadow:0 1px 2px rgba(0,0,0,.04),0 6px 24px rgba(0,0,0,.06)}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--hy:rgba(255,214,10,.42);--hg:rgba(48,209,88,.34);--hb:rgba(10,132,255,.34);--hp:rgba(255,55,95,.32);--bg:#000;--card:#1c1c1e;--ink:#f5f5f7;--sub:#98989f;--ter:#636366;--line:#38383a;--soft:#2c2c2e;--fill:#3a3a3c;--blue:#4cc38a;--green:#30d158;--gdark:#30d158;--red:#ff453a;--orange:#ff9f0a;--odark:#ff9f0a;--purple:#bf5af2;--teal:#40c8e0;--sel:#6b5500;--ok:#10351c;--no:#4a1915;--bar:rgba(22,22,24,.86);--shadow:none}}
@@ -850,7 +851,8 @@ body:has(#app .pdock) .toast{bottom:auto;top:calc(env(safe-area-inset-top) + 58p
 <div class="hlbar" id="hlbar"></div>
 <div class="sheet" id="sheet" role="dialog" aria-modal="true"><div class="grab"></div><div id="sheetBody"></div></div>
 <div class="toast" id="toast" role="status"></div>
-<script src="trainer-bridge.js"></script>
+<script src="trainer-bridge.js?v=2.19.0"></script>
+<script src="builtin/tr-builtin.js?v=2.19.0"></script>
 <script>
 {
 const SAMPLE = {
@@ -1217,7 +1219,8 @@ try { // 이전 버전 기록 옮기기
     store.migrated = true;
   }
 } catch (e) {}
-if (!store.items[SAMPLE.id]) store.items[SAMPLE.id] = { passage: null, prog: {}, updatedAt: 0 };
+const SAMPLES = [SAMPLE].concat(Array.isArray(window.JWM_TR_BUILTIN) ? window.JWM_TR_BUILTIN : []);
+for (const sp of SAMPLES) if (!store.items[sp.id] || store.items[sp.id].deleted) store.items[sp.id] = Object.assign((store.items[sp.id] && !store.items[sp.id].deleted) ? store.items[sp.id] : { prog: {}, updatedAt: 0 }, { passage: null, deleted: false });
 store.w = store.w || {}; store.home = store.home || "read"; store.wtab = store.wtab || "write";
 store.books = store.books || {}; store.xp = store.xp || {}; store.xsets = store.xsets || {};
 for (const b of Object.values(store.books)) { if (b.state === "toc") { b.state = "stopped"; b.chapters = null; } for (const c of b.chapters || []) { c.busy = false; c.msg = ""; } }
@@ -1279,10 +1282,12 @@ const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(
 const fmt = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
 const sentencesOf = t => t.match(/[^.!?]+[.!?]+["')\]]*|[^.!?]+$/g) || [t];
 
-const isSample = id => id === SAMPLE.id;
-const passageOf = id => isSample(id) ? SAMPLE : (store.items[id] || {}).passage;
+const isSample = id => SAMPLES.some(x => x.id === id);
+const sampleOf = id => SAMPLES.find(x => x.id === id);
+const sampleKey = id => { const i = SAMPLES.findIndex(x => x.id === id); return SAMPLES[i] && SAMPLES[i].builtin ? i : 999; };
+const passageOf = id => isSample(id) ? sampleOf(id) : (store.items[id] || {}).passage;
 const P = () => passageOf(store.current) || SAMPLE;
-const ids = () => Object.keys(store.items).filter(id => !store.items[id].deleted && passageOf(id)).sort((a, b) => isSample(a) ? 1 : isSample(b) ? -1 : (store.items[b].createdAt || 0) - (store.items[a].createdAt || 0));
+const ids = () => Object.keys(store.items).filter(id => !store.items[id].deleted && passageOf(id)).sort((a, b) => isSample(a) && isSample(b) ? sampleKey(a) - sampleKey(b) : isSample(a) ? 1 : isSample(b) ? -1 : (store.items[b].createdAt || 0) - (store.items[a].createdAt || 0));
 function prog(id = store.current) {
   const it = store.items[id] || (store.items[id] = { passage: null, prog: {}, updatedAt: 0 });
   const g = it.prog || (it.prog = {});
@@ -1510,7 +1515,7 @@ function renderLib() {
   const list = ids().map(id => {
     const p = passageOf(id), g = prog(id), n = Object.keys(g.rounds).length;
     const last = Object.values(g.rounds).map(r => r.date).sort().pop();
-    return `<button class="item" data-open="${esc(id)}">${ring(n, 44, 12)}<span class="tx"><b>${esc(p.title)}</b><span class="small">${isSample(id) ? "예시 지문 · " : ""}${p.paragraphs.length}문단 · ${words(p)}단어${last ? " · 최근 " + esc(last.slice(5).replace("-", "/")) : ""}</span></span><span class="chev">${I.chev}</span></button>`;
+    return `<button class="item" data-open="${esc(id)}">${ring(n, 44, 12)}<span class="tx"><b>${esc(p.title)}</b><span class="small">${isSample(id) ? (sampleOf(id).builtin ? "기본 지문 · " : "예시 지문 · ") : ""}${p.paragraphs.length}문단 · ${words(p)}단어${last ? " · 최근 " + esc(last.slice(5).replace("-", "/")) : ""}</span></span><span class="chev">${I.chev}</span></button>`;
   }).join("");
   return `<main class="lib"><div class="wrap">
     ${homeHead("read")}
@@ -3036,7 +3041,7 @@ function drawImport() {
   if (s.step === "src") body = `
     <label class="drop" for="pics">${I.camera}<b>${s.busy ? esc(s.msg || "여는 중") : AIimg ? "사진이나 PDF 고르기" : "PDF 고르기"}</b><span class="small">${AIimg ? "여러 장, 여러 파일을 한 번에 골라도 돼요" : "글자가 들어 있는 PDF를 옮길 수 있어요"}</span><input type="file" id="pics" accept="${srcAccept()}" multiple ${s.busy ? "disabled" : ""}></label>
     <div class="small hint">교재 PDF는 지문과 문제가 있는 쪽만 고르면 돼요. 한국어 해설과 정답은 빼고 옮겨요.</div>
-    ${AI ? "" : `<div class="card small" style="margin-top:12px">사진 읽기와 자동 분석은 Claude에 로그인한 상태에서 켜져요. 지금은 PDF 글자를 옮기거나 글을 넣고 직접 훈련할 수 있어요.</div>`}
+    ${AI ? "" : `<div class="card small" style="margin-top:12px">사진 읽기와 자동 분석은 정독 트레이너를 Claude 안에서 열면 켜져요 (지금 쓰는 Claude 요금제 안, 따로 돈이 들지 않아요). 여기서는 PDF 글자를 옮기거나 글을 넣고 직접 훈련할 수 있어요.${window.JWM_TRAINER_CLAUDE_URL ? `<div style="margin-top:10px"><a class="btn sm" href="${esc(window.JWM_TRAINER_CLAUDE_URL)}" target="_blank" rel="noopener">Claude에서 열기</a></div>` : ""}</div>`}
     <div class="sec">또는 글을 붙여 넣기</div>
     <button class="btn gray wide" id="toText" ${s.busy ? "disabled" : ""}>글로 넣기</button>`;
   else if (s.step === "photos") body = `
@@ -3091,7 +3096,7 @@ async function askJSON(prompt, opts = {}) {
 }
 function aiErr(e) {
   const c = e && e.code;
-  if (c === "no_key") return "AI 키가 없어요. 단어장 Reading+에서 넣은 Gemini 키가 같이 쓰여요. 다시 누르면 키를 넣을 수 있어요.";
+  if (c === "no_key") return "AI 분석은 정독 트레이너를 Claude 안에서 열면 돼요.";
   if (c === "bad_key") return "AI 키가 맞지 않아요. 키를 확인한 뒤 다시 눌러 주세요.";
   if (c === "not_granted") return "Claude 사용이 꺼져 있어요. 허용한 뒤 다시 눌러 주세요.";
   if (c === "rate_limited") return "지금 사용량이 많아요. 잠시 뒤 다시 눌러 주세요.";
@@ -3332,7 +3337,7 @@ function usedVocab(text) {
 }
 
 function homeHead(mode) {
-  return `<div class="large"><div><a class="tback" href="./#home" aria-label="단어장으로 돌아가기"><svg width="10" height="17" viewBox="0 0 10 17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 1.5 1.5 8.5l7 7"/></svg>단어장</a><h1>${mode === "read" ? "리딩" : "라이팅"}</h1><p>${mode === "read" ? "한 지문을 스무 번, 깊게 읽기" : "쓰고, 첨삭받고, 다시 쓰기"}</p></div><button class="icobtn fill" id="settings" aria-label="설정">${I.gear}</button></div>
+  return `<div class="large"><div>${window.JWM_TRAINER_SITE ? `<a class="tback" href="./#home" aria-label="단어장으로 돌아가기"><svg width="10" height="17" viewBox="0 0 10 17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 1.5 1.5 8.5l7 7"/></svg>단어장</a>` : ""}<h1>${mode === "read" ? "리딩" : "라이팅"}</h1><p>${mode === "read" ? "한 지문을 스무 번, 깊게 읽기" : "쓰고, 첨삭받고, 다시 쓰기"}</p></div><button class="icobtn fill" id="settings" aria-label="설정">${I.gear}</button></div>
   <div class="seg homeseg">${[["read", "리딩"], ["write", "라이팅"]].map(([k, n]) => `<button data-home="${k}" class="${store.home === k ? "on" : ""}">${n}</button>`).join("")}</div>`;
 }
 function renderWLib() {
@@ -5294,7 +5299,7 @@ function camConvDraw() { const el = document.getElementById("camConvBox"); if (e
 let camWake = null;
 async function camConvRun() {
   if (camConv.on) return;
-  if (!(AI && AIimg)) { camConv.err = "글자로 바꾸려면 AI 키가 있어야 해요. 단어장 Reading+에서 넣은 Gemini 키가 같이 쓰여요."; camConvDraw(); return; }
+  if (!(AI && AIimg)) { camConv.err = "사진을 글자로 바꾸는 건 정독 트레이너를 Claude 안에서 열면 돼요."; camConvDraw(); return; }
   camConv.on = true; camConv.stop = false; camConv.err = ""; camConvDraw();
   try { camWake = navigator.wakeLock ? await navigator.wakeLock.request("screen") : null; } catch (e) { camWake = null; }
   const L = camConvList();
@@ -6185,7 +6190,7 @@ JSON 하나로만 답해. 다른 말은 쓰지 마.
   if (c0 && ["xw", "xhub", "xles"].includes(c0.store.screen)) c0.render();
 })();
 </script>
-<script src="swipe-hl.js?v=2.18.0"></script>
-<script src="trainer-hl.js?v=2.18.0"></script>
+<script src="swipe-hl.js?v=2.19.0"></script>
+<script src="trainer-hl.js?v=2.19.0"></script>
 </body>
 </html>

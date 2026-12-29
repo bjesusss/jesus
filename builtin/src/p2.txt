@@ -1,0 +1,376 @@
+id: bi-languages
+title: Why languages disappear
+date: 2026-12-29T00:00:02.000Z
+note: 연습용으로 새로 쓴 지문입니다. 글 속 수치와 사례 설명은 연습용으로 단순하게 썼어요.
+thesis: 언어는 부모가 자녀에게 물려주지 않으면서 서서히 사라지고 그 손실은 크지만, 아이들이 배우기만 하면 되살아날 수 있고 기술도 도울 수 있다.
+rel: A>B 현상 → 원인 ; B>C 원인 → 손실 ; C>D 손실 → 희망(Fortunately) ; D>E 희망 → 기술에 대한 글쓴이 의견
+
+== A
+func: 현상 | 현상: 언어는 어떻게 사라지나
+h: How languages fade away
+gist: 세계 언어의 절반쯤이 이번 세기 안에 사라질 수 있는데, 언어는 갑자기가 아니라 부모가 물려주지 않으면서 서서히 사라진다.
+memo: ~7,000 lang. → ½ gone by 2100? / figure often repeated ≠ understood / ✕ last speaker dies suddenly / fades gradually: parents ✕ pass on → few elderly speakers
+kko: 언어 절반 사라질 수도 / 숫자를 잘못 이해함 / 갑자기 ✕, 서서히 ○ / 부모가 안 물려줌 → 노인 몇 명만
+sig: yet / Instead / until
+--
+s: M:Of the roughly seven thousand languages spoken in the world today, | S:linguists | V:estimate | O:that around half may no longer be spoken by the end of this century.
+k: 오늘날 세계에서 쓰이는 대략 7천 개의 언어 가운데 | 언어학자들은 | 추정한다 | 절반쯤이 이번 세기말에는 더 이상 쓰이지 않을 수도 있다고
+pat: 3형식 S+V+O (that절 목적어)
+gp: spoken in the world today = 과거분사 수식 :: languages를 뒤에서 꾸며요 ;; may no longer be spoken = 조동사 + 수동태 :: '더 이상 쓰이지 않을 수도 있다'예요 ;; by the end of this century = by (기한) :: '~까지'예요
+ko: 오늘날 세계에서 쓰이는 약 7천 개의 언어 가운데 절반쯤은 이번 세기말이면 더 이상 쓰이지 않을 수도 있다고 언어학자들은 추정한다.
+--
+s: S:The figure | V:is | M:often | V:repeated, | J:yet | S:its meaning | V:is | M:frequently | V:misunderstood.
+k: 그 수치는 | 된다 | 자주 | 되풀이 | 그러나 | 그 의미는 | 된다 | 흔히 | 잘못 이해
+pat: 수동태 + yet + 수동태
+gp: is often repeated = 수동태 + 빈도부사 :: '자주 되풀이된다'예요 ;; yet its meaning = 대조의 접속사 yet :: but과 같은 뜻이에요 ;; misunderstood = 과거분사 (수동) :: '잘못 이해되다'예요
+ko: 그 수치는 자주 인용되지만, 그 의미는 흔히 잘못 이해된다.
+--
+s: S:A language | V:does not usually vanish | J:because | S:its last speaker | V:dies | M:suddenly.
+k: 언어는 | 보통 사라지지 않는다 | ~ 때문에 | 마지막 화자가 | 죽는다 | 갑자기
+pat: 1형식 부정 + 이유 부사절
+gp: does not usually vanish because = not ... because :: '~ 때문에 사라지는 것은 아니다'라고 이유를 부정해요 ;; dies suddenly = 1형식 동사 + 부사 :: '갑자기 죽다'예요
+ko: 언어는 보통 마지막 화자가 갑자기 죽어서 사라지는 것이 아니다.
+--
+s: M:Instead, | S:it | V:fades | M:gradually | J:as | S:parents | V:stop | O:passing it on to their children, | M:until only a handful of elderly speakers remain.
+k: 그 대신 | 그것은 | 희미해진다 | 서서히 | ~하면서 | 부모들이 | 그만둔다 | 그것을 자녀에게 물려주는 것을 | 결국 나이 든 화자 몇 명만 남을 때까지
+pat: 1형식 + as 부사절 (stop -ing) + until 부사절
+gp: as parents stop = 접속사 as (~하면서) :: 동시에 일어나는 변화를 말해요 ;; stop passing it on = stop + 동명사 :: '물려주기를 그만두다'예요 (stop to do와 달라요) ;; until only a handful of = until (~할 때까지) :: a handful of = 소수의, 몇 안 되는
+ko: 그 대신 부모들이 자녀에게 그 언어를 물려주지 않게 되면서 언어는 서서히 희미해지고, 결국 나이 든 화자 몇 명만 남게 된다.
+
+== B
+func: 원인 | 원인: 가족이 언어를 버리는 이유 (+ 글쓴이 의견)
+h: Why families give up a language
+gist: 힘센 언어가 교육·일자리를 주고, 차별을 겪은 부모가 자녀를 보호하려 하기 때문이며, 글쓴이는 이런 선택을 어리석다고 보면 안 된다고 한다.
+memo: reasons ≠ simple / dominant lang. → education + jobs + media / local lang. → little practical adv. / parents: discrimination → protect kids / writer: ✕ foolish → love + realistic (economic pressure)
+kko: 이유가 단순하지 않음 / 힘센 언어 = 교육·일·매체 / 차별 경험 → 자녀 보호 / 글쓴이: 어리석다 ✕ (사랑, 현실)
+sig: while / also / in my view / since
+--
+s: S:The reasons | R:why families abandon a language | V:are | M:rarely | C:simple.
+k: 이유는 | 가족들이 언어를 버리는 | 이다 | 좀처럼 ~않은 | 단순한
+pat: 2형식 S+V+C (관계부사 why)
+gp: why families abandon a language = 관계부사 why :: The reasons를 꾸며요 ;; are rarely simple = 부정 빈도부사 rarely :: '좀처럼 단순하지 않다'라는 부정 의미예요
+ko: 가족들이 어떤 언어를 버리는 이유는 좀처럼 단순하지 않다.
+--
+s: M:In many cases, | S:a dominant language | V:offers | O:access to education, employment and national media, | J:while | S:the local language | V:seems to offer | O:little practical advantage.
+k: 많은 경우에 | 지배적인 언어는 | 준다 | 교육, 일자리, 전국 매체에 다가갈 길을 | 반면 | 지역 언어는 | 주는 것 같다 | 실용적 이점이 거의 없음을
+pat: 3형식 + while (대조) 3형식
+gp: access to = access to + 명사 :: '~에 접근할 수 있는 기회'예요 ;; while the local language = 대조의 접속사 while :: '반면에'예요 ;; seems to offer = seem to부정사 :: '~하는 것 같다'예요 ;; little practical advantage = little (거의 없는) :: 셀 수 없는 명사 앞에서 부정 의미예요
+ko: 많은 경우 지배적인 언어는 교육과 일자리, 전국 매체로 가는 길을 열어 주지만, 지역 언어는 실용적인 이점이 거의 없어 보인다.
+--
+s: S:Parents | R:who have experienced discrimination | V:may also wish | O:to spare their children the same treatment.
+k: 부모들은 | 차별을 겪어 본 | 또한 바랄 수도 있다 | 자녀가 같은 대우를 받지 않게 해 주기를
+pat: 3형식 S+V+O (to부정사 목적어) + 주격 관계대명사
+gp: who have experienced = 주격 관계대명사 + 현재완료 (경험) :: Parents를 꾸며요 ;; to spare their children the same treatment = spare + IO + DO :: '자녀에게 같은 일을 겪지 않게 하다'예요
+ko: 차별을 겪어 본 부모들은 자녀만큼은 같은 일을 당하지 않게 하고 싶어 할 수도 있다.
+--
+s: S:It | V:would be | C:wrong, | M:in my view, | S:to describe such decisions as foolish, | J:since | S:they | V:are | M:usually | V:made | M:out of love and a realistic understanding of the economic pressures that families face.
+k: (가주어) | ~일 것이다 | 잘못된 | 내 생각에는 | 그런 결정을 어리석다고 말하는 것은 | 왜냐하면 | 그것들은 | 된다 | 보통 | 내려진다 | 사랑과, 가족이 겪는 경제적 압박에 대한 현실적인 이해에서
+pat: 가주어 It + 2형식 + 진주어 to부정사 / 이유 부사절 (수동태)
+gp: It would be wrong = 가주어 It :: It이 뒤의 to describe 이하(진주어)를 대신해요 ;; in my view = 글쓴이 의견 표시 :: YNNG 문제의 근거가 되는 말이에요 ;; to describe such decisions as foolish = describe A as B (진주어 to부정사) :: 'A를 B라고 말하는 것'이에요 ;; out of love = out of (동기) :: '~에서 우러나서'예요
+ko: 내 생각에 그런 결정을 어리석다고 말하는 것은 잘못인데, 그런 결정은 보통 사랑과, 가족이 겪는 경제적 압박에 대한 현실적인 이해에서 나오기 때문이다.
+
+== C
+func: 손실 | 결과: 무엇을 잃나 (예시)
+h: What is lost with a language
+gist: 언어마다 경험을 정리하는 독특한 방식과 다른 곳에 없는 지식이 있어서, 기록 없이 사라지면 그 지식도 함께 사라진다.
+memo: loss = considerable / each lang. = unique way + knowledge nowhere else / e.g. Pacific lang.: 100s fish names + seasons → useful to marine biologists / ✕ recorded → knowledge lost
+kko: 손실이 큼 / 언어마다 독특한 지식 / 예: 태평양 언어 = 물고기 이름 수백 개 → 해양 생물학자에게 유용 / 기록 없이 사라지면 지식도 사라짐
+sig: Whatever / for instance / When
+--
+s: M:Whatever the causes, | S:the loss | V:is | C:considerable.
+k: 원인이 무엇이든 | 그 손실은 | 이다 | 상당한
+pat: 2형식 S+V+C
+gp: Whatever the causes = 복합관계사 whatever (양보) :: '원인이 무엇이든 간에'예요 (the causes may be가 생략)
+ko: 원인이 무엇이든, 그 손실은 상당하다.
+--
+s: S:Each language | V:represents | O:a unique way of organising experience, | J:and | S:some | V:contain | O:knowledge | R:that exists nowhere else.
+k: 각 언어는 | 나타낸다 | 경험을 정리하는 독특한 방식을 | 그리고 | 어떤 언어들은 | 담고 있다 | 지식을 | 다른 어디에도 없는
+pat: 3형식 + 3형식 (and) + 주격 관계대명사
+gp: a unique way of organising = 전치사 of + 동명사 :: '정리하는 방식'이에요 ;; that exists nowhere else = 주격 관계대명사 :: knowledge를 꾸며요 (nowhere = 어디에도 없는)
+ko: 각 언어는 경험을 정리하는 독특한 방식을 보여 주며, 어떤 언어에는 다른 어디에도 없는 지식이 담겨 있다.
+--
+s: S:Speakers of certain Pacific languages, | M:for instance, | V:have | O:names for hundreds of fish species and the seasons in which they appear, | R:information that marine biologists have found genuinely useful.
+k: 어떤 태평양 언어의 화자들은 | 예를 들어 | 가지고 있다 | 수백 가지 물고기 종과 그 물고기가 나타나는 계절을 가리키는 이름을 | 해양 생물학자들이 정말 유용하다고 여겨 온 정보
+pat: 3형식 S+V+O + 동격 명사구 (5형식 관계절)
+gp: in which they appear = 전치사 + 관계대명사 :: the seasons를 꾸며요 ;; information that = 동격 + 관계대명사 :: 앞 내용 전체를 information으로 받아 설명해요 ;; have found genuinely useful = 5형식 find O C (현재완료) :: 'O가 유용하다고 알게 되었다'예요 (O는 관계대명사 that)
+ko: 예를 들어 어떤 태평양 언어의 화자들은 수백 가지 물고기 종과 그 물고기가 나타나는 계절을 가리키는 이름을 갖고 있는데, 해양 생물학자들은 이 정보가 정말 유용하다는 것을 알게 되었다.
+--
+s: J:When | S:a language | V:disappears | M:without being recorded, | S:this kind of knowledge | V:is | M:often | V:lost | M:with it.
+k: ~할 때 | 언어가 | 사라진다 | 기록되지 않은 채 | 이런 종류의 지식은 | 된다 | 흔히 | 잃게 | 그것과 함께
+pat: 시간 부사절 + 주절 수동태
+gp: without being recorded = 전치사 + 동명사 수동형 :: '기록되지 않은 채로'예요 ;; is often lost = 수동태 :: '사라지게 된다'예요
+ko: 어떤 언어가 기록되지 않은 채 사라지면, 이런 지식도 흔히 함께 사라진다.
+
+== D
+func: 희망 | 반전: 되살아난 사례 (웨일스어, 히브리어)
+h: Languages can come back
+gist: 웨일스어는 학교 덕분에 젊은 화자가 늘었고 히브리어는 종교용에서 일상어로 되살아났으니, 중요한 것은 화자 수가 아니라 아이들이 배우느냐다.
+memo: decline ≠ always permanent / Welsh: expected to die → young speakers ↑ ← schools (all in Welsh) / Hebrew: religious only → everyday spoken again / key = children learning (home/school) ≠ number of speakers
+kko: 쇠퇴가 영원하지 않음 / 웨일스어: 학교 → 젊은 화자 ↑ / 히브리어: 종교용 → 일상어 / 핵심 = 화자 수 ✕, 아이들이 배우는가 ○
+sig: Fortunately / largely as a result of / not ... but
+--
+s: M:Fortunately, | S:decline | V:is | M:not always | C:permanent.
+k: 다행히 | 쇠퇴는 | 이다 | 늘 ~은 아닌 | 영구적인
+pat: 2형식 S+V+C (부분 부정)
+gp: not always permanent = 부분 부정 not always :: '항상 영구적인 것은 아니다'예요 (전혀 아니다가 아니에요)
+ko: 다행히 쇠퇴가 늘 영구적인 것은 아니다.
+--
+s: S:Welsh, | R:which was once widely expected to die out, | V:is | M:now | V:spoken | M:by a growing number of young people, | M:largely as a result of schools that teach entirely through the language.
+k: 웨일스어는 | 한때 사라질 것이라고 널리 예상되었던 | 된다 | 이제 | 쓰이게 | 점점 늘어나는 젊은이들에 의해 | 주로 모든 수업을 그 언어로 가르치는 학교들 덕분에
+pat: 수동태 (계속적 관계절 삽입)
+gp: which was once widely expected to die out = 계속적 관계절 + be expected to :: '사라질 것으로 예상되었던'이에요 ;; a growing number of = a number of + 복수 명사 :: '점점 많은 수의'예요 ;; as a result of = 원인 :: '~의 결과로, ~ 덕분에'예요 ;; that teach entirely through the language = 주격 관계대명사 :: schools를 꾸며요
+ko: 한때 사라질 것으로 널리 예상되었던 웨일스어는 이제 점점 더 많은 젊은이들이 쓰고 있는데, 주로 모든 수업을 웨일스어로 하는 학교들 덕분이다.
+--
+s: S:Hebrew | V:offers | O:a more remarkable example, | M:having been revived as an everyday spoken language after centuries in which it was used mainly for religious purposes.
+k: 히브리어는 | 보여 준다 | 더 놀라운 예를 | 주로 종교 목적으로 쓰인 수백 년 뒤에 일상 구어로 되살아났으니
+pat: 3형식 S+V+O + 완료 분사구문 (수동)
+gp: having been revived = 완료 수동 분사구문 :: '되살아났기 때문에'라는 이유·설명이에요 ;; in which it was used = 전치사 + 관계대명사 :: centuries를 꾸며요 ;; mainly for religious purposes = for + 목적 :: '주로 종교적 목적으로'예요
+ko: 히브리어는 더 놀라운 예인데, 주로 종교 목적으로만 쓰이던 수백 년이 지난 뒤 일상에서 말하는 언어로 되살아났기 때문이다.
+--
+s: S:These cases | V:suggest | O:that what matters most is not the number of speakers but whether children are learning the language at home or in school.
+k: 이런 사례들은 | 보여 준다 | 가장 중요한 것은 화자 수가 아니라 아이들이 집이나 학교에서 그 언어를 배우고 있느냐라는 것을
+pat: 3형식 (that절: what절 주어 + not A but B)
+gp: what matters most = 관계대명사 what :: '가장 중요한 것'이 that절의 주어예요 ;; not the number of speakers but whether = not A but B :: 'A가 아니라 B'예요 ;; whether children are learning = 명사절 whether :: '~인지 아닌지'예요
+ko: 이런 사례들은 가장 중요한 것이 화자 수가 아니라 아이들이 집이나 학교에서 그 언어를 배우고 있는지라는 점을 보여 준다.
+
+== E
+func: 의견 | 글쓴이 의견: 기술은 위협만이 아니다
+h: Technology as a tool, not only a threat
+gist: 인터넷이 몇몇 세계 언어를 강하게 한 건 맞지만, 글쓴이는 싼 녹음 장비와 SNS가 공동체에 도구를 준다고 본다.
+memo: tech = threat? / internet → few global lang. ↑ (undoubtedly) / writer: too pessimistic / cheap recording → document own speech / social media → scattered speakers use daily / tech alone ✕ save, but → tools
+kko: 기술 = 위협? / 인터넷 → 세계 언어 몇 개 ↑ / 글쓴이: 너무 비관적 / 싼 녹음 장비, SNS → 도구 / 기술만으로는 못 구함
+sig: However / I believe / but
+--
+s: S:Technology | V:is | M:often | V:presented | M:as a threat to small languages, | J:and | S:the internet | M:has undoubtedly | V:strengthened | O:the position of a few global languages.
+k: 기술은 | 된다 | 자주 | 그려지게 | 작은 언어에 대한 위협으로 | 그리고 | 인터넷은 | 틀림없이 | 강하게 했다 | 몇몇 세계 언어의 지위를
+pat: 수동태 (be presented as) + 3형식 현재완료
+gp: is often presented as = present A as B의 수동태 :: '~으로 여겨지다(그려지다)'예요 ;; has undoubtedly strengthened = 현재완료 + 확신의 부사 :: 글쓴이가 사실로 인정하는 부분이에요 ;; a few global languages = a few (몇몇의) :: 셀 수 있는 명사 앞, 긍정 의미예요
+ko: 기술은 흔히 작은 언어에 대한 위협으로 그려지며, 인터넷이 몇몇 세계 언어의 지위를 강하게 만든 것은 틀림없다.
+--
+s: J:However, | S:I | V:believe | O:this view is too pessimistic.
+k: 그러나 | 나는 | 생각한다 | 이런 견해가 너무 비관적이라고
+pat: 3형식 S+V+O (that 생략 명사절)
+gp: I believe this view = 접속사 that 생략 :: believe (that) this view ...예요. 글쓴이의 주장이에요 ;; too pessimistic = too + 형용사 :: '지나치게 비관적인'이에요
+ko: 그러나 나는 이런 견해가 너무 비관적이라고 생각한다.
+--
+s: S:Inexpensive recording equipment | V:allows | O:communities | C:to document their own speech, | J:and | S:social media | V:gives | O:scattered speakers | O:a place to use their language every day.
+k: 값싼 녹음 장비는 | 가능하게 한다 | 공동체가 | 자기 말을 기록하는 것을 | 그리고 | 소셜 미디어는 | 준다 | 흩어져 사는 화자들에게 | 매일 자기 언어를 쓸 곳을
+pat: 5형식 (allow O to do) + 4형식 (give IO DO)
+gp: allows communities to document = 5형식 allow O to부정사 :: 'O가 ~할 수 있게 하다'예요 ;; gives scattered speakers a place = 4형식 give IO DO :: '~에게 ~을 주다'예요 ;; a place to use = to부정사 형용사적 용법 :: a place를 꾸며요
+ko: 값싼 녹음 장비로 공동체는 자기들의 말을 직접 기록할 수 있고, 소셜 미디어는 흩어져 사는 화자들에게 매일 자기 언어를 쓸 공간을 준다.
+--
+s: S:Technology alone | V:cannot save | O:a language, | J:but | S:it | V:can give | O:determined communities | O:tools | R:that were unimaginable a generation ago.
+k: 기술만으로는 | 구할 수 없다 | 언어를 | 그러나 | 그것은 | 줄 수 있다 | 의지가 굳은 공동체에 | 도구를 | 한 세대 전에는 상상도 못 했던
+pat: 3형식 + but + 4형식 + 관계절
+gp: Technology alone = 명사 + alone :: '기술만으로는'이에요 ;; can give determined communities tools = 4형식 give IO DO :: 공동체에 도구를 준다는 뜻이에요 ;; that were unimaginable = 주격 관계대명사 :: tools를 꾸며요
+ko: 기술만으로 언어를 구할 수는 없지만, 의지가 굳은 공동체에 한 세대 전에는 상상도 못 했던 도구를 줄 수 있다.
+
+== WORDS
+roughly | adv | 대략 | about, approximately | A | roughly seven thousand | B2 | 0
+linguists | n | 언어학자 | language experts | A | linguists estimate | C1 | 0
+estimate | v | 추정하다 | calculate, guess | A | linguists estimate | B2 | 1
+misunderstood | adj | 잘못 이해된 | misinterpreted | A | frequently misunderstood | B2 | 0
+vanish | v | 사라지다 | disappear | A | does not usually vanish | C1 | 0
+fades | v | 희미해지다, 서서히 사라지다 | declines gradually | A | it fades gradually | B2 | 0
+a handful of | phr | 소수의, 몇 안 되는 | a few | A | a handful of elderly speakers | B2 | 0
+abandon | v | 버리다, 포기하다 | give up | B | abandon a language | B2 | 0
+dominant | adj | 지배적인, 우세한 | powerful, major | B | a dominant language | C1 | 1
+access to | phr | ~에 접근할 기회 | opportunity to use | B | access to education | B2 | 1
+discrimination | n | 차별 | unfair treatment | B | experienced discrimination | C1 | 0
+spare | v | (~을) 겪지 않게 하다 | save, protect from | B | to spare their children | C1 | 0
+foolish | adj | 어리석은 | careless, unwise | B | as foolish | B2 | 0
+realistic | adj | 현실적인 | practical | B | a realistic understanding | B2 | 0
+considerable | adj | 상당한 | significant, large | C | considerable | B2 | 0
+unique | adj | 독특한, 유일한 | one of a kind | C | a unique way | B2 | 1
+genuinely | adv | 진짜로, 정말로 | truly, really | C | genuinely useful | C1 | 0
+recorded | v | 기록된 | documented | C | without being recorded | B2 | 0
+permanent | adj | 영구적인 | lasting forever | D | not always permanent | B2 | 0
+die out | phr | 완전히 사라지다 | become extinct | D | to die out | B2 | 0
+remarkable | adj | 놀라운, 주목할 만한 | striking, extraordinary | D | a more remarkable example | B2 | 0
+revived | v | 되살려진 | brought back, restored | D | having been revived | C1 | 0
+religious | adj | 종교적인 | spiritual | D | religious purposes | B2 | 0
+undoubtedly | adv | 틀림없이 | certainly | E | has undoubtedly strengthened | C1 | 0
+pessimistic | adj | 비관적인 | negative, gloomy | E | too pessimistic | B2 | 0
+inexpensive | adj | 값싼 | cheap, low-cost | E | Inexpensive recording equipment | B2 | 0
+document | v | 기록하다 | record | E | document their own speech | B2 | 1
+scattered | adj | 흩어진 | spread out | E | scattered speakers | C1 | 0
+determined | adj | 굳게 결심한 | committed | E | determined communities | B2 | 0
+unimaginable | adj | 상상할 수 없는 | inconceivable | E | unimaginable a generation ago | C1 | 0
+
+== Q Questions 14-18
+inst: Which paragraph, A-E, contains the following information?
+inst: Write the correct letter, A-E. NB You may use any letter more than once.
+--
+no: 14
+type: INFO
+a: C
+para: C
+q: an example of specialist knowledge held in a local language
+ev: Speakers of certain Pacific languages, for instance, have names for hundreds of fish species and the seasons in which they appear, information that marine biologists have found genuinely useful.
+why: C문단: 태평양 언어에 물고기 종과 계절 이름이 있고, 해양 생물학자에게 유용하다는 예.
+c: S | an example | C:for instance | 그대로 | example = for instance. 예시 신호어를 찾아요.
+c: S | of specialist knowledge | C:names for hundreds of fish species and the seasons in which they appear | 상위어·하위어 | 전문 지식(묶어 부르는 말) ↔ 물고기 이름·계절(구체적인 내용).
+c: M | held in a local language | C:Speakers of certain Pacific languages | 상위어·하위어 | 지역 언어 ↔ 태평양 언어(구체적인 예).
+--
+no: 15
+type: INFO
+a: A
+para: A
+q: a description of how languages typically decline over time
+ev: Instead, it fades gradually as parents stop passing it on to their children, until only a handful of elderly speakers remain.
+why: A문단 마지막 문장: 부모가 물려주지 않으면서 언어가 서서히 희미해지는 과정을 설명한다.
+c: S | a description of how | A:Instead, | 구조 바꿈 | 과정 설명 = Instead 뒤의 문장 전체.
+c: S | languages | A:it | 생략·대명사 | it = a language.
+c: M | typically | A:usually | 동의어 | typically ↔ usually (앞 문장의 does not usually와 짝).
+c: V | decline over time | A:fades gradually | 동의어 | decline ↔ fade, over time ↔ gradually.
+--
+no: 16
+type: INFO
+a: D
+para: D
+q: a reference to a language that was restored after being used in a limited way
+ev: Hebrew offers a more remarkable example, having been revived as an everyday spoken language after centuries in which it was used mainly for religious purposes.
+why: D문단: 히브리어가 주로 종교용으로만 쓰이다가 일상어로 되살아났다.
+c: S | a reference to a language | D:Hebrew | 상위어·하위어 | 언어 하나 ↔ Hebrew.
+c: V | that was restored | D:having been revived | 동의어 | restored ↔ revived (되살아난).
+c: M | after being used in a limited way | D:used mainly for religious purposes | 뜻풀이 | 제한된 방식 = 주로 종교 목적으로만.
+--
+no: 17
+type: INFO
+a: B
+para: B
+q: reasons why parents might choose a more powerful language
+ev: In many cases, a dominant language offers access to education, employment and national media, while the local language seems to offer little practical advantage.
+why: B문단: 지배적인 언어가 교육·일자리·매체를 주고, 차별을 피하려 한다는 이유를 든다.
+c: S | reasons why | B:The reasons why | 그대로 | 이유를 말하는 문단의 첫 문장이 닻이에요.
+c: S | parents | B:families ; B:Parents | 상위어·하위어 | parents ↔ families.
+c: V | might choose | B:abandon a language | 반의어·모순 | 다른 언어를 고르다 = 지역 언어를 버리다 (같은 행동을 반대쪽에서 말함).
+c: O | a more powerful language | B:a dominant language | 동의어 | powerful ↔ dominant.
+--
+no: 18
+type: INFO
+a: E
+para: E
+q: a mention of how cheap devices can help communities
+ev: Inexpensive recording equipment allows communities to document their own speech, and social media gives scattered speakers a place to use their language every day.
+why: E문단: 값싼 녹음 장비로 공동체가 자기 말을 기록할 수 있다.
+c: S | a mention of how | E:allows | 구조 바꿈 | 어떻게 돕는가 = allows ~ to do.
+c: S | cheap devices | E:Inexpensive recording equipment | 동의어 | cheap ↔ inexpensive, devices ↔ equipment.
+c: V | can help communities | E:allows communities to document their own speech | 뜻풀이 | 돕는다 = 기록할 수 있게 한다.
+
+== Q Questions 19-23
+inst: Do the following statements agree with the views of the writer?
+inst: Write YES if the statement agrees with the views of the writer, NO if the statement contradicts the views of the writer, NOT GIVEN if it is impossible to say what the writer thinks about this.
+--
+no: 19
+type: YNNG
+a: NO
+para: B
+q: Parents who stop using a local language with their children are making a careless choice.
+ev: It would be wrong, in my view, to describe such decisions as foolish, since they are usually made out of love and a realistic understanding of the economic pressures that families face.
+why: B문단: 글쓴이는 그런 결정을 어리석다고 말하는 것은 잘못이라고 한다. '부주의한 선택'은 글쓴이 생각과 반대.
+c: S | Parents who stop using a local language with their children | B:such decisions ; B:abandon a language | 뜻풀이 | 지역 언어를 그만 쓰는 부모 = 그런 결정 (앞 문장들을 가리킴).
+c: V | are making | B:are usually made | 능동↔수동 | 능동(만들고 있다) ↔ 수동(내려진다).
+c: O | a careless choice | B:It would be wrong, in my view, to describe such decisions as foolish | 반의어+부정 | careless ↔ foolish, 그런데 글쓴이는 '그렇게 말하면 잘못'이라고 부정해요 → NO.
+c: M | . |  | 그대로 | 
+--
+no: 20
+type: YNNG
+a: YES
+para: A
+q: The commonly quoted figure about language loss is often interpreted incorrectly.
+ev: The figure is often repeated, yet its meaning is frequently misunderstood.
+why: A문단: 그 수치는 자주 인용되지만 의미는 흔히 잘못 이해된다.
+c: S | The commonly quoted figure | A:The figure is often repeated | 동의어 | commonly quoted ↔ often repeated.
+c: M | about language loss | A:half may no longer be spoken | 뜻풀이 | 언어 손실 = 절반이 더 이상 쓰이지 않음.
+c: V | is often interpreted incorrectly | A:its meaning is frequently misunderstood | 동의어 | often ↔ frequently, interpreted incorrectly ↔ misunderstood.
+c: M | . |  | 그대로 | 
+--
+no: 21
+type: YNNG
+a: NOT GIVEN
+para: C
+q: Marine biologists should learn Pacific languages.
+ev: Speakers of certain Pacific languages, for instance, have names for hundreds of fish species and the seasons in which they appear, information that marine biologists have found genuinely useful.
+why: C문단은 생물학자들이 그 정보를 유용하게 여겼다고만 한다. 언어를 배워야 한다는 글쓴이 의견은 없다.
+c: S | Marine biologists | C:marine biologists | 그대로 | 닻이에요.
+c: V | should learn | C:have found genuinely useful | 본문에 없음 | '유용하다고 여겼다'(사실) ≠ '배워야 한다'(주장). should 주장이 본문에 없어서 NOT GIVEN.
+c: O | Pacific languages | C:certain Pacific languages | 그대로 | 
+c: M | . |  | 그대로 | 
+--
+no: 22
+type: YNNG
+a: NO
+para: D
+q: The number of speakers is the most important factor in a language's survival.
+ev: These cases suggest that what matters most is not the number of speakers but whether children are learning the language at home or in school.
+why: D문단: 가장 중요한 것은 화자 수가 아니라 아이들이 배우느냐다.
+c: S | The number of speakers | D:the number of speakers | 그대로 | 
+c: V | is | D:is not | 반의어+부정 | 본문은 not으로 부정해요 → NO.
+c: C | the most important factor | D:what matters most | 뜻풀이 | 가장 중요한 요인 = 가장 중요한 것.
+c: M | in a language's survival | D:Fortunately, decline is not always permanent | 뜻풀이 | 언어의 생존 = 쇠퇴가 영원하지 않음 (문단 주제).
+c: M | . |  | 그대로 | 
+--
+no: 23
+type: YNNG
+a: YES
+para: E
+q: The internet has made a small number of languages more powerful.
+ev: Technology is often presented as a threat to small languages, and the internet has undoubtedly strengthened the position of a few global languages.
+why: E문단: 인터넷이 몇몇 세계 언어의 지위를 강하게 만든 것은 틀림없다고 글쓴이가 인정한다.
+c: S | The internet | E:the internet | 그대로 | 
+c: V | has made | E:has undoubtedly strengthened | 구조 바꿈 | make A more powerful ↔ strengthen the position of A.
+c: O | a small number of languages | E:a few global languages | 동의어 | a small number of ↔ a few.
+c: C | more powerful | E:strengthened the position | 품사 변환 | 형용사(more powerful) ↔ 동사(strengthened).
+c: M | . |  | 그대로 | 
+
+== Q Questions 24-26
+inst: Complete the summary below.
+inst: Choose ONE WORD ONLY from the passage for each answer.
+limit: ONE WORD ONLY
+sum: Welsh is now used by more young people, mainly because of 24 ______ that teach every subject in Welsh. Hebrew, which for centuries served mostly 25 ______ purposes, became a language of daily conversation again. Although 26 ______ cannot save a language on its own, it can help communities record their speech and connect.
+--
+no: 24
+type: SUM
+a: schools
+para: D
+q: Welsh is now used by more young people, mainly because of ______ that teach every subject in Welsh.
+ev: Welsh, which was once widely expected to die out, is now spoken by a growing number of young people, largely as a result of schools that teach entirely through the language.
+why: D문단: 웨일스어 화자가 는 것은 주로 모든 수업을 웨일스어로 하는 학교 덕분이다.
+c: S | Welsh | D:Welsh | 그대로 | 
+c: V | is now used | D:is now spoken | 동의어 | used ↔ spoken.
+c: M | by more young people | D:by a growing number of young people | 동의어 | more ↔ a growing number of.
+c: J | , mainly because of | D:largely as a result of | 동의어 | mainly ↔ largely, because of ↔ as a result of.
+c: B | ______ | D:schools | 그대로 | 답: schools
+c: M | that teach every subject in Welsh | D:that teach entirely through the language | 뜻풀이 | 모든 과목을 웨일스어로 = 완전히 그 언어로 가르치는.
+c: M | . |  | 그대로 | 
+--
+no: 25
+type: SUM
+a: religious
+para: D
+q: Hebrew, which for centuries served mostly ______ purposes, became a language of daily conversation again.
+ev: Hebrew offers a more remarkable example, having been revived as an everyday spoken language after centuries in which it was used mainly for religious purposes.
+why: D문단: 히브리어는 수백 년 동안 주로 종교 목적으로 쓰였다.
+c: S | Hebrew | D:Hebrew | 그대로 | 
+c: M | , which for centuries | D:after centuries in which | 그대로 | 
+c: V | served mostly | D:was used mainly for | 동의어 | serve ~ purposes ↔ be used for, mostly ↔ mainly.
+c: B | ______ | D:religious | 그대로 | 답: religious (형용사 한 단어)
+c: O | purposes | D:purposes | 그대로 | 
+c: V | , became a language of daily conversation again | D:having been revived as an everyday spoken language | 뜻풀이 | 다시 일상 대화의 언어가 되었다 = 일상 구어로 되살아났다.
+c: M | . |  | 그대로 | 
+--
+no: 26
+type: SUM
+a: technology
+para: E
+q: Although ______ cannot save a language on its own, it can help communities record their speech and connect.
+ev: Technology alone cannot save a language, but it can give determined communities tools that were unimaginable a generation ago.
+why: E문단: 기술만으로는 언어를 구할 수 없지만 공동체에 도구를 준다.
+c: J | Although | E:but | 구조 바꿈 | but ↔ although. 앞뒤 순서만 바뀌었어요.
+c: B | ______ | E:Technology | 그대로 | 답: technology
+c: V | cannot save a language | E:cannot save a language | 그대로 | 
+c: M | on its own | E:alone | 동의어 | on its own ↔ alone.
+c: S | , it | E:it | 그대로 | 
+c: V | can help communities record their speech and connect | E:document their own speech ; E:gives scattered speakers a place to use their language | 뜻풀이 | 말을 기록하고 서로 이어지게 돕는다 = 자기 말을 기록하고, 흩어진 화자에게 쓸 곳을 준다.
+c: M | . |  | 그대로 | 
