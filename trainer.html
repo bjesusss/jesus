@@ -855,8 +855,8 @@ body:has(#app .pdock) .toast{bottom:auto;top:calc(env(safe-area-inset-top) + 58p
 <div class="hlbar" id="hlbar"></div>
 <div class="sheet" id="sheet" role="dialog" aria-modal="true"><div class="grab"></div><div id="sheetBody"></div></div>
 <div class="toast" id="toast" role="status"></div>
-<script src="trainer-bridge.js?v=2.21.1"></script>
-<script src="builtin/tr-builtin.js?v=2.21.1"></script>
+<script src="trainer-bridge.js?v=2.21.2"></script>
+<script src="builtin/tr-builtin.js?v=2.21.2"></script>
 <script>
 {
 const SAMPLE = {
@@ -2795,7 +2795,8 @@ function idb() {
   return idbP;
 }
 async function idbDo(mode, fn) { const db = await idb(); return new Promise((ok, no) => { const t = db.transaction("pdf", mode), st = t.objectStore("pdf"), r = fn(st); t.oncomplete = () => ok(r && r.result); t.onerror = () => no(t.error); t.onabort = () => no(t.error); }); }
-const idbPut = (k, v) => idbDo("readwrite", s => s.put(v, k));
+/* iPhone 사파리는 파일 고르기로 받은 File을 그대로 저장하지 못할 때가 있어, 내용을 복사한 Blob으로 저장해요 */
+const idbPut = async (k, v) => { if (typeof File !== "undefined" && v instanceof File) v = new Blob([await v.arrayBuffer()], { type: v.type || "application/octet-stream" }); return idbDo("readwrite", s => s.put(v, k)); };
 const idbGet = k => idbDo("readonly", s => s.get(k));
 const idbDel = k => idbDo("readwrite", s => s.delete(k));
 const B = () => store.books[store.bcur];
@@ -6660,7 +6661,7 @@ JSON 하나로만 답해. 다른 말은 쓰지 마.
   if (c0 && ["xw", "xhub", "xles"].includes(c0.store.screen)) c0.render();
 })();
 </script>
-<script src="swipe-hl.js?v=2.21.1"></script>
-<script src="trainer-hl.js?v=2.21.1"></script>
+<script src="swipe-hl.js?v=2.21.2"></script>
+<script src="trainer-hl.js?v=2.21.2"></script>
 </body>
 </html>
