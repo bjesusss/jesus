@@ -177,8 +177,8 @@ function aSeek(t,ex){if(!VP){try{if(au.fastSeek&&!ex)au.fastSeek(t);else au.curr
 au.addEventListener('timeupdate',function(){if(VP&&VP.on&&playing){var n=Math.floor(au.currentTime/5);if(n!==VP.n){VP.n=n;if(au.currentTime>1)VP.er=0;vpAhead(VP)}}});
 /* 장 번호와 낭독 파일 번호가 다른 책(1·2권)은 c.a 가 파일 번호예요. 한 파일을 두 장이 나눠 쓰면 osWin 이 그 장의 구간을 알려 줘요. */
 function aNo(i){var c=D&&D.c[i];return c?(c.a||i+1):0}
-/* 고음질 낭독의 문장 시각: 저자 목소리 시각표(audio/t권.json)를 w권.json(같은 말의 두 음원 시각)으로 옮겨 써요. 시각표가 바뀌면 저절로 따라가요. 고친 글로 다시 녹음한 파일은 그 녹음에서 바로 잰 시각({ch:[{s:장 시작,p:문단별 문장 시각}]})을 그대로 써요. */
-var OSS=null;function osSul(){if(OSS)return OSS;if(!OST||!window.OSW||!D)return null;var o={hs:{},x:{}};function f(a){var K=OSW[a],u=K&&K[0],v=K&&K[1];if(!u||u.length<2)return null;return function(t){var l=0,h=u.length-1;if(t<=u[0])return u[0]>0?v[0]*t/u[0]:v[0];if(t>=u[h])return v[h]+(t-u[h])*v[h]/(u[h]||1);while(h-l>1){var m=(l+h)>>1;if(u[m]<=t)l=m;else h=m}return v[l]+(v[h]-v[l])*(t-u[l])/((u[h]-u[l])||1)}}D.c.forEach(function(c,i){var a=aNo(i),k=i+1,M=OSW[a]&&OSW[a].ch;if(M){var q=0,e;while(i-q>0&&aNo(i-q-1)===a)q++;e=M[q];if(e){o[k]=e.p;if(q)o.hs[k]=e.s}return}var g=f(a);if(!g)return;if(OST[k])o[k]=OST[k].map(function(r){return typeof r==='number'?g(r):(r||[]).map(g)});if(OST.hs&&OST.hs[k]!=null)o.hs[k]=g(OST.hs[k]);if(OST.x&&OST.x[k])o.x[k]=OST.x[k].map(g)});return OSS=o}
+/* 고음질 낭독의 문장 시각: 저자 목소리 시각표(audio/t권.json)를 w권.json(같은 말의 두 음원 시각)으로 옮겨 써요. 시각표가 바뀌면 저절로 따라가요. 고친 글로 다시 녹음한 파일은 그 녹음에서 바로 잰 시각({ch:[{s:장 시작,p:문단별 문장 시각}]})을 그대로 써요. ch3 은 그림 제목을 뺀 글(v3)의 시각이고, ch 는 옛 글을 아직 보는 화면용이에요. */
+var OSS=null;function osSul(){if(OSS)return OSS;if(!OST||!window.OSW||!D)return null;var o={hs:{},x:{}};function f(a){var K=OSW[a],u=K&&K[0],v=K&&K[1];if(!u||u.length<2)return null;return function(t){var l=0,h=u.length-1;if(t<=u[0])return u[0]>0?v[0]*t/u[0]:v[0];if(t>=u[h])return v[h]+(t-u[h])*v[h]/(u[h]||1);while(h-l>1){var m=(l+h)>>1;if(u[m]<=t)l=m;else h=m}return v[l]+(v[h]-v[l])*(t-u[l])/((u[h]-u[l])||1)}}D.c.forEach(function(c,i){var a=aNo(i),k=i+1,M=OSW[a]&&(OSW[a].ch3||OSW[a].ch);if(M){var q=0,e;while(i-q>0&&aNo(i-q-1)===a)q++;e=M[q];if(e){o[k]=e.p;if(q)o.hs[k]=e.s}return}var g=f(a);if(!g)return;if(OST[k])o[k]=OST[k].map(function(r){return typeof r==='number'?g(r):(r||[]).map(g)});if(OST.hs&&OST.hs[k]!=null)o.hs[k]=g(OST.hs[k]);if(OST.x&&OST.x[k])o.x[k]=OST.x[k].map(g)});return OSS=o}
 function osTM(){return G.v==='af:sulafat'?osSul():OST}
 function osWin(){var O=osTM(),d=aD(),c=P.c,a=aNo(c);function at(i){if(O&&O.hs&&O.hs[i+1]!=null)return O.hs[i+1];var b=0,t=0;D.c.forEach(function(x,k){if(aNo(k)!==a)return;var n=x.h.length;x.p.forEach(function(y){n+=y.length});if(k<i)b+=n;t+=n});return d*b/(t||1)}return {s:c>0&&aNo(c-1)===a?at(c):0,e:aNo(c+1)===a?at(c+1):d}}
 function osHole(){var O=osTM(),x=O&&O.x&&O.x[P.c+1];return x||null}
@@ -221,7 +221,7 @@ function startAt(i){unlock();halt();speakFrom(i)}
 window.LECS=[];
 function osAgain(){var c=P.c,i=P.p;setTimeout(function(){if(!playing&&P.c===c&&P.p===i)mark(true)},130)}
 window.OSX={jump:function(c,p){halt();P.c=c;P.p=p||0;window.__osNew=p?0:1;saveP();render();mark(true);osAgain()},render:function(){render()},goCh:function(n,k){goCh(n,k)},halt:function(){halt()},get D(){return D},get P(){return P},get playing(){return playing},B:B};
-var OST=null;try{fetch('./audio/t'+(window.OSEN?'en':'')+B+'.json?v=3').then(function(r){return r.ok?r.json():null}).then(function(j){OST=j}).catch(function(){})}catch(e){}
+var OST=null;try{fetch('./audio/t'+(window.OSEN?'en':'')+B+'.json?v=4').then(function(r){return r.ok?r.json():null}).then(function(j){OST=j}).catch(function(){})}catch(e){}
 function osTimes(){var O=osTM();var t=O&&O[String(P.c+1)];if(!t||t.length!==D.c[P.c].p.length)return null;return t}
 function osSentT(i){var T=osTimes();if(!T)return null;var ss=osSents(D.c[P.c].p[i]),row=T[i];if(!row||typeof row==='number'||row.length!==ss.length)return null;return {ss:ss,row:row}}
 function osTimeOf(i,off){off=off||0;var c=D.c[P.c],W=osWin(),d=W.e,st=osSentT(i);if(!i&&!off&&W.s>0)return W.s+0.2;if(st){var k=0;while(k<st.ss.length-1&&st.ss[k+1][0]<=off)k++;var a=st.row[k],nx=(k+1<st.row.length)?st.row[k+1]:(osSentT(i+1)?osSentT(i+1).row[0]:d),L=st.ss[k][1].length||1;return a+Math.max(0,(nx-a))*Math.min(1,(off-st.ss[k][0])/L)}var A=[0],t=0;c.p.forEach(function(x){t+=x.length;A.push(t)});return W.s+(d-W.s)*((A[i]||0)+off)/(t||1)}
@@ -241,7 +241,7 @@ $('full').onclick=function(){document.body.classList.add('full');G.full=1;saveG(
 
 document.addEventListener('visibilitychange',function(){if(document.hidden)saveP()});
 /* 장·문단을 나누면서 번호가 바뀐 책: 읽던 자리, 책갈피, 필기를 새 번호로 한 번만 옮겨요 */
-function osMove(d){if(window.OSEN||!d.mv)return;var F='jw.os.mv.'+B;try{if(+localStorage.getItem(F)>=d.v)return;var M={};d.mv.forEach(function(e){M[e[0]]=e[1]});
+function osMove(d){if(window.OSEN||!d.mv)return;var F='jw.os.mv.'+B;try{var V=+localStorage.getItem(F)||0;if(V>=d.v)return;var M={};(V===2&&d.m2||d.mv).forEach(function(e){M[e[0]]=e[1]});
  var f=function(c,p){var r=[c,p];(M[c]||[]).forEach(function(x){if(p>=x[0])r=[x[1],x[2]+p-x[0]]});var ch=d.c[r[0]];if(ch)r[1]=Math.max(0,Math.min(r[1],ch.p.length-1));return r};
  if(localStorage.getItem(K)){var r0=f(P.c,P.p);P.c=r0[0];P.p=r0[1];localStorage.setItem(K,JSON.stringify(P));var L=JSON.parse(localStorage.getItem('jw.os.last')||'null');if(L&&L.b===B&&!L.en){L.c=P.c;L.n=d.c.length;L.h=(d.c[P.c]||{}).h||'';localStorage.setItem('jw.os.last',JSON.stringify(L))}}
  var bk='jw.os.bm.'+B,bm=JSON.parse(localStorage.getItem(bk)||'null');if(bm&&bm.length){bm.forEach(function(m){if(/[가-힣]/.test(m.t||'')){var r=f(m.c,m.p);m.c=r[0];m.p=r[1]}});localStorage.setItem(bk,JSON.stringify(bm))}

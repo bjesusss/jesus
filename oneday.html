@@ -73,7 +73,7 @@ try{AU.preservesPitch=true;AU.webkitPreservesPitch=true}catch(e){}
 function save(){lss('jw.od',ST)}
 function day(){return D.days[ST.cur-1]}
 function nextUndone(){for(var i=0;i<D.days.length;i++)if(!ST.done[i+1])return i+1;return D.days.length}
-function bookText(b){if(BK[b])return Promise.resolve(BK[b]);return fetch('./onestory'+b+'.json?v=2.23.0').then(function(r){return r.json()}).then(function(j){BK[b]=j;return j})}
+function bookText(b){if(BK[b])return Promise.resolve(BK[b]);return fetch('./onestory'+b+'.json?v=2.23.1').then(function(r){return r.json()}).then(function(j){BK[b]=j;return j})}
 /* ===== 듣기: 목소리는 책 화면(onestory.html)과 같은 설정(jw.os.g)·같은 음원 목록을 써요. 돈이 드는 음성은 쓰지 않아요. =====
    af:sulafat 고음질 낭독(음원 주소의 idx.json 목록) · af:author 저자 목소리(audio/os권_장.mp3) · st: 자연 음성(컴퓨터·안드로이드) · dv: 기기 목소리 */
 var IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
@@ -93,10 +93,10 @@ function isAf(){return /^af:/.test(V)}
 /* 권별 글과 문장 시각 (책 화면과 같은 계산) */
 var TB={},TBP={};
 function tables(b){if(TBP[b])return TBP[b];var ok=function(r){return r.ok?r.json():null},no=function(){return null};
- return TBP[b]=Promise.all([bookText(b),fetch('./audio/t'+b+'.json?v=3').then(ok).catch(no),fetch(OSA_BASE+'w'+b+'.json',{cache:'no-cache'}).then(ok).catch(no)]).then(function(r){return TB[b]={j:r[0],a:r[1],s:sulT(r[0],r[1],r[2])}}).catch(function(){delete TBP[b];return null})}
+ return TBP[b]=Promise.all([bookText(b),fetch('./audio/t'+b+'.json?v=4').then(ok).catch(no),fetch(OSA_BASE+'w'+b+'.json',{cache:'no-cache'}).then(ok).catch(no)]).then(function(r){return TB[b]={j:r[0],a:r[1],s:sulT(r[0],r[1],r[2])}}).catch(function(){delete TBP[b];return null})}
 function aNo(j,i){var c=j.c[i];return c?(c.a||i+1):0}
 function sulT(j,T,W){if(!T||!W)return null;var o={hs:{},x:{}};function f(a){var K=W[a],u=K&&K[0],v=K&&K[1];if(!u||u.length<2)return null;return function(t){var l=0,h=u.length-1;if(t<=u[0])return u[0]>0?v[0]*t/u[0]:v[0];if(t>=u[h])return v[h]+(t-u[h])*v[h]/(u[h]||1);while(h-l>1){var m=(l+h)>>1;if(u[m]<=t)l=m;else h=m}return v[l]+(v[h]-v[l])*(t-u[l])/((u[h]-u[l])||1)}}
- j.c.forEach(function(c,i){var a=aNo(j,i),k=i+1,M=W[a]&&W[a].ch;if(M){var q=0,e;while(i-q>0&&aNo(j,i-q-1)===a)q++;e=M[q];if(e){o[k]=e.p;if(q)o.hs[k]=e.s}return}var g=f(a);if(!g)return;if(T[k])o[k]=T[k].map(function(r){return typeof r==='number'?g(r):(r||[]).map(g)});if(T.hs&&T.hs[k]!=null)o.hs[k]=g(T.hs[k]);if(T.x&&T.x[k])o.x[k]=T.x[k].map(g)});return o}
+ j.c.forEach(function(c,i){var a=aNo(j,i),k=i+1,M=W[a]&&(W[a].ch3||W[a].ch);if(M){var q=0,e;while(i-q>0&&aNo(j,i-q-1)===a)q++;e=M[q];if(e){o[k]=e.p;if(q)o.hs[k]=e.s}return}var g=f(a);if(!g)return;if(T[k])o[k]=T[k].map(function(r){return typeof r==='number'?g(r):(r||[]).map(g)});if(T.hs&&T.hs[k]!=null)o.hs[k]=g(T.hs[k]);if(T.x&&T.x[k])o.x[k]=T.x[k].map(g)});return o}
 function sents(t){var re=/[^.?!。…]+[.?!。…]+["”’」)']*|[^.?!。…]+$/g,out=[],m,j='';while((m=re.exec(t))!==null){if(!m[0].length){re.lastIndex++;continue}out.push([m.index,m[0]]);j+=m[0]}return !out.length||j!==t?[[0,t]]:out}
 function tm(b,v){var t=TB[b];return t?(v==='af:sulafat'?t.s:t.a):null}
 function txs(d){return d.tx||d.chs}
