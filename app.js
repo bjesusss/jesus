@@ -14,7 +14,7 @@ if (LOOK === 'classic') document.documentElement.classList.add('classic');
 if (APP === 'onestory') document.documentElement.classList.add('story');         /* 단어장 앱에서 원스토리 앱으로 가는 주소 */
 var ASSET = CFG.assetBase || '';
 function HERE_() { return location.pathname + location.search; } var HERE = '';            /* 원스토리 페이지·PDF 위치 (배포 사이트에서는 빈 값) */
-var VERSION = '2.22.0';
+var VERSION = '2.23.0';
 function $(s, el) { return (el || document).querySelector(s); }
 function $$(s, el) { return Array.prototype.slice.call((el || document).querySelectorAll(s)); }
 function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -367,20 +367,22 @@ function openReading() {
 }
 
 /* ================= 홈 ================= */
+/* 저작권이 끝난 번역만 써요: 영어 KJV, 한국어 개역한글 (성경 탭과 같은 자료) */
 var VERSES = [
-  ['Trust in the LORD with all your heart, and do not lean on your own understanding.', 'Proverbs 3:5'],
-  ['The LORD is my shepherd; I shall not want.', 'Psalm 23:1'],
-  ['I can do all things through him who strengthens me.', 'Philippians 4:13'],
-  ['Fear not, for I am with you; be not dismayed, for I am your God.', 'Isaiah 41:10'],
-  ['Be still, and know that I am God.', 'Psalm 46:10'],
-  ['Commit your work to the LORD, and your plans will be established.', 'Proverbs 16:3'],
-  ['The joy of the LORD is your strength.', 'Nehemiah 8:10'],
-  ['Let all that you do be done in love.', '1 Corinthians 16:14'],
-  ['Your word is a lamp to my feet and a light to my path.', 'Psalm 119:105'],
-  ['And let us not grow weary of doing good.', 'Galatians 6:9'],
-  ['Cast all your anxieties on him, because he cares for you.', '1 Peter 5:7'],
-  ['This is the day that the LORD has made; let us rejoice and be glad in it.', 'Psalm 118:24']
+  ['Trust in the LORD with all thine heart; and lean not unto thine own understanding.', 'Proverbs 3:5', '너는 마음을 다하여 여호와를 의뢰하고 네 명철을 의지하지 말라', '잠언 3:5'],
+  ['The LORD is my shepherd; I shall not want.', 'Psalm 23:1', '여호와는 나의 목자시니 내가 부족함이 없으리로다', '시편 23:1'],
+  ['I can do all things through Christ which strengtheneth me.', 'Philippians 4:13', '내게 능력 주시는 자 안에서 내가 모든 것을 할 수 있느니라', '빌립보서 4:13'],
+  ['Fear thou not; for I am with thee: be not dismayed; for I am thy God.', 'Isaiah 41:10', '두려워 말라 내가 너와 함께 함이니라 놀라지 말라 나는 네 하나님이 됨이니라', '이사야 41:10'],
+  ['Be still, and know that I am God.', 'Psalm 46:10', '너희는 가만히 있어 내가 하나님 됨을 알찌어다', '시편 46:10'],
+  ['Commit thy works unto the LORD, and thy thoughts shall be established.', 'Proverbs 16:3', '너의 행사를 여호와께 맡기라 그리하면 너의 경영하는 것이 이루리라', '잠언 16:3'],
+  ['The joy of the LORD is your strength.', 'Nehemiah 8:10', '여호와를 기뻐하는 것이 너희의 힘이니라', '느헤미야 8:10'],
+  ['Let all your things be done with charity.', '1 Corinthians 16:14', '너희 모든 일을 사랑으로 행하라', '고린도전서 16:14'],
+  ['Thy word is a lamp unto my feet, and a light unto my path.', 'Psalm 119:105', '주의 말씀은 내 발에 등이요 내 길에 빛이니이다', '시편 119:105'],
+  ['And let us not be weary in well doing: for in due season we shall reap, if we faint not.', 'Galatians 6:9', '우리가 선을 행하되 낙심하지 말찌니 피곤하지 아니하면 때가 이르매 거두리라', '갈라디아서 6:9'],
+  ['Casting all your care upon him; for he careth for you.', '1 Peter 5:7', '너희 염려를 다 주께 맡겨 버리라 이는 저가 너희를 권고하심이니라', '베드로전서 5:7'],
+  ['This is the day which the LORD hath made; we will rejoice and be glad in it.', 'Psalm 118:24', '이 날은 여호와의 정하신 것이라 이 날에 우리가 즐거워하고 기뻐하리로다', '시편 118:24']
 ];
+function verseOf(en) { var x = VERSES[dayIndex() % VERSES.length]; return en ? { t: x[0], r: x[1] + ' · KJV', l: 'en' } : { t: x[2], r: x[3] + ' · 개역한글', l: 'ko' }; }
 var OS_KO = ['떠나는 길', '비를 기다리는 땅', '진정한 가나안을 찾아', '가나안이 되어 오신 분', '본향을 향하는 나그네'];
 var OS_EN = ['The Road Away', 'A Land Waiting for Rain', 'In Search of the True Canaan', 'The One Who Came as Canaan', 'Pilgrims Bound for Home'];
 function osLink(b, en) { return ASSET + 'onestory.html?b=' + b + (en ? '&lang=en' : ''); }
@@ -422,7 +424,7 @@ function vocabClassic(v) {
   + '<section class="cpanel">'
   +  '<div class="cptitle"><h2>오늘의 영어</h2><button class="lnk" data-day>Day 바꾸기 ›</button></div>'
   +  '<div class="cduo">'
-  +   '<div class="cvs"><span class="kicker">오늘의 영어 성경</span><q>' + esc(vs[0]) + '</q><small>' + esc(vs[1]) + '</small><div class="pills"><button class="pill" data-say="verse" aria-label="말씀 듣기">' + icon('speaker') + '</button></div></div>'
+  +   '<div class="cvs"><span class="kicker">오늘의 영어 성경</span><q>' + esc(vs[0]) + '</q><small>' + esc(vs[1]) + ' · KJV</small><div class="pills"><button class="pill" data-say="verse" aria-label="말씀 듣기">' + icon('speaker') + '</button></div></div>'
   +   '<div class="cwd"><span class="kicker">지금 단어 · Day ' + pd + '</span><div class="cwbox"><b class="cw">' + esc(w.word) + '</b></div><span class="cm">' + esc(shortMean(w.meaning)) + '</span><div class="pills"><button class="pill" data-say="word" aria-label="단어 듣기">' + icon('speaker') + '</button><button class="pill txt" data-ex>예문</button></div></div>'
   +  '</div>'
   +  '<div class="capps">' + app('picture', 'photo', '그림 기억', 1) + app('words', 'cards', 'Day ' + pd, 2) + app('practice', 'pencil', '단어 연습', 3) + app('reading', 'read', 'Reading+', 4) + '</div>'
@@ -441,22 +443,21 @@ function vocabClassic(v) {
   });
 }
 function storyClassic(v) {
-  var vs = VERSES[dayIndex() % VERSES.length];
-  var L = store.get('jw.os.last', null) || { b: 1, en: 0, c: 0, n: 34, h: '들어가며: 아빠의 성경', fresh: 1 };
-  var en = !!L.en;
+  var L = store.get('jw.os.last', null) || { b: 1, en: 0, c: 0, n: 35, h: '들어가며: 아빠의 성경', fresh: 1 };
+  var en = !!L.en, vs = verseOf(en);
   function covers(en) { return [1, 2, 3, 4, 5].map(function (b) { return '<a href="' + esc(osLink(b, en)) + '" aria-label="' + (en ? 'Book ' + b : '제' + b + '권') + '"><img src="' + (en ? 'onestory_en' : 'onestory') + b + '.jpg" alt="" onerror="this.style.visibility=\'hidden\'"><small>' + (en ? 'Book ' + b : b + '권') + '</small></a>'; }).join(''); }
   v.innerHTML = '<div class="ch">'
   + '<header class="chh"><span class="brandname">원스토리</span><button class="nb" data-set aria-label="설정">' + icon('gear') + '</button></header>'
   + '<a class="cread" href="' + esc(osLink(L.b, L.en)) + '"><img src="' + (L.en ? 'onestory_en' : 'onestory') + L.b + '.jpg" alt="" onerror="this.style.visibility=\'hidden\'"><span class="tx"><small>' + (L.fresh ? '원스토리 시작하기' : '이어 읽기') + '</small><b>' + (L.en ? 'Book ' + L.b + ' · ' + esc(OS_EN[L.b - 1]) : '제' + L.b + '권 · ' + esc(OS_KO[L.b - 1])) + '</b><em>' + esc(L.h || '') + '</em></span><span class="cplay">' + icon('play') + '</span></a>'
   + '<section class="cshelf"><div class="csh"><b>하영이의 한 이야기</b><div class="cseg"><button data-sl="ko"' + (en ? '' : ' class="on"') + '>한국어</button><button data-sl="en"' + (en ? ' class="on"' : '') + '>English</button></div></div><div class="ccovers" id="ccov">' + covers(en) + '</div></section>'
   + '<div class="capps">' + app('oneday', 'speaker', '하루 원스토리', 1) + app('audio', 'play', '원스토리 음성', 2) + app('goods', 'shirt', '굿즈', 3) + '</div>'
-  + '<button class="cverse" data-say="verse"><span class="kicker">오늘의 말씀 · ' + esc(vs[1]) + '</span><q>' + esc(vs[0]) + '</q></button>'
+  + '<button class="cverse" data-say="verse"><span class="kicker">오늘의 말씀 · ' + esc(vs.r) + '</span><q>' + esc(vs.t) + '</q></button>'
   + '</div>';
   function app(k, ic, t, n) { return '<button class="capp" data-k="' + k + '"><span class="cai g' + n + '">' + icon(ic) + '</span><b>' + t + '</b></button>'; }
   v.addEventListener('click', function (e) {
-    var sl = e.target.closest('[data-sl]'); if (sl) { $$('[data-sl]', v).forEach(function (x) { x.classList.toggle('on', x === sl); }); $('#ccov', v).innerHTML = covers(sl.dataset.sl === 'en'); return; }
+    var sl = e.target.closest('[data-sl]'); if (sl) { $$('[data-sl]', v).forEach(function (x) { x.classList.toggle('on', x === sl); }); $('#ccov', v).innerHTML = covers(sl.dataset.sl === 'en'); vs = verseOf(sl.dataset.sl === 'en'); $('.cverse .kicker', v).textContent = '오늘의 말씀 · ' + vs.r; $('.cverse q', v).textContent = vs.t; return; }
     if (e.target.closest('[data-set]')) { go('settings', {}); return; }
-    if (e.target.closest('[data-say]')) { Voice.say(vs[0], 'en'); return; }
+    if (e.target.closest('[data-say]')) { Voice.say(vs.t, vs.l); return; }
     var a = e.target.closest('[data-k]'); if (!a) return;
     var k = a.dataset.k;
     if (k === 'oneday') location.href = ASSET + 'oneday.html';
@@ -1189,22 +1190,22 @@ VIEWS.plan = function (v, p) {
 /* ================= 원스토리 책 ================= */
 VIEWS.books = function (v) {
   function shelf(en) { return '<div class="shelf grid">' + [1, 2, 3, 4, 5].map(function (b) { return '<a href="' + esc(osLink(b, en)) + '"><img src="' + (en ? 'onestory_en' : 'onestory') + b + '.jpg" alt="" loading="lazy" onerror="this.style.visibility=\'hidden\'"><b>' + (en ? 'Book ' + b : '제' + b + '권') + '</b><small>' + esc(en ? OS_EN[b - 1] : OS_KO[b - 1]) + '</small></a>'; }).join('') + '</div>'; }
-  var L = store.get('jw.os.last', null) || { b: 1, en: 0, c: 0, n: 34, h: '들어가며: 아빠의 성경', t: '떠나는 길', fresh: 1 };
+  var L = store.get('jw.os.last', null) || { b: 1, en: 0, c: 0, n: 35, h: '들어가며: 아빠의 성경', t: '떠나는 길', fresh: 1 };
   var osPct = Math.round(((L.c || 0) + 1) / (L.n || 1) * 100);
-  var vs = VERSES[dayIndex() % VERSES.length];
+  var vs = verseOf(!!L.en);
   v.innerHTML = '<div class="osh" style="padding-top:calc(var(--safe-t) + 10px)"><div class="pad"><div class="lthead"><h1 class="ltitle">원스토리</h1>' + (APP === 'onestory' ? '<span class="lthr"><button class="nb" data-set aria-label="설정">' + icon('gear') + '</button></span>' : '') + '</div>'
     + '<a class="cta" href="' + esc(osLink(L.b, L.en)) + '"><img class="cover" src="' + (L.en ? 'onestory_en' : 'onestory') + L.b + '.jpg" alt="" onerror="this.style.visibility=\'hidden\'"><span class="tx"><b>' + (L.fresh ? '원스토리 시작하기' : '이어 읽기') + '</b><small>' + (L.en ? 'Book ' + L.b : '제' + L.b + '권') + ' · ' + esc(L.h) + '</small></span><span class="ring2" style="--p:' + osPct + '"></span></a>'
     + '<div class="shelfhead"><h3 class="sect">하영이의 한 이야기</h3><div class="seg sm"><button data-sl="ko"' + (L.en ? '' : ' class="on"') + '>한국어</button><button data-sl="en"' + (L.en ? ' class="on"' : '') + '>English</button></div></div>'
     + '<div id="shelfBox">' + shelf(!!L.en) + '</div>'
     + '<div class="list" style="margin-top:12px"><a class="row" href="' + esc(ASSET + 'oneday.html') + '" style="color:inherit"><span class="ic">' + icon('speaker') + '</span><span class="tx"><b>하루 원스토리</b><small>하루 10~20분 · 79일</small></span><span class="chev">' + icon('chev') + '</span></a><button class="row" data-audio><span class="ic">' + icon('play') + '</span><span class="tx"><b>원스토리 음성</b><small>준비 중</small></span><span class="chev">' + icon('chev') + '</span></button><button class="row" data-goods><span class="ic">' + icon('shirt') + '</span><span class="tx"><b>굿즈</b></span><span class="chev">' + icon('chev') + '</span></button></div>'
-    + (APP === 'onestory' ? '<button class="vrs" data-say="verse" style="margin-top:20px" aria-label="오늘의 말씀 듣기"><span class="top"><span class="fn">오늘의 말씀 · ' + esc(vs[1]) + '</span>' + icon('speaker') + '</span><q>' + esc(vs[0]) + '</q></button>' : '')
+    + (APP === 'onestory' ? '<button class="vrs" data-say="verse" style="margin-top:8px" aria-label="오늘의 말씀 듣기"><span class="top"><span class="fn">오늘의 말씀 · ' + esc(vs.r) + '</span>' + icon('speaker') + '</span><q>' + esc(vs.t) + '</q></button>' : '')
     + '</div></div>';
   v.addEventListener('click', function (e) {
     if (e.target.closest('[data-goods]')) { go('goods', {}); return; }
     if (e.target.closest('[data-set]')) { go('settings', {}); return; }
     if (e.target.closest('[data-audio]')) { sheet('원스토리 음성', '<p style="margin:0 4px 8px;color:var(--ink-2)">원스토리 책을 소리로 들을 수 있는 화면을 준비하고 있어요.</p>'); return; }
-    if (e.target.closest('[data-say]')) { Voice.say(vs[0], 'en'); return; }
-    var sl = e.target.closest('[data-sl]'); if (sl) { $$('[data-sl]', v).forEach(function (x) { x.classList.toggle('on', x === sl); }); $('#shelfBox', v).innerHTML = shelf(sl.dataset.sl === 'en'); }
+    if (e.target.closest('[data-say]')) { Voice.say(vs.t, vs.l); return; }
+    var sl = e.target.closest('[data-sl]'); if (sl) { $$('[data-sl]', v).forEach(function (x) { x.classList.toggle('on', x === sl); }); $('#shelfBox', v).innerHTML = shelf(sl.dataset.sl === 'en'); vs = verseOf(sl.dataset.sl === 'en'); var vb = $('.vrs', v); if (vb) { $('.fn', vb).textContent = '오늘의 말씀 · ' + vs.r; $('q', vb).textContent = vs.t; } }
   });
   v.appendChild(tabbar(APP === 'onestory' ? 'home' : 'books'));
 };
