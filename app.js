@@ -8,12 +8,13 @@
 var CFG = window.JWM || {};
 var APP = CFG.app === 'onestory' ? 'onestory' : 'vocab'; /* 단어장 앱 · 원스토리 앱 */
 var STORY_URL = CFG.storyUrl || 'story.html';
-var VOCAB_URL = CFG.vocabUrl || 'index.html#home'; /* 원스토리 앱에서 단어장 앱으로 가는 주소 */
+var LIFE_URL = 'https://bjesusss.github.io/21c-bible-life/'; /* 원스토리 앱 → 21세기 말씀의 삶 */
 var LOOK = CFG.look === 'classic' ? 'classic' : 'clean';  /* 처음 디자인(classic) · 새 디자인(clean) */
 if (LOOK === 'classic') document.documentElement.classList.add('classic');
 if (APP === 'onestory') document.documentElement.classList.add('story');         /* 단어장 앱에서 원스토리 앱으로 가는 주소 */
-var ASSET = CFG.assetBase || '';            /* 원스토리 페이지·PDF 위치 (배포 사이트에서는 빈 값) */
-var VERSION = '2.21.2';
+var ASSET = CFG.assetBase || '';
+function HERE_() { return location.pathname + location.search; } var HERE = '';            /* 원스토리 페이지·PDF 위치 (배포 사이트에서는 빈 값) */
+var VERSION = '2.22.0';
 function $(s, el) { return (el || document).querySelector(s); }
 function $$(s, el) { return Array.prototype.slice.call((el || document).querySelectorAll(s)); }
 function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -42,8 +43,9 @@ var DEF = {
   tabs: ['bible', 'plan', 'books', 'life'],
   pos: { day: 1, i: 0 }
 };
+var SKEY = APP === 'onestory' ? 'jwm2.os.settings' : 'jwm2.settings'; /* 두 앱 설정을 따로 저장 */
 var S = (function () {
-  var s = store.get('jwm2.settings', null);
+  var s = store.get(SKEY, null) || (APP === 'onestory' ? store.get('jwm2.settings', null) : null);
   if (!s) { /* 예전 버전 설정을 처음 한 번 옮겨 옵니다 */
     s = JSON.parse(JSON.stringify(DEF));
     var th = store.raw('ielts-study-theme', ''); if (th === 'dark' || th === 'light') s.theme = th;
@@ -59,7 +61,7 @@ var S = (function () {
   ['voice', 'front', 'back', 'pos', 'top', 'pic', 'homeRows'].forEach(function (k) { for (var j in DEF[k]) if (!(j in s[k])) s[k][j] = DEF[k][j]; });
   return s;
 })();
-function saveS() { store.set('jwm2.settings', S); }
+function saveS() { store.set(SKEY, S); }
 function applyLook() {
   var mode = S.theme === 'auto' ? (window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : S.theme;
   document.documentElement.setAttribute('data-theme', mode);
@@ -283,7 +285,6 @@ function topbar(active) {
   var t = document.createElement('div'); t.className = 'tbar'; t.setAttribute('role', 'toolbar'); t.setAttribute('aria-label', '상단 메뉴');
   var T = S.top, h = '';
   if (T.home) h += '<button data-tb="home" aria-label="홈"' + (active === 'home' ? ' class="on"' : '') + '>' + icon('home') + '</button>';
-  if (T.bible) h += '<button data-tb="bible" aria-label="성경">' + icon('cross') + '</button>';
   if (T.theme) h += '<button data-tb="theme" aria-label="밤낮 전환">' + icon(themeNow() === 'dark' ? 'moon' : 'sun') + '</button>';
   if (T.speed) h += '<button data-tb="speed" class="tx" aria-label="재생 속도">' + tbRate() + '</button>';
   if (T.font) h += '<button data-tb="font" class="tx ko" aria-label="글씨 크기">가</button>';
@@ -312,7 +313,7 @@ function go(name, params, opt) {
   app.innerHTML = ''; if (APP === 'vocab' && LOOK === 'clean') { document.documentElement.classList.add('hastb'); app.appendChild(topbar(name)); } app.appendChild(v);
   VIEWS[name](v, cur.params);
   if (TOP[name] && !v.querySelector('.tabbar')) v.appendChild(tabbar(name));
-  if (!opt.fromHash) { if (opt.replace || name === 'home') { history.replaceState({ d: depth }, '', '#' + name); } else { depth++; history.pushState({ d: depth }, '', '#' + name); } }
+  if (!opt.fromHash) { if (opt.replace || name === 'home') { history.replaceState({ d: depth }, '', HERE_() + '#' + name); } else { depth++; history.pushState({ d: depth }, '', HERE_() + '#' + name); } }
 }
 function back() { if (depth > 0) history.back(); else go('home', {}, { replace: true }); }
 window.addEventListener('popstate', function (e) {
@@ -345,7 +346,7 @@ function tabbar(active) {
   return n;
 }
 var LINKS = {
-  life: 'https://www.youtube.com/results?search_query=' + encodeURIComponent('21세기 말씀의 삶'),
+  life: LIFE_URL, /* 21세기 말씀의 삶 앱 */
   hntd: 'https://hntd.schana.or.kr/',
   qt: 'https://sum.su.or.kr:8888/bible/today',
   qtHome: 'https://www.su.or.kr/',
@@ -399,7 +400,7 @@ VIEWS.home = function (v) {
   +  (Object.keys(S.homeRows).some(function (k) { return k !== 'story' && S.homeRows[k]; }) ? '<div class="glist">' : '<div class="glist" hidden>')
   +   (S.homeRows.practice ? row('practice', 'pencil', '단어 연습', '') : '') + (S.homeRows.picture ? row('picture', 'photo', '그림 기억', '') : '') + (S.homeRows.mywords ? row('mywords', 'star', '내 단어장', cu + WEAK.size ? '외울 단어 ' + cu + ' · 틀린 ' + WEAK.size : '') : '') + (S.homeRows.reading ? row('reading', 'read', 'Reading+', '지문 분석 · 낭독') : '') + (S.homeRows.trainer ? row('trainer', 'focus', '정독 트레이너', '20회 정독 · 라이팅') : '')
   +  '</div>'
-  +  (S.homeRows.story ? '<a class="storylink" href="' + esc(STORY_URL) + '"' + (/^https?:/.test(STORY_URL) ? ' target="_blank" rel="noopener"' : '') + '>' + icon('books') + '<span>원스토리 앱 열기</span>' + icon('chev') + '</a>' : '')
+
   + '</div>';
   function row(k, ic, t, sub) { return '<button class="row" data-go="' + k + '"><span class="ic">' + icon(ic) + '</span><span class="tx"><b>' + t + '</b>' + (sub ? '<small>' + sub + '</small>' : '') + '</span><span class="chev">' + icon('chev') + '</span></button>'; }
   requestAnimationFrame(function () { fit($('.nw', v), 34 * S.scale / 100, 18); });
@@ -1084,7 +1085,7 @@ VIEWS.bible = function (v) {
     else if (b.dataset.c) { var c = st.c + (+b.dataset.c); if (c < 1) { if (st.b > 0) { st.b--; c = BOOKS[st.b][3]; } else c = 1; } else if (c > BOOKS[st.b][3]) { if (st.b < 65) { st.b++; c = 1; } else c = BOOKS[st.b][3]; } st.c = c; save(); Voice.stop(); listening = false; paint(); }
     else if (b.hasAttribute('data-ext')) openExt(extUrl(EXT[st.l][0][0]));
     else if (b.hasAttribute('data-listen')) listen(b);
-    else if (b.hasAttribute('data-more')) sheet('함께 보기', '<div class="list">' + [['qt', 'sheet', '매일성경 오늘 본문', '성서유니온 · 본문과 해설'], ['life', 'video', '21세기 말씀의 삶', '유튜브']].map(function (x) { return '<button class="row" data-l2="' + x[0] + '"><span class="ic">' + icon(x[1]) + '</span><span class="tx"><b>' + x[2] + '</b><small>' + x[3] + '</small></span><span class="chev">' + icon('ext') + '</span></button>'; }).join('') + '</div>', function (el) { el.addEventListener('click', function (e2) { var r = e2.target.closest('[data-l2]'); if (r) { closeSheet(); openExt(LINKS[r.dataset.l2]); } }); });
+    else if (b.hasAttribute('data-more')) sheet('함께 보기', '<div class="list">' + [['qt', 'sheet', '매일성경 오늘 본문', '성서유니온 · 본문과 해설'], ['life', 'video', '21세기 말씀의 삶', '앱 열기']].map(function (x) { return '<button class="row" data-l2="' + x[0] + '"><span class="ic">' + icon(x[1]) + '</span><span class="tx"><b>' + x[2] + '</b><small>' + x[3] + '</small></span><span class="chev">' + icon('ext') + '</span></button>'; }).join('') + '</div>', function (el) { el.addEventListener('click', function (e2) { var r = e2.target.closest('[data-l2]'); if (r) { closeSheet(); openExt(LINKS[r.dataset.l2]); } }); });
     else if (b.hasAttribute('data-pick')) {
       var h = '<div class="seg" style="margin-bottom:12px"><button data-t="o" class="on">구약</button><button data-t="n">신약</button></div><div class="chips" id="bkList"></div><div id="chList" style="margin-top:16px"></div>';
       sheet('성경 고르기', h, function (el) {
@@ -1191,7 +1192,7 @@ VIEWS.books = function (v) {
   var L = store.get('jw.os.last', null) || { b: 1, en: 0, c: 0, n: 34, h: '들어가며: 아빠의 성경', t: '떠나는 길', fresh: 1 };
   var osPct = Math.round(((L.c || 0) + 1) / (L.n || 1) * 100);
   var vs = VERSES[dayIndex() % VERSES.length];
-  v.innerHTML = '<div class="osh" style="padding-top:calc(var(--safe-t) + 10px)"><div class="pad"><div class="lthead"><h1 class="ltitle">원스토리</h1>' + (APP === 'onestory' ? '<span class="lthr"><a class="tolink" href="' + esc(VOCAB_URL) + '" aria-label="단어장 앱 열기">' + icon('cards') + '<span>단어장</span></a><button class="nb" data-set aria-label="설정">' + icon('gear') + '</button></span>' : '') + '</div>'
+  v.innerHTML = '<div class="osh" style="padding-top:calc(var(--safe-t) + 10px)"><div class="pad"><div class="lthead"><h1 class="ltitle">원스토리</h1>' + (APP === 'onestory' ? '<span class="lthr"><button class="nb" data-set aria-label="설정">' + icon('gear') + '</button></span>' : '') + '</div>'
     + '<a class="cta" href="' + esc(osLink(L.b, L.en)) + '"><img class="cover" src="' + (L.en ? 'onestory_en' : 'onestory') + L.b + '.jpg" alt="" onerror="this.style.visibility=\'hidden\'"><span class="tx"><b>' + (L.fresh ? '원스토리 시작하기' : '이어 읽기') + '</b><small>' + (L.en ? 'Book ' + L.b : '제' + L.b + '권') + ' · ' + esc(L.h) + '</small></span><span class="ring2" style="--p:' + osPct + '"></span></a>'
     + '<div class="shelfhead"><h3 class="sect">하영이의 한 이야기</h3><div class="seg sm"><button data-sl="ko"' + (L.en ? '' : ' class="on"') + '>한국어</button><button data-sl="en"' + (L.en ? ' class="on"' : '') + '>English</button></div></div>'
     + '<div id="shelfBox">' + shelf(!!L.en) + '</div>'
@@ -1258,9 +1259,9 @@ VIEWS.settings = function (v) {
       + '<div class="field"><b>제한 시간</b>' + segp('sec', [[0, '없음'], [5, '5초'], [8, '8초'], [15, '15초']]) + '</div>'
       + '<div class="list" style="margin-top:12px"><button class="row" data-prsound><span class="tx"><b>문제 단어 읽어 주기</b></span>' + sw(PR.sound) + '</button></div>';
     var topH = APP === 'onestory' ? '' : ''
-      + '<div class="field"><b>맨 위에 보일 단추</b>' + grid('top', [['home', '홈'], ['bible', '성경'], ['theme', '밤낮 전환'], ['speed', '재생 속도'], ['font', '글씨 크기'], ['share', '앱 주소 공유']]) + '<p class="help">설정 단추는 항상 보여요.</p></div>';
+      + '<div class="field"><b>맨 위에 보일 단추</b>' + grid('top', [['home', '홈'], ['theme', '밤낮 전환'], ['speed', '재생 속도'], ['font', '글씨 크기'], ['share', '앱 주소 공유']]) + '<p class="help">설정 단추는 항상 보여요.</p></div>';
     var homeH = APP === 'onestory' ? '' : ''
-      + '<div class="field"><b>홈에 보일 줄</b>' + grid('homeRows', [['practice', '단어 연습'], ['picture', '그림 기억'], ['mywords', '내 단어장'], ['reading', 'Reading+'], ['trainer', '정독 트레이너'], ['story', '원스토리 앱 링크']]) + '</div>';
+      + '<div class="field"><b>홈에 보일 줄</b>' + grid('homeRows', [['practice', '단어 연습'], ['picture', '그림 기억'], ['mywords', '내 단어장'], ['reading', 'Reading+'], ['trainer', '정독 트레이너']]) + '</div>';
     var dataH = ''
       + (APP === 'onestory' ? '' : '<div class="field"><b>학습 기록</b><div class="list"><button class="row" data-wipe="marks"><span class="tx"><b style="color:var(--bad)">내 단어장 비우기</b><small>외울 · 외운 · 틀린 단어 표시를 모두 지워요</small></span></button></div><p class="help">학습 기록은 이 기기의 브라우저에만 저장돼요. 다른 기기와는 이어지지 않아요.</p></div>');
     var footH = ''
@@ -1326,7 +1327,7 @@ function boot() {
     var n = (location.hash || '#home').slice(1);
     if (n === 'os') n = 'books'; /* 원스토리 페이지의 ‘‹ 앱’ 버튼이 #os로 돌아옵니다 */
     if (!VIEWS[n] || ['quiz', 'build', 'para'].indexOf(n) >= 0) n = 'home';
-    if (n !== 'home') { history.replaceState({ d: 0 }, '', '#home'); go(n, n === 'words' ? { day: S.pos.day, i: S.pos.i } : {}, { anim: false }); }
+    if (n !== 'home') { history.replaceState({ d: 0 }, '', HERE_() + '#home'); go(n, n === 'words' ? { day: S.pos.day, i: S.pos.i } : {}, { anim: false }); }
     else go('home', {}, { replace: true, anim: false });
   }).catch(function (e) {
     app.innerHTML = '<div style="padding:40px 24px;text-align:center"><p style="font-size:17px;font-weight:600">단어 파일을 불러오지 못했어요</p><p style="color:var(--ink-2)">인터넷 연결을 확인한 뒤 다시 열어 주세요.</p><button class="btn pri" onclick="location.reload()">다시 시도</button></div>';
